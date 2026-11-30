@@ -779,6 +779,9 @@ away. This project adds it back with a two-part bridge:
 
 → **[How it works](https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/how-it-works)**, the full architecture
 
+SAI Pen was developed with AI assistance (Copilot, Claude) by a full-time software engineer, who
+designed it, reviewed the code and tested every release on real MacBooks.
+
 <details>
 <summary><b>How it fits together</b>: the diagram, where things live, a session step by step</summary>
 
