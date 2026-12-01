@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaintTool SAI on Mac: SAI 2 with pen pressure and timelapse on macOS (free app)</title>
+<meta name="description" content="How to use PaintTool SAI on a Mac: SAI Pen Pressure runs SAI Ver.2 on macOS through Wine with real Wacom pen pressure, ⌘ shortcuts, pinch to zoom and a canvas timelapse. Free and open source. An unofficial fan project.">
+<link rel="canonical" href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/">
+<link rel="alternate" hreflang="en" href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/">
+<link rel="alternate" hreflang="ru" href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/ru/">
+<link rel="alternate" hreflang="zh-Hans" href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/zh/">
+<link rel="alternate" hreflang="x-default" href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="SAI Pen Pressure for macOS: PaintTool SAI with pen pressure">
+<meta property="og:description" content="PaintTool SAI Ver.2 on your Mac, with real pen pressure and a canvas timelapse. Free and open source.">
+<meta property="og:url" content="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/">
+<meta property="og:image" content="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/assets/screenshots/sai-on-mac.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SAI Pen Pressure for macOS",
+  "url": "https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/",
+  "description": "How to use PaintTool SAI on a Mac: SAI Pen Pressure runs SAI Ver.2 on macOS through Wine with real Wacom pen pressure, ⌘ shortcuts, pinch to zoom and a canvas timelapse. Free and open source. An unofficial fan project.",
+  "inLanguage": "en",
+  "operatingSystem": "macOS 12 or later (Apple Silicon or Intel)",
+  "applicationCategory": "DesignApplication",
+  "softwareRequirements": "PaintTool SAI Ver.2 by SYSTEMAX; a SAI licence to save",
+  "downloadUrl": "https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest",
+  "isAccessibleForFree": true,
+  "license": "https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/blob/main/LICENSE",
+  "image": "https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/assets/screenshots/sai-on-mac.png",
+  "author": {
+   "@type": "Person",
+   "name": "ametrien",
+   "url": "https://github.com/ametrien"
+  },
+  "offers": {
+   "@type": "Offer",
+   "price": "0",
+   "priceCurrency": "USD"
+  }
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "en",
+  "mainEntity": [
+   {
+    "@type": "Question",
+    "name": "Is there PaintTool SAI for Mac?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "SYSTEMAX makes SAI for Windows only. SAI runs on macOS under Wine, but without pen pressure, because Wine has no tablet driver for it. SAI Pen Pressure adds the missing piece and sets everything up in one app. It is an unofficial fan project."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Is it free?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Yes, the app is free and open source, and SAI Ver.2 is a free download from SYSTEMAX. A SAI licence is needed only to save; you can draw and test pressure without one."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Which tablets work?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Any pen tablet macOS itself recognises: the app reads the standard tablet events macOS gives every app. It is tested with a Wacom Intuos over USB and Bluetooth. Only pressure is passed on, not tilt or the eraser end."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Does it work on Apple Silicon (M1, M2, M3, M4, M5)?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Yes, and on Intel Macs too: the app is a universal binary. On Apple Silicon, setup installs Rosetta if needed, because Wine runs through it."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Where do I download it?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Only from the releases page on GitHub. Other sites offering a \"PaintTool SAI for Mac\" download are not this project."
+    }
+   }
+  ]
+ }
+]
+</script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <a class="name" href="./">SAI Pen Pressure</a>
+  <nav class="langs"><b>English</b> · <a href="ru/" hreflang="ru" lang="ru">Русский</a> · <a href="zh/" hreflang="zh-Hans" lang="zh-Hans">中文</a></nav>
+</header>
+
+<div class="hero">
+  <h1>PaintTool SAI on your Mac, with real pen pressure</h1>
+  <p class="lead">SAI Pen Pressure runs <b>PaintTool SAI Ver.2</b> on macOS through Wine, passes it your <b>tablet's real pen pressure</b>, and records a <b>timelapse of your canvas</b> while you draw. Free and open source.</p>
+  <div class="buttons">
+    <a class="btn main" href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest">Download the app</a>
+    <a class="btn" href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix#readme">Full guide on GitHub</a>
+  </div>
+  <p class="small">Apple Silicon or Intel, macOS 12 or later. A pen tablet macOS recognises, such as a Wacom.</p>
+</div>
+
+<figure><img src="assets/screenshots/sai-on-mac.png" width="1895" height="1293" alt="PaintTool SAI Ver.2 running on a MacBook next to SAI Pen Pressure, with a pressure-sensitive pen stroke on the canvas"></figure>
+
+<div class="note">
+  <p><b>A fan project, not official.</b> SAI Pen Pressure is not affiliated with SYSTEMAX (the makers of SAI). It is made by one person out of love for SAI. There may be bugs. If SYSTEMAX ever asks, I'll gladly take it down.</p>
+  <p>SAI and its licence are not included: SAI Ver.2 is a free download, and a licence is needed only to save.</p>
+</div>
+
+<section>
+<h2>Quick start</h2>
+<ol class="steps">
+  <li><b><a href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest">Download the latest release</a></b> and drag the app to Applications.</li>
+  <li><b>Right-click it → Open</b> the first time (macOS asks once, because the app is not notarised).</li>
+  <li><b>Follow the setup window.</b> It installs Wine, finds your <a href="https://www.systemax.jp/en/sai/devdept.html">SAI Ver.2</a> folder (the 64bit zip) and checks the one permission it needs.</li>
+  <li><b>Check it in a minute:</b> on the Pen tab, <b>Test pen</b> shows the pressure the app sends and the pressure that reaches SAI.</li>
+</ol>
+<p>Step by step, including the licence: <a href="install">the install guide</a>.</p>
+</section>
+
+<section id="canvas-timelapse">
+<h2>What it can do</h2>
+
+<h3>Real pen pressure</h3>
+<p>Up to 8192 levels, pen feel presets and your own profiles. The mouse and trackpad still paint normally, over USB or Bluetooth, on several monitors.</p>
+<figure><img src="assets/screenshots/pen.png" loading="lazy" width="1350" height="974" alt="The Pen tab: pressure levels, the pen feel preset and curve, and the Test pen button"></figure>
+
+<h3>It behaves like a Mac app</h3>
+<p>⌘Z, ⌘S and the rest instead of Ctrl, ⌥ as Alt, pinch to zoom and two-finger scroll on the trackpad, sharp SAI on Retina screens, and Chinese, Japanese and Korean text instead of boxes.</p>
+<figure><img src="assets/screenshots/keys.png" loading="lazy" width="1360" height="1302" alt="The Keys tab: what the Option and Command keys send to SAI"></figure>
+
+<h3>A canvas timelapse</h3>
+<p>Made while you draw: the canvas alone, without panels, cursor or camera jumps when you zoom. Each drawing gets its own video, continued when you come back another day.</p>
+<figure><img src="assets/demo/timelapse-example.gif" loading="lazy" alt="A short canvas timelapse: handwriting appearing stroke by stroke"></figure>
+<figure><img src="assets/screenshots/videos.png" loading="lazy" width="1392" height="1046" alt="The Videos tab: a grid of drawings and their timelapses"></figure>
+
+<h3>Your drawing time</h3>
+<p>Time and strokes by day, hour, weekday and a calendar of the year, counted from the pen itself. Exports to CSV.</p>
+<figure><img src="assets/screenshots/statistics.png" loading="lazy" width="1360" height="1468" alt="The Statistics tab: time and strokes for the month, with a bar for each day"></figure>
+
+<h3>One app, no terminal</h3>
+<p>Wine is installed for you with a progress bar, the licence is handled, and SAI and the app update in place.</p>
+<figure><img src="assets/screenshots/all-tabs.png" loading="lazy" width="2800" height="1427" alt="All seven tabs of the app: Setup, Pen, Keys, Recording, Videos, Statistics and Advanced"></figure>
+</section>
+
+<section>
+<h2>Common questions</h2>
+<h3>Is there PaintTool SAI for Mac?</h3>
+<p>SYSTEMAX makes SAI for Windows only. SAI runs on macOS under Wine, but without pen pressure, because Wine has no tablet driver for it. SAI Pen Pressure adds the missing piece and sets everything up in one app. It is an unofficial fan project.</p>
+<h3>Is it free?</h3>
+<p>Yes, the app is free and open source, and SAI Ver.2 is a free download from SYSTEMAX. A SAI licence is needed only to save; you can draw and test pressure without one.</p>
+<h3>Which tablets work?</h3>
+<p>Any pen tablet macOS itself recognises: the app reads the standard tablet events macOS gives every app. It is tested with a Wacom Intuos over USB and Bluetooth. Only pressure is passed on, not tilt or the eraser end.</p>
+<h3>Does it work on Apple Silicon (M1, M2, M3, M4, M5)?</h3>
+<p>Yes, and on Intel Macs too: the app is a universal binary. On Apple Silicon, setup installs Rosetta if needed, because Wine runs through it.</p>
+<h3>Where do I download it?</h3>
+<p>Only from the releases page on GitHub. Other sites offering a "PaintTool SAI for Mac" download are not this project.</p>
+</section>
+
+<section>
+<h2>Questions?</h2>
+<p>Most answers are in the <a href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix#faq">FAQ</a> and <a href="troubleshooting">Troubleshooting</a>. You can also ask under the <a href="https://www.reddit.com/r/PaintToolSAI/comments/1usoz18/i_built_a_tool_that_makes_pen_pressure_work_for/">Reddit post</a>.</p>
+<p>More: <a href="install">Install guide</a> · <a href="guide">Recording, Retina and languages</a> · <a href="how-it-works">How it works</a>.</p>
+<p>On an Android tablet? The same idea for Android: <a href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-Android/">SAI Pen for Android</a>.</p>
+</section>
+
+<footer>
+  <p>SAI Pen Pressure is free and open source: <a href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix">source on GitHub</a>, GPL-3.0 with attribution terms (<a href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/blob/main/LICENSE">LICENSE</a>).</p>
+  <p>PaintTool SAI is commercial software by SYSTEMAX and is not included. SAI Pen Pressure is an unofficial fan project, not affiliated with SYSTEMAX.</p>
+  <p>Made by <a href="https://github.com/ametrien">ametrien</a>.</p>
+</footer>
+
+</div>
+</body>
+</html>

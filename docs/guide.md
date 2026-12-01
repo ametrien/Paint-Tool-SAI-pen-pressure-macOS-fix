@@ -1,5 +1,5 @@
 ---
-title: Paint Tool SAI on macOS — Pen Pressure & Timelapse
+title: "SAI on macOS in detail: recording, Retina, languages and pen feel"
 ---
 
 PaintTool SAI Ver.2 — also written **Paint Tool SAI**, and usually just called **SAI 2** — runs on

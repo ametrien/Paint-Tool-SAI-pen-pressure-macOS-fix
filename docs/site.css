@@ -1,0 +1,74 @@
+:root { color-scheme: dark; }
+body {
+  margin: 0;
+  background: #1b1c1e;
+  color: #c9c9c9;
+  font: 16px/1.6 Georgia, "Times New Roman", "Songti SC", "SimSun", serif;
+}
+a { color: #6fa8f0; text-decoration: none; }
+a:hover { text-decoration: underline; }
+b { color: #ececec; }
+.wrap { max-width: 700px; margin: 0 auto; padding: 0 20px; }
+
+header.top {
+  overflow: hidden; padding: 24px 0 14px; border-bottom: 1px solid #2e3033;
+  font: 14px Helvetica, Arial, sans-serif;
+}
+header.top .name { float: left; color: #ececec; font-weight: bold; }
+header.top .langs { float: right; color: #666; }
+.langs a, .langs b { margin-left: 12px; }
+.langs b { font-weight: normal; color: #ececec; }
+
+.hero { text-align: center; padding: 36px 0 6px; }
+.hero h1 {
+  font: normal 32px/1.25 Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #f2f2f2; margin: 0 0 14px;
+}
+.hero p.lead { font-size: 17px; color: #a8a8a8; margin: 0 0 22px; }
+.buttons { margin-bottom: 10px; }
+.btn {
+  display: inline-block; margin: 4px 6px; padding: 8px 18px;
+  font: 15px Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #ddd; background: #2a2c2f; border-radius: 3px;
+}
+.btn.main { color: #fff; background: #2f6fc4; }
+.btn:hover { text-decoration: none; opacity: 0.9; }
+.small { font-size: 13px; color: #808080; }
+
+figure { margin: 26px 0; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 13px; color: #808080; text-align: center; margin-top: 6px; font-style: italic; }
+
+.note {
+  border-left: 3px solid #3a3c40; padding: 2px 0 2px 16px; margin: 26px 0;
+  font-size: 15px; color: #a8a8a8;
+}
+.note p { margin: 0; }
+.note p + p { margin-top: 6px; }
+
+section { padding: 6px 0; }
+h2, h3 { font-family: Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif; font-weight: normal; color: #f2f2f2; }
+h2 { font-size: 24px; margin: 36px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #2e3033; }
+h3 { font-size: 18px; margin: 26px 0 4px; font-weight: bold; }
+ol.steps li, ul.plain li { margin-bottom: 8px; }
+code { font: 13px Menlo, Consolas, monospace; background: #2a2c2f; color: #ddd; padding: 1px 4px; border-radius: 3px; }
+
+footer {
+  border-top: 1px solid #2e3033; margin-top: 44px; padding: 16px 0 36px;
+  font-size: 13px; color: #707070;
+}
+footer a { color: #8a8a8a; }
+footer p { margin: 4px 0; }
+
+/* Text pages (install, troubleshooting, guide, how it works) */
+.doc h1 { font: normal 30px/1.25 Helvetica, Arial, sans-serif; color: #f2f2f2; margin: 32px 0 16px; }
+.doc img { max-width: 100%; height: auto; }
+.doc table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 16px 0; }
+.doc th, .doc td { border-bottom: 1px solid #2e3033; padding: 6px 8px; text-align: left; vertical-align: top; }
+.doc pre { background: #2a2c2f; padding: 12px 14px; overflow-x: auto; border-radius: 3px; }
+.doc pre code { background: none; padding: 0; }
+.doc blockquote { border-left: 3px solid #3a3c40; margin: 16px 0; padding: 2px 0 2px 16px; color: #a8a8a8; }
+.doc hr { border: 0; border-top: 1px solid #2e3033; margin: 32px 0; }
+
+/* The small white timelapse GIF: its own size, centred */
+figure img[src$=".gif"] { max-width: 480px; margin: 0 auto; }
