@@ -2,7 +2,7 @@
 title: Engineering notes
 ---
 
-[← back](index.md)
+[← back](./)
 
 Decisions, and a few mistakes worth preserving. Kept because the *reasoning* is the part that
 gets lost, and because a fix whose motivation is forgotten tends to get undone.
@@ -182,4 +182,4 @@ lost to a startup race.
 
 ---
 
-[Home](index.md) · [Install](install.md) · [Troubleshooting](troubleshooting.md) · [How it works](how-it-works.md) · [Engineering notes](notes.md) · [GitHub](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)
+[Home](./) · [Install](install.md) · [Troubleshooting](troubleshooting.md) · [How it works](how-it-works.md) · [Engineering notes](notes.md) · [GitHub](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)

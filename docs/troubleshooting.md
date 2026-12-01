@@ -2,7 +2,7 @@
 title: Troubleshooting
 ---
 
-[← back](index.md)
+[← back](./)
 
 Most reports fall into one of these. Each entry says **how to tell**, not just what to do.
 
@@ -233,7 +233,7 @@ overwritten on each launch. It shows exactly what SAI received.
 
 ---
 
-[Home](index.md) · [Install](install.md) · [Troubleshooting](troubleshooting.md) · [How it works](how-it-works.md) · [Engineering notes](notes.md) · [GitHub](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)
+[Home](./) · [Install](install.md) · [Troubleshooting](troubleshooting.md) · [How it works](how-it-works.md) · [Engineering notes](notes.md) · [GitHub](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)
 
 ---
 

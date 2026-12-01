@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaintTool SAI на Mac: SAI 2 с нажимом пера и таймлапсом на macOS (бесплатно)</title>
+<meta name="description" content="Как пользоваться PaintTool SAI на Mac: SAI Pen Pressure запускает SAI Ver.2 на macOS через Wine с настоящим нажимом пера Wacom, сочетаниями ⌘, масштабом щипком и таймлапсом холста. Бесплатно, с открытым кодом. Неофициальный фан-проект.">
+<link rel="canonical" href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/ru/">
+<link rel="alternate" hreflang="en" href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/">
+<link rel="alternate" hreflang="ru" href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/ru/">
+<link rel="alternate" hreflang="zh-Hans" href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/zh/">
+<link rel="alternate" hreflang="x-default" href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="SAI Pen Pressure для macOS: PaintTool SAI с нажимом пера">
+<meta property="og:description" content="PaintTool SAI Ver.2 на вашем Mac, с настоящим нажимом пера и таймлапсом холста. Бесплатно, с открытым кодом.">
+<meta property="og:url" content="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/ru/">
+<meta property="og:image" content="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/assets/screenshots/sai-on-mac.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SAI Pen Pressure for macOS",
+  "url": "https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/ru/",
+  "description": "Как пользоваться PaintTool SAI на Mac: SAI Pen Pressure запускает SAI Ver.2 на macOS через Wine с настоящим нажимом пера Wacom, сочетаниями ⌘, масштабом щипком и таймлапсом холста. Бесплатно, с открытым кодом. Неофициальный фан-проект.",
+  "inLanguage": "ru",
+  "operatingSystem": "macOS 12 or later (Apple Silicon or Intel)",
+  "applicationCategory": "DesignApplication",
+  "softwareRequirements": "PaintTool SAI Ver.2 by SYSTEMAX; a SAI licence to save",
+  "downloadUrl": "https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest",
+  "isAccessibleForFree": true,
+  "license": "https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/blob/main/LICENSE",
+  "image": "https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/assets/screenshots/sai-on-mac.png",
+  "author": {
+   "@type": "Person",
+   "name": "ametrien",
+   "url": "https://github.com/ametrien"
+  },
+  "offers": {
+   "@type": "Offer",
+   "price": "0",
+   "priceCurrency": "USD"
+  }
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "ru",
+  "mainEntity": [
+   {
+    "@type": "Question",
+    "name": "Есть ли PaintTool SAI для Mac?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "SYSTEMAX делает SAI только для Windows. Под Wine SAI на macOS запускается, но без нажима пера: у Wine нет для неё драйвера планшета. SAI Pen Pressure добавляет недостающее и настраивает всё в одном приложении. Это неофициальный фан-проект."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Это бесплатно?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Да, приложение бесплатное и с открытым кодом, а SAI Ver.2 бесплатно скачивается с сайта SYSTEMAX. Лицензия SAI нужна только для сохранения: рисовать и проверить нажим можно без неё."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Какие планшеты работают?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Любой графический планшет, который видит сама macOS: приложение читает стандартные события планшета. Проверено на Wacom Intuos по USB и Bluetooth. Передаётся только нажим, без наклона и ластика на обратном конце пера."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Работает ли на Apple Silicon (M1, M2, M3, M4, M5)?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Да, и на Mac с Intel тоже: приложение универсальное. На Apple Silicon настройка при необходимости поставит Rosetta, через неё работает Wine."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Где скачать?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Только на странице релизов на GitHub. Сайты, которые предлагают скачать \"PaintTool SAI для Mac\" где-то ещё, к этому проекту не относятся."
+    }
+   }
+  ]
+ }
+]
+</script>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <a class="name" href="./">SAI Pen Pressure</a>
+  <nav class="langs"><a href="../" hreflang="en" lang="en">English</a> · <b>Русский</b> · <a href="../zh/" hreflang="zh-Hans" lang="zh-Hans">中文</a></nav>
+</header>
+
+<div class="hero">
+  <h1>PaintTool SAI на Mac, с настоящим нажимом пера</h1>
+  <p class="lead">SAI Pen Pressure запускает <b>PaintTool SAI Ver.2</b> на macOS через Wine, передаёт ей <b>настоящий нажим пера</b> с планшета и записывает <b>таймлапс холста</b>, пока вы рисуете. Бесплатно, с открытым исходным кодом.</p>
+  <div class="buttons">
+    <a class="btn main" href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest">Скачать приложение</a>
+    <a class="btn" href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/blob/main/README.ru.md">Инструкция на GitHub</a>
+  </div>
+  <p class="small">Apple Silicon или Intel, macOS 12 и новее. Графический планшет, который видит macOS, например Wacom.</p>
+</div>
+
+<figure><img src="../assets/screenshots/sai-on-mac.png" width="1895" height="1293" alt="PaintTool SAI Ver.2 на MacBook рядом с SAI Pen Pressure, на холсте штрих с нажимом пера"></figure>
+
+<div class="note">
+  <p><b>Фан-проект, неофициальный.</b> SAI Pen Pressure не связан с SYSTEMAX (создатели SAI). Его сделал один человек из любви к SAI. Возможны ошибки. Если SYSTEMAX попросит, я с радостью уберу проект.</p>
+  <p>Сама SAI и лицензия не входят: SAI Ver.2 скачивается бесплатно, а лицензия нужна только для сохранения.</p>
+</div>
+
+<section>
+<h2>Быстрый старт</h2>
+<ol class="steps">
+  <li><b><a href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest">Скачайте последний релиз</a></b> и перетащите приложение в "Программы".</li>
+  <li>В первый раз откройте его так: <b>правый клик → Open</b> (macOS спросит один раз, потому что приложение не заверено Apple).</li>
+  <li><b>Следуйте окну настройки.</b> Оно поставит Wine, найдёт папку <a href="https://www.systemax.jp/en/sai/devdept.html">SAI Ver.2</a> (zip 64bit) и проверит единственное нужное разрешение.</li>
+  <li><b>Проверка за минуту:</b> на вкладке Pen кнопка <b>Test pen</b> показывает нажим, который отправляет приложение, и нажим, который доходит до SAI.</li>
+</ol>
+<p>По шагам, вместе с лицензией: <a href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/blob/main/README.ru.md#sai-и-лицензия">SAI и лицензия</a> и <a href="../install">инструкция по установке</a> (на английском).</p>
+</section>
+
+<section id="canvas-timelapse">
+<h2>Что умеет</h2>
+
+<h3>Настоящий нажим пера</h3>
+<p>До 8192 уровней, готовые настройки ощущения пера и свои профили. Мышь и трекпад рисуют как обычно, планшет работает по USB и Bluetooth, на нескольких мониторах.</p>
+<figure><img src="../assets/screenshots/pen.png" loading="lazy" width="1350" height="974" alt="Вкладка Pen: уровни нажима, ощущение пера, кривая и кнопка Test pen"></figure>
+
+<h3>Ведёт себя как приложение для Mac</h3>
+<p>⌘Z, ⌘S и другие вместо Ctrl, ⌥ как Alt, масштаб щипком и прокрутка двумя пальцами на трекпаде, чёткая SAI на экранах Retina, китайский, японский и корейский текст вместо квадратиков.</p>
+<figure><img src="../assets/screenshots/keys.png" loading="lazy" width="1360" height="1302" alt="Вкладка Keys: что клавиши Option и Command отправляют в SAI"></figure>
+
+<h3>Таймлапс холста</h3>
+<p>Делается, пока вы рисуете: только холст, без панелей, курсора и скачков при масштабе. У каждого рисунка своё видео, оно продолжается, если вернуться к рисунку в другой день.</p>
+<figure><img src="../assets/demo/timelapse-example.gif" loading="lazy" alt="Короткий таймлапс холста: надпись появляется штрих за штрихом"></figure>
+<figure><img src="../assets/screenshots/videos.png" loading="lazy" width="1392" height="1046" alt="Вкладка Videos: рисунки и их таймлапсы"></figure>
+
+<h3>Время рисования</h3>
+<p>Время и штрихи по дням, часам, дням недели и календарь за год, считаются по самому перу. С выгрузкой в CSV.</p>
+<figure><img src="../assets/screenshots/statistics.png" loading="lazy" width="1360" height="1468" alt="Вкладка Statistics: время и штрихи за месяц, по столбику на каждый день"></figure>
+
+<h3>Одно приложение, без терминала</h3>
+<p>Wine ставится сам, с полоской прогресса, лицензия устанавливается из приложения, SAI и приложение обновляются на месте.</p>
+<figure><img src="../assets/screenshots/all-tabs.png" loading="lazy" width="2800" height="1427" alt="Все семь вкладок приложения: Setup, Pen, Keys, Recording, Videos, Statistics и Advanced"></figure>
+</section>
+
+<section>
+<h2>Частые вопросы</h2>
+<h3>Есть ли PaintTool SAI для Mac?</h3>
+<p>SYSTEMAX делает SAI только для Windows. Под Wine SAI на macOS запускается, но без нажима пера: у Wine нет для неё драйвера планшета. SAI Pen Pressure добавляет недостающее и настраивает всё в одном приложении. Это неофициальный фан-проект.</p>
+<h3>Это бесплатно?</h3>
+<p>Да, приложение бесплатное и с открытым кодом, а SAI Ver.2 бесплатно скачивается с сайта SYSTEMAX. Лицензия SAI нужна только для сохранения: рисовать и проверить нажим можно без неё.</p>
+<h3>Какие планшеты работают?</h3>
+<p>Любой графический планшет, который видит сама macOS: приложение читает стандартные события планшета. Проверено на Wacom Intuos по USB и Bluetooth. Передаётся только нажим, без наклона и ластика на обратном конце пера.</p>
+<h3>Работает ли на Apple Silicon (M1, M2, M3, M4, M5)?</h3>
+<p>Да, и на Mac с Intel тоже: приложение универсальное. На Apple Silicon настройка при необходимости поставит Rosetta, через неё работает Wine.</p>
+<h3>Где скачать?</h3>
+<p>Только на странице релизов на GitHub. Сайты, которые предлагают скачать "PaintTool SAI для Mac" где-то ещё, к этому проекту не относятся.</p>
+</section>
+
+<section>
+<h2>Вопросы?</h2>
+<p>Большинство ответов в <a href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix#faq">FAQ</a> и <a href="../troubleshooting">Troubleshooting</a> (на английском). Спросить можно и в комментариях к <a href="https://www.reddit.com/r/PaintToolSAI/comments/1usoz18/i_built_a_tool_that_makes_pen_pressure_work_for/">посту на Reddit</a>, лучше на английском.</p>
+<p>Ещё (на английском): <a href="../install">установка</a> · <a href="../guide">запись, Retina и языки</a> · <a href="../how-it-works">как это работает</a>.</p>
+<p>Рисуете на Android-планшете? Аналогичный проект для Android: <a href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-Android/ru/">SAI Pen для Android</a>.</p>
+</section>
+
+<footer>
+  <p>SAI Pen Pressure бесплатный и с открытым кодом: <a href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix">исходники на GitHub</a>, GPL-3.0 с условиями об авторстве (<a href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/blob/main/LICENSE">LICENSE</a>).</p>
+  <p>PaintTool SAI - коммерческая программа SYSTEMAX и в проект не входит. SAI Pen Pressure - неофициальный фан-проект, не связанный с SYSTEMAX.</p>
+  <p>Автор: <a href="https://github.com/ametrien">ametrien</a>.</p>
+</footer>
+
+</div>
+</body>
+</html>

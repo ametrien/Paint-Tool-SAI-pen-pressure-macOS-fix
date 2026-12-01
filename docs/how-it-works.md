@@ -2,7 +2,7 @@
 title: How it works
 ---
 
-[← back](index.md)
+[← back](./)
 
 ## The shape of the problem
 
@@ -198,4 +198,4 @@ and writes both. Whichever build you run finds its own.
 
 ---
 
-[Home](index.md) · [Install](install.md) · [Troubleshooting](troubleshooting.md) · [How it works](how-it-works.md) · [Engineering notes](notes.md) · [GitHub](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)
+[Home](./) · [Install](install.md) · [Troubleshooting](troubleshooting.md) · [How it works](how-it-works.md) · [Engineering notes](notes.md) · [GitHub](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)

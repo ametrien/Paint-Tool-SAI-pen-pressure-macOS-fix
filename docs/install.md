@@ -2,7 +2,7 @@
 title: Install Paint Tool SAI with pen pressure on macOS
 ---
 
-[← back](index.md)
+[← back](./)
 
 About 15 minutes, most of it downloading.
 
@@ -147,7 +147,7 @@ Trouble? → [Troubleshooting](troubleshooting.md)
 
 ---
 
-[Home](index.md) · [Install](install.md) · [Troubleshooting](troubleshooting.md) · [How it works](how-it-works.md) · [Engineering notes](notes.md) · [GitHub](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)
+[Home](./) · [Install](install.md) · [Troubleshooting](troubleshooting.md) · [How it works](how-it-works.md) · [Engineering notes](notes.md) · [GitHub](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)
 
 ---
 
