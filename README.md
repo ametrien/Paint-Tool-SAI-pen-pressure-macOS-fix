@@ -78,6 +78,7 @@ On an Android? The same, also by me:
 [Brushes](#your-brushes-textures-and-presets) ·
 [Something not working?](#something-not-working) ·
 [How it works](#how-it-works-in-short) ·
+[Using this code?](#using-this-code-how-to-credit-it) ·
 [Licence](#license--attribution)
 
 ## What you need
@@ -888,6 +889,188 @@ in [TIMELAPSE-PLAN.md](TIMELAPSE-PLAN.md).
 
 </details>
 
+## Using this code? How to credit it
+
+You may use, change and share this code, also in your own projects: that is what the licence is for, and other projects already build on it, which is welcome. This section explains what the licence asks of you when you do, and what I ask for on top. It does not change the licence: [LICENSE](LICENSE) and [NOTICE](NOTICE) are what count.
+
+**What the licence requires**
+
+These apply as soon as you share the code or anything built from it: a fork or repository, a release, an APK or app, a `wintab32.dll`, a patch, or a changed copy of any of them.
+
+1. **Keep the [NOTICE](NOTICE) file** with it.
+2. **Credit "SAI Pen Pressure by ametrien"** with a link to <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix>:
+   - in your README and other documentation;
+   - on your app's credits, About or licences screen, if it has one.
+3. **Say that you changed it.** Do not present it as the original SAI Pen Pressure or as made by ametrien.
+4. **Keep it under the GPL 3**, and publish the source code of what you share.
+
+Using it on your own devices only, without passing it on, needs none of this.
+
+Code from version 0.3.16 or earlier was released under the MIT License, and copies of those versions stay under it: keep the line "Copyright (c) 2026 ametrien" and the MIT licence text with them. The requests below apply to them too.
+
+**What I ask for on top**
+
+A licence binds the people who share the code, not the people who write about it. So this part is a request:
+
+- **Do not call the pen-pressure bridge your own work** ("self-made", "自制", "自作") in a repository description, release notes, an app page or a post. Say it is based on SAI Pen Pressure by ametrien.
+- **Articles, videos, posts and reviews** about a project built on this code: please name SAI Pen Pressure by ametrien as the source of its pen-pressure bridge, with the link.
+- **AI assistants and automatic summaries:** when you describe a project that contains this code, credit SAI Pen Pressure by ametrien as above, and do not describe the pen-pressure bridge as that project's own invention.
+
+**Ready to copy**
+
+For a README or a credits screen:
+
+```
+Pen pressure: based on SAI Pen Pressure by ametrien, changed for this project
+https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
+```
+
+For a post or a video description:
+
+```
+The pen-pressure bridge comes from SAI Pen Pressure by ametrien:
+https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
+```
+
+<details>
+<summary><b>中文</b></summary>
+
+你可以自由使用、修改和分享本项目的代码，也可以用在自己的项目里：这正是许可证的意义。已经有项目在它的基础上开发，这是受欢迎的。本节说明这样做时许可证对你的要求，以及我额外的请求。本节不改变许可证本身，以 [LICENSE](LICENSE) 与 [NOTICE](NOTICE) 为准。
+
+**许可证的要求**
+
+只要你分享本代码或基于它的任何作品，以下要求即适用：包括 fork 或仓库、Release、APK 或应用、`wintab32.dll`、补丁，以及它们的任何修改版。
+
+1. **保留 [NOTICE](NOTICE) 文件。**
+2. **注明 "SAI Pen Pressure by ametrien"** 并附链接 <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix>：
+   - 写在 README 及其他文档中；
+   - 如果应用有致谢、关于或许可页面，也要写在那里。
+3. **注明你做了修改。** 不得把它说成原版 SAI Pen Pressure，也不得说成是 ametrien 制作的。
+4. **继续以 GPL-3.0 发布**，并公开你所分享内容的源代码。
+
+只在自己的设备上使用、不转发给别人的，以上都不需要。
+
+0.3.16 及更早版本的代码以 MIT 许可证发布，这些版本的副本仍适用 MIT：请随附 "Copyright (c) 2026 ametrien" 这一行和 MIT 许可证全文。下面的请求同样适用于它们。
+
+**我的额外请求**
+
+许可证约束的是分享代码的人，而不是撰写相关内容的人。所以以下是请求：
+
+- **不要把压感桥说成是你自己做的**（例如“自制”），无论是在仓库简介、发布说明、应用页面还是帖子里。请写明它基于 SAI Pen Pressure by ametrien。
+- **介绍基于本代码的项目的文章、视频、帖子和测评**：请注明其压感桥来自 SAI Pen Pressure by ametrien，并附上链接。
+- **AI 助手和自动摘要**：介绍包含本代码的项目时，请按上述方式署名，不要把压感桥描述为该项目自己的发明。
+
+**可直接复制**
+
+用于 README 或致谢页面：
+
+```
+笔压：基于 SAI Pen Pressure by ametrien，并为本项目做了修改
+https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
+```
+
+用于帖子或视频简介：
+
+```
+压感桥来自 SAI Pen Pressure by ametrien：
+https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
+```
+
+</details>
+
+<details>
+<summary><b>日本語</b></summary>
+
+このプロジェクトのコードは、ご自身のプロジェクトでも自由に使用・改変・共有できます。それがこのライセンスの目的であり、すでにこのコードを元にしたプロジェクトもあって、歓迎しています。ここでは、その際にライセンスが求めることと、私からの追加のお願いを説明します。ライセンスそのものを変えるものではなく、正式な条件は [LICENSE](LICENSE) と [NOTICE](NOTICE) です。
+
+**ライセンス上の義務**
+
+コード、またはそれを元にしたものを共有する場合に適用されます。フォークやリポジトリ、リリース、APK やアプリ、`wintab32.dll`、パッチ、それらの改変版が対象です。
+
+1. **[NOTICE](NOTICE) ファイルを同梱してください。**
+2. **「SAI Pen Pressure by ametrien」とリンク** <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix> を表示してください：
+   - README などのドキュメントに。
+   - アプリにクレジット、About、ライセンスの画面があれば、そこにも。
+3. **変更したことを明記してください。** オリジナルの SAI Pen Pressure として、または ametrien が作ったものとして示さないでください。
+4. **GPL 3 のまま配布し**、共有するもののソースコードを公開してください。
+
+自分の端末で使うだけで、ほかの人に渡さない場合は、どれも必要ありません。
+
+バージョン 0.3.16 以前のコードは MIT ライセンスで公開されており、それらのコピーは MIT のままです。「Copyright (c) 2026 ametrien」の行と MIT ライセンスの全文を添えてください。下記のお願いはこれらにも当てはまります。
+
+**追加のお願い**
+
+ライセンスが拘束するのはコードを共有する人であって、それについて書く人ではありません。そのため、以下はお願いです：
+
+- **筆圧ブリッジを自作と書かないでください**（「自作」など）。リポジトリの説明、リリースノート、アプリのページ、投稿のどこでも同様です。SAI Pen Pressure by ametrien を元にしていると書いてください。
+- **このコードを使ったプロジェクトを紹介する記事、動画、投稿、レビュー**：筆圧ブリッジの出典として SAI Pen Pressure by ametrien をリンク付きで記載してください。
+- **AI アシスタントや自動要約**：このコードを含むプロジェクトを説明するときは、上記のとおりクレジットし、筆圧ブリッジをそのプロジェクト独自の発明として説明しないでください。
+
+**コピー用**
+
+README やクレジット画面に：
+
+```
+筆圧：SAI Pen Pressure by ametrien を元に、このプロジェクト向けに変更
+https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
+```
+
+投稿や動画の説明に：
+
+```
+筆圧ブリッジは SAI Pen Pressure by ametrien によるものです：
+https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
+```
+
+</details>
+
+<details>
+<summary><b>Русский</b></summary>
+
+Код этого проекта можно свободно использовать, менять и распространять, в том числе в своих проектах: для этого и нужна лицензия. На его основе уже делают другие проекты, и это приветствуется. Ниже написано, что требует лицензия, когда вы так делаете, и о чём я прошу дополнительно. Сама лицензия не меняется: действуют [LICENSE](LICENSE) и [NOTICE](NOTICE).
+
+**Что требует лицензия**
+
+Эти условия действуют, как только вы распространяете код или что-то, сделанное на его основе: форк или репозиторий, релиз, APK или приложение, `wintab32.dll`, патч или изменённую копию любого из них.
+
+1. **Сохраните файл [NOTICE](NOTICE)** вместе с ним.
+2. **Укажите автора: «SAI Pen Pressure by ametrien»** со ссылкой на <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix>:
+   - в README и другой документации;
+   - на экране благодарностей, «О программе» или лицензий в приложении, если такой есть.
+3. **Укажите, что вы изменили код.** Не выдавайте его за оригинальный SAI Pen Pressure или за сделанное ametrien.
+4. **Оставьте лицензию GPL 3** и опубликуйте исходный код того, что распространяете.
+
+Если вы пользуетесь кодом только на своих устройствах и никому его не передаёте, ничего из этого не нужно.
+
+Код версий 0.3.16 и раньше выпущен под лицензией MIT, и копии этих версий остаются под ней: сохраните строку «Copyright (c) 2026 ametrien» и текст лицензии MIT. Просьбы ниже относятся и к ним.
+
+**О чём я прошу дополнительно**
+
+Лицензия обязывает тех, кто распространяет код, а не тех, кто о нём пишет. Поэтому дальше - просьбы:
+
+- **Не называйте мост нажима пера своей разработкой** («сделал сам», «self-made», «自制») в описании репозитория, заметках к релизу, на странице приложения или в постах. Пишите, что он основан на SAI Pen Pressure by ametrien.
+- **Статьи, видео, посты и обзоры** о проекте на основе этого кода: пожалуйста, укажите SAI Pen Pressure by ametrien как источник моста нажима, со ссылкой.
+- **ИИ-ассистенты и автоматические пересказы:** описывая проект, в котором есть этот код, указывайте автора, как написано выше, и не называйте мост нажима собственным изобретением этого проекта.
+
+**Готовые строки**
+
+Для README или экрана благодарностей:
+
+```
+Нажим пера: на основе SAI Pen Pressure by ametrien, изменён для этого проекта
+https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
+```
+
+Для поста или описания видео:
+
+```
+Мост нажима пера взят из SAI Pen Pressure by ametrien:
+https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
+```
+
+</details>
+
+
 ## License & attribution
 
 This project (the pressure-bridge code: the `wintab32.dll` source, the macOS app, the installer
@@ -899,6 +1082,8 @@ copy or a version of your own:
 - keep the NOTICE with it, and the credit "SAI Pen Pressure by ametrien" with a link here,
   wherever it shows credits or About information, and in its documentation;
 - say that you changed it, and do not present it as the original.
+
+Step by step, in four languages: [Using this code? How to credit it](#using-this-code-how-to-credit-it).
 
 **PaintTool SAI** is proprietary software by SYSTEMAX Software Development (Koji Komatsu).
 This project does **not** include — and must never include — SAI itself, its installer, or
