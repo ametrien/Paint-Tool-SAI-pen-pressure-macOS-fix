@@ -138,8 +138,7 @@ the **stable** build, older and settled, and the newer **Major Renovated** build
 
 **The timelapse** has been tested on SAI Ver.2 (64bit) Alpha.2026.07.27 and Alpha.2026.10.19
 (from v0.3.17). With another build it looks for the canvas by itself, and the Recording tab says
-whether it found it. If you are on v0.3.16 or older, recording works with 07.27 only
-([#56](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/issues/56)).
+whether it found it. If you are on v0.3.16 or older, recording works with 07.27 only.
 
 **Lost the email?** SYSTEMAX can send it again:
 [systemax.jp/en/sai/reissue.php](https://www.systemax.jp/en/sai/reissue.php)
@@ -230,8 +229,7 @@ If it still sticks, press **⌃⌥⌘Space** or use the pen icon in the menu bar
 <details>
 <summary><b>The pen can't click SAI's menus (File, Edit, …)</b></summary>
 
-SAI drops the click once it knows a pen is present. Use the trackpad or mouse for the top menu row
-([#1](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/issues/1)).
+SAI drops the click once it knows a pen is present. Use the trackpad or mouse for the top menu row.
 
 </details>
 
@@ -247,8 +245,7 @@ quick strokes ([why](https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macO
 <summary><b>I plugged in a screen and the pen has no pressure there</b></summary>
 
 A screen connected while SAI is open may need SAI restarted. Until then the pen works there as a
-mouse, and the menu-bar icon says so
-([#37](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/issues/37)).
+mouse, and the menu-bar icon says so.
 
 </details>
 
@@ -325,8 +322,7 @@ the translation layer's.
 The app itself is native. Wine is an Intel build that runs under Rosetta on Apple Silicon, and
 Apple ends Rosetta for apps with **macOS 28** (expected autumn 2027). Wine has to move to an Apple
 Silicon build that runs SAI's x86 code through the FEX emulator; those exist in preview. The plan
-is in [KNOWN_ISSUES](KNOWN_ISSUES.md#4-wine-runs-under-rosetta-and-rosetta-ends-with-macos-28)
-([#30](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/issues/30)).
+is in [KNOWN_ISSUES](KNOWN_ISSUES.md#4-wine-runs-under-rosetta-and-rosetta-ends-with-macos-28).
 
 </details>
 
@@ -429,8 +425,7 @@ is where this idea came from (see [credit](#credit)).
 **Tested on SAI Ver.2 Alpha.2026.07.27 and Alpha.2026.10.19** (v0.3.17 and later). Recording
 reads SAI's canvas out of memory rather than capturing the screen, and the place it reads moves
 from one SAI build to the next. With a build it does not know, it looks for the canvas by itself,
-and the Recording tab says whether that worked. If it did not, nothing is recorded
-([#56](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/issues/56)).
+and the Recording tab says whether that worked. If it did not, nothing is recorded.
 
 → **[More about recording](https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/#canvas-timelapse)** — video length, what happens to undo, and
 how much disk it uses
@@ -454,11 +449,9 @@ how much disk it uses
   you come back; if it still sticks, press **⌃⌥⌘Space** or use the pen icon in the menu bar →
   *Wake SAI*.
 - **The pen cannot click SAI's top menu row** (File, Edit, …): SAI drops the click once it knows a
-  pen is present. Use the trackpad or mouse for the menu
-  ([#1](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/issues/1)).
+  pen is present. Use the trackpad or mouse for the menu.
 - **Some small panel icons stay tiny at 200% scaling.** They are fixed-size bitmaps inside SAI;
-  only SYSTEMAX can change them
-  ([#45](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/issues/45)).
+  only SYSTEMAX can change them.
 - **One tablet tested** (Wacom Intuos CTL-4100), **Bluetooth is slower than USB**, and **a screen
   connected while SAI is open** may need SAI restarted: see the [FAQ](#faq).
 - **Wine runs under Rosetta**, which Apple ends with macOS 28: see the [FAQ](#faq).
@@ -632,10 +625,8 @@ time, not what you drew or in which canvas.
 3. **In SAI, set Window › Scaling of User Interface to 200%**, then quit and reopen SAI so its panels land
    where they should. If you turn sharp text off again, set it back to 100% and restart SAI once more.
 
-Some small panel icons stay small at 200%. That is SAI's own icon art
-([#45](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/issues/45)).
-Why the fix is needed: [issue #39](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/issues/39) and
-[RETINA-LAG-FINDINGS.md](RETINA-LAG-FINDINGS.md).
+Some small panel icons stay small at 200%. That is SAI's own icon art.
+Why the fix is needed: [RETINA-LAG-FINDINGS.md](RETINA-LAG-FINDINGS.md).
 
 ### Chinese, Japanese and Korean text
 
