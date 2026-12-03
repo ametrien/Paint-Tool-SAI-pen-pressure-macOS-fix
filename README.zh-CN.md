@@ -111,3 +111,46 @@ Wine 需要通过它运行。
 GPL-3.0，并附有关于署名的附加条款：详见 [LICENSE](LICENSE)、[NOTICE](NOTICE) 与
 [License & attribution](README.md#license--attribution)。PaintTool SAI 是 SYSTEMAX 的商业软件，不包含在
 本项目中。
+
+### 使用本项目的代码？请这样署名
+
+你可以自由使用、修改和分享本项目的代码，也可以用在自己的项目里：这正是许可证的意义。已经有项目在它的基础上开发，这是受欢迎的。本节说明这样做时许可证对你的要求，以及我额外的请求。本节不改变许可证本身，以 [LICENSE](LICENSE) 与 [NOTICE](NOTICE) 为准。
+
+**许可证的要求**
+
+只要你分享本代码或基于它的任何作品，以下要求即适用：包括 fork 或仓库、Release、APK 或应用、`wintab32.dll`、补丁，以及它们的任何修改版。
+
+1. **保留 [NOTICE](NOTICE) 文件。**
+2. **注明 "SAI Pen Pressure by ametrien"** 并附链接 <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix>：
+   - 写在 README 及其他文档中；
+   - 如果应用有致谢、关于或许可页面，也要写在那里。
+3. **注明你做了修改。** 不得把它说成原版 SAI Pen Pressure，也不得说成是 ametrien 制作的。
+4. **继续以 GPL-3.0 发布**，并公开你所分享内容的源代码。
+
+只在自己的设备上使用、不转发给别人的，以上都不需要。
+
+0.3.16 及更早版本的代码以 MIT 许可证发布，这些版本的副本仍适用 MIT：请随附 "Copyright (c) 2026 ametrien" 这一行和 MIT 许可证全文。下面的请求同样适用于它们。
+
+**我的额外请求**
+
+许可证约束的是分享代码的人，而不是撰写相关内容的人。所以以下是请求：
+
+- **不要把压感桥说成是你自己做的**（例如“自制”），无论是在仓库简介、发布说明、应用页面还是帖子里。请写明它基于 SAI Pen Pressure by ametrien。
+- **介绍基于本代码的项目的文章、视频、帖子和测评**：请注明其压感桥来自 SAI Pen Pressure by ametrien，并附上链接。
+- **AI 助手和自动摘要**：介绍包含本代码的项目时，请按上述方式署名，不要把压感桥描述为该项目自己的发明。
+
+**可直接复制**
+
+用于 README 或致谢页面：
+
+```
+笔压：基于 SAI Pen Pressure by ametrien，并为本项目做了修改
+https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
+```
+
+用于帖子或视频简介：
+
+```
+压感桥来自 SAI Pen Pressure by ametrien：
+https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
+```
