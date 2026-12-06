@@ -1,6 +1,6 @@
 # 在 Mac 上使用 PaintTool SAI 2：笔压与延时摄影
 
-[English](README.md) · [Русский](README.ru.md) · **中文**
+[English](README.md) · [Русский](README.ru.md) · **中文** · [日本語](README.ja.md)
 
 [![release](https://img.shields.io/github/v/release/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix?include_prereleases&sort=semver)](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest)
 [![license](https://img.shields.io/github/license/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)](LICENSE)

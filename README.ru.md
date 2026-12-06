@@ -1,6 +1,6 @@
 # PaintTool SAI 2 на Mac: нажим пера и таймлапс
 
-[English](README.md) · **Русский** · [中文](README.zh-CN.md)
+[English](README.md) · **Русский** · [中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 [![release](https://img.shields.io/github/v/release/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix?include_prereleases&sort=semver)](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest)
 [![license](https://img.shields.io/github/license/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)](LICENSE)
