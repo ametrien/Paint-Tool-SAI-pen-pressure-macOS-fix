@@ -7,16 +7,6 @@
 [![downloads](https://img.shields.io/github/downloads/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/total)](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases)
 [![license](https://img.shields.io/github/license/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)](LICENSE)
 
-> **SYSTEMAX様へ、心からの敬意と感謝を込めて。**
->
-> 本プロジェクトは、約15年にわたりPaintTool SAIを愛用させていただいている一ファンが、SAIへの深い愛情から個人的に制作いたしました、非公式のファンプロジェクトでございます。SAIをmacOSやAndroidでも使わせていただけたら、というのが長年の夢であり、本プロジェクトはその夢を形にしようとした、ささやかな試みにすぎません。
->
-> 本プロジェクトには、PaintTool SAI本体およびライセンスは一切含まれておりません。ご利用の皆様には、SAIをSYSTEMAX様の公式サイトから入手し、正規のライセンスをご購入いただくようお願いしております。
->
-> このような素晴らしいソフトウェアを生み出し、長年にわたり大切に開発を続けてくださっているSYSTEMAX様に、心より御礼申し上げます。
->
-> 万が一、本プロジェクトがご迷惑となる場合や、SYSTEMAX様より公開停止のご要望をいただいた場合には、直ちに公開を取り下げさせていただきます。何卒よろしくお願い申し上げます。
-
 Run **PaintTool SAI Ver.2** on a Mac with **real pen pressure**, and record a **timelapse of your
 canvas** while you draw. Free and open source.
 
@@ -1091,6 +1081,19 @@ Step by step, in four languages: [Using this code? How to credit it](#using-this
 This project does **not** include — and must never include — SAI itself, its installer, or
 any license certificate. You get those from SYSTEMAX yourself:
 [where to get SAI and a licence](#get-sai-and-a-licence).
+
+> <details>
+> <summary><b>SYSTEMAX様へ、心からの敬意と感謝を込めて。</b></summary>
+>
+> 本プロジェクトは、約15年にわたりPaintTool SAIを愛用させていただいている一ファンが、SAIへの深い愛情から個人的に制作いたしました、非公式のファンプロジェクトでございます。SAIをmacOSやAndroidでも使わせていただけたら、というのが長年の夢であり、本プロジェクトはその夢を形にしようとした、ささやかな試みにすぎません。
+>
+> 本プロジェクトには、PaintTool SAI本体およびライセンスは一切含まれておりません。ご利用の皆様には、SAIをSYSTEMAX様の公式サイトから入手し、正規のライセンスをご購入いただくようお願いしております。
+>
+> このような素晴らしいソフトウェアを生み出し、長年にわたり大切に開発を続けてくださっているSYSTEMAX様に、心より御礼申し上げます。
+>
+> 万が一、本プロジェクトがご迷惑となる場合や、SYSTEMAX様より公開停止のご要望をいただいた場合には、直ちに公開を取り下げさせていただきます。何卒よろしくお願い申し上げます。
+>
+> </details>
 
 The Wine Mac driver in [wine-patch/](wine-patch/) is a modified part of Wine and stays under
 Wine's own licence, the GNU LGPL 2.1 or later.
