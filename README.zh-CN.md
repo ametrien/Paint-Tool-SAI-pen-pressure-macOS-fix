@@ -8,6 +8,11 @@
 **PaintTool SAI Ver.2** macOS 版：一款适用于连接数位板的 Mac 的应用，可将**真实的笔压**传递给 SAI，
 并能在您绘画时录制**画布延时摄影**。免费、开源。
 
+> [!IMPORTANT]
+> **SAI Pen Pressure 不包含 PaintTool SAI 本体和 SAI 授权**，没有授权也无法解锁 SAI。
+> 请只从 [SYSTEMAX 官方网站](https://www.systemax.jp/en/sai/devdept.html) 下载 SAI；如果您还没有授权，
+> 请[购买正版授权](https://www.systemax.jp/en/sai/purchase/purchase.php)，支持 SYSTEMAX。
+
 <p align="center">
   <img src="docs/assets/screenshots/sai-on-mac.png" alt="在 MacBook 上运行的 PaintTool SAI Ver.2，旁边是 SAI Pen Pressure，画布上有一笔带压感的笔触" width="88%">
 </p>

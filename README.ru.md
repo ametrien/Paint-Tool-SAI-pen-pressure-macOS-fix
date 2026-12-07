@@ -9,6 +9,11 @@
 **настоящий нажим пера**. Также записывает **таймлапс холста**, пока вы рисуете. Бесплатно, с
 открытым исходным кодом.
 
+> [!IMPORTANT]
+> **SAI Pen Pressure не содержит ни PaintTool SAI, ни лицензии SAI** и не может разблокировать SAI без
+> лицензии. Скачивайте SAI только с [официального сайта SYSTEMAX](https://www.systemax.jp/en/sai/devdept.html), а если
+> у вас ещё нет лицензии, пожалуйста, поддержите SYSTEMAX и [купите её](https://www.systemax.jp/en/sai/purchase/purchase.php).
+
 <p align="center">
   <img src="docs/assets/screenshots/sai-on-mac.png" alt="PaintTool SAI Ver.2 на MacBook рядом с SAI Pen Pressure, на холсте штрих с нажимом пера" width="88%">
 </p>
