@@ -19,14 +19,15 @@
 >
 > </details>
 
-**PaintTool SAI Ver.2** を macOS で：ペンタブレットをつないだ Mac で、SAI に**本物の筆圧**を伝えるアプリです。
-描いている間に**キャンバスのタイムラプス**も録画できます。無料・オープンソースです。
-
 > [!IMPORTANT]
-> **SAI Pen Pressure には PaintTool SAI 本体も SAI のライセンスも含まれていません**。ライセンスなしで
-> SAI のロックを解除することもできません。SAI は必ず [SYSTEMAX の公式サイト](https://www.systemax.jp/ja/sai/devdept.html)から
+> **SAI Pen Pressure は、PaintTool SAI を macOS で使えるようにする、ささやかな非公式の移植版です。
+> PaintTool SAI 本体も SAI のライセンスも含まれていません**。ライセンスなしで SAI のロックを解除することも
+> できません。ご自身の SAI と、SYSTEMAX で購入したライセンスをご用意ください。SAI は必ず [SYSTEMAX の公式サイト](https://www.systemax.jp/ja/sai/devdept.html)から
 > ダウンロードしてください。ライセンスをまだお持ちでない方は、ぜひ[正規のライセンスをご購入](https://www.systemax.jp/ja/sai/purchase/purchase.php)いただき、
 > SYSTEMAX を応援してください。
+
+**PaintTool SAI Ver.2** を macOS で：ペンタブレットをつないだ Mac で、SAI に**本物の筆圧**を伝えるアプリです。
+描いている間に**キャンバスのタイムラプス**も録画できます。無料・オープンソースです。
 
 <p align="center">
   <img src="docs/assets/screenshots/sai-on-mac.png" alt="MacBook で動く PaintTool SAI Ver.2 と SAI Pen Pressure。キャンバスには筆圧のついたストローク" width="88%">

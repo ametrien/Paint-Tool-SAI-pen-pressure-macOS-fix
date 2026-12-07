@@ -21,13 +21,14 @@
 >
 > </details>
 
+> [!IMPORTANT]
+> **SAI Pen Pressure is a humble, unofficial port of PaintTool SAI to macOS. It does not include
+> PaintTool SAI or a SAI licence**, and it cannot unlock SAI without one: you bring your own copy
+> of SAI and the licence you bought from SYSTEMAX. Download SAI only from [SYSTEMAX's official site](https://www.systemax.jp/en/sai/devdept.html), and if you don't
+> have a licence yet, please support SYSTEMAX and [buy one](https://www.systemax.jp/en/sai/purchase/purchase.php).
+
 Run **PaintTool SAI Ver.2** on a Mac with **real pen pressure**, and record a **timelapse of your
 canvas** while you draw. Free and open source.
-
-> [!IMPORTANT]
-> **SAI Pen Pressure does not include PaintTool SAI or a SAI licence**, and it cannot unlock SAI without
-> one. Download SAI only from [SYSTEMAX's official site](https://www.systemax.jp/en/sai/devdept.html), and if you don't
-> have a licence yet, please support SYSTEMAX and [buy one](https://www.systemax.jp/en/sai/purchase/purchase.php).
 
 On an Android? The same, also by me:
 **[SAI Pen Pressure for Android](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-Android)**.
