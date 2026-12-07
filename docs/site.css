@@ -45,6 +45,7 @@ figcaption { font-size: 13px; color: #808080; text-align: center; margin-top: 6p
 }
 .note p { margin: 0; }
 .note p + p { margin-top: 6px; }
+.note.important { border-left-color: #2f6fc4; color: #c9c9c9; }
 
 section { padding: 6px 0; }
 h2, h3 { font-family: Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif; font-weight: normal; color: #f2f2f2; }
