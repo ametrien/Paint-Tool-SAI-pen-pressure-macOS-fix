@@ -508,18 +508,18 @@ extension SetupController {
                               ("Videos", buildLibraryTab()),
                               ("Statistics", buildStatsTab()),
                               ("Advanced", devSection!)] {
-            // NSTabViewItem positions its view with the autoresizing mask, not
-            // constraints. Leaving translatesAutoresizingMaskIntoConstraints
+            // NSTabViewItem positions its view (now the scroll view from
+            // tabScroll) with the autoresizing mask, not constraints. Leaving translatesAutoresizingMaskIntoConstraints
             // false gave every tab a zero-sized stack: the controls were all
             // there and unhidden, but laid out at (0,0,0,0). The only thing
             // that showed was the scratch pad, which has explicit size
             // constraints — and with a zero-bounds parent, nothing clipped it,
             // so it drew over the whole window.
-            view.translatesAutoresizingMaskIntoConstraints = true
-            view.autoresizingMask = [.width, .height]
+            // The tab item holds a scroll view, and the scroll view the stack
+            // (tabScroll below), so a tab taller than the screen scrolls.
             let item = NSTabViewItem(identifier: label)
             item.label = label
-            item.view = view
+            item.view = tabScroll(view)
             tabView.addTabViewItem(item)
         }
 
@@ -585,7 +585,8 @@ extension SetupController {
         window.layoutIfNeeded()
         // Measure the tab actually on screen: the tabs differ a lot in height,
         // and sizing to Setup while Developer is showing clips the console.
-        let shown = (tabView?.selectedTabViewItem?.view as? NSStackView) ?? content
+        let shown = ((tabView?.selectedTabViewItem?.view as? NSScrollView)?.documentView as? NSStackView)
+            ?? content
         let fit = shown!.fittingSize
         // The tab bar and its insets are NOT part of the tab's content area, so
         // sizing the window to the stack's fittingSize alone left the bottom of
@@ -598,14 +599,75 @@ extension SetupController {
         // A couple of points of slack. Measuring chrome from the current frame
         // is inherently one layout behind, and being even slightly short is not
         // a cosmetic problem — the stack compresses its contents to fit.
-        let want = NSSize(width: max(rowWidth + 48, fit.width + chromeW),
+        var want = NSSize(width: max(rowWidth + 48, fit.width + chromeW),
                           height: fit.height + chromeH + 4)
+        // Never taller than the screen. Advanced in Developer mode is taller
+        // than a laptop screen, and the window ran off the bottom with the log
+        // out of reach. Past the screen the tab scrolls instead (tabScroll).
+        let maxH = maxWindowContentHeight()
+        if want.height > maxH {
+            want.height = maxH
+            // A scroller that takes room (a mouse, or "Show scroll bars:
+            // Always") would otherwise cover the cards' right edge.
+            if NSScroller.preferredScrollerStyle == .legacy {
+                want.width += NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy)
+            }
+        }
         // Only resize on a real change — applyLayout() runs from the 1s refresh
         // timer, and setting the same size every tick makes the window shimmer.
         if abs(window.contentLayoutRect.height - want.height) > 0.5
             || abs(window.contentLayoutRect.width - want.width) > 0.5 {
+            // The top edge stays where it is, as in System Settings: the tab
+            // bar does not jump when a tab is taller or shorter. Then the
+            // window is kept on the screen.
+            let top = window.frame.maxY
             window.setContentSize(want)
+            var f = window.frame
+            f.origin.y = top - f.height
+            if let vis = (window.screen ?? NSScreen.main)?.visibleFrame {
+                if f.maxY > vis.maxY { f.origin.y = vis.maxY - f.height }
+                if f.minY < vis.minY { f.origin.y = vis.minY }
+            }
+            window.setFrameOrigin(f.origin)
         }
+    }
+
+    /// The tallest the window's content may be: the screen's height without
+    /// the menu bar, the Dock and the title bar. SAIPP_SELFTEST_MAX_HEIGHT
+    /// stands in for a short screen in tests/run-tests.sh.
+    func maxWindowContentHeight() -> CGFloat {
+        if let h = ProcessInfo.processInfo.environment["SAIPP_SELFTEST_MAX_HEIGHT"].flatMap(Double.init) {
+            return CGFloat(h)
+        }
+        guard let vis = (window?.screen ?? NSScreen.main)?.visibleFrame else { return .greatestFiniteMagnitude }
+        let probe = NSRect(x: 0, y: 0, width: 100, height: 100)
+        let titleBar = (window?.frameRect(forContentRect: probe).height ?? 128) - 100
+        return vis.height - titleBar
+    }
+
+    /// One tab, in a scroll view. The stack keeps its own height (top, leading
+    /// and width pinned, the bottom deliberately not), so it scrolls when the
+    /// window is shorter than it and sits at the top otherwise. The trap the
+    /// Videos grid documents applies here too: a documentView left on
+    /// autoresizing translation lays out at zero size and the tab is blank.
+    func tabScroll(_ stack: NSView) -> NSScrollView {
+        let scroll = NSScrollView()
+        scroll.contentView = TopAnchoredClipView()
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        scroll.drawsBackground = false
+        scroll.borderType = .noBorder
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        scroll.documentView = stack
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: scroll.contentView.topAnchor),
+            stack.leadingAnchor.constraint(equalTo: scroll.contentView.leadingAnchor),
+            stack.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor),
+        ])
+        // NSTabViewItem sizes its view with the autoresizing mask (see above).
+        scroll.translatesAutoresizingMaskIntoConstraints = true
+        scroll.autoresizingMask = [.width, .height]
+        return scroll
     }
 
     /// Tail of the wake log — the one that records setup, wake and auto-wake.

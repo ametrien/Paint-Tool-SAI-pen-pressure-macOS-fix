@@ -414,6 +414,16 @@ func runSelfTestIfAsked() {
                           + "done=\(done) shown=\(shown) info=\(info) heading=\(c.stepsCard.heading.stringValue)")
                 }
                 c.window.layoutIfNeeded()
+                // For tests/run-tests.sh: how tall the window is against its
+                // tab, and whether the tab scrolls. SAIPP_SELFTEST_MAX_HEIGHT
+                // stands in for a short screen (maxWindowContentHeight).
+                if env["SAIPP_SELFTEST_WINDOW_REPORT"] != nil,
+                   let scroll = c.tabView.selectedTabViewItem?.view as? NSScrollView,
+                   let doc = scroll.documentView {
+                    let clip = scroll.contentView.bounds.height
+                    print("window content=\(Int(c.window.contentLayoutRect.height)) tab=\(Int(doc.frame.height)) "
+                          + "visible=\(Int(clip)) scrolls=\(doc.frame.height > clip + 0.5 ? "yes" : "no")")
+                }
                 save(c.window.contentView!, name)
                 continue
             }

@@ -1855,6 +1855,23 @@ echo "$out" | grep -q '^advanced cards=4 dev=shown info=8 kofi=1 devmode=1 updat
   || { echo "  FAIL advanced: with everything changed: $out"; adv_fail=1; }
 [ -s "$ADV/adv-light.png" ] && [ -s "$ADV/adv-dark.png" ] \
   && echo "  ok   advanced: drawn light and dark" || { echo "  FAIL advanced: the tab was not drawn"; adv_fail=1; }
+# Developer mode is taller than a laptop screen. THE TRAP: the window grew
+# past the screen and the log ran off the bottom, out of reach. The window
+# stops at the screen (a 600 pt one stands in here) and the tab scrolls.
+win_report() {
+  SAIPP_CONFIG_DIR="$ADV/cfg" SAIPP_SELFTEST_TAB_PNG=Advanced SAIPP_SELFTEST_WINDOW_REPORT=1 \
+    SAIPP_SELFTEST_MAX_HEIGHT="$1" SAIPP_SELFTEST_PNG_OUT="$ADV/win" "$WORK/helper-lib" 2>/dev/null \
+    | grep '^window ' | head -1
+}
+out=$(win_report 600)
+tabh=$(echo "$out" | sed -n 's/.* tab=\([0-9]*\) .*/\1/p')
+echo "$out" | grep -q '^window content=600 .* scrolls=yes$' && [ "${tabh:-0}" -gt 600 ] \
+  && echo "  ok   advanced: on a short screen the window stops at it and the tab scrolls ($out)" \
+  || { echo "  FAIL advanced: short screen: $out"; adv_fail=1; }
+out=$(win_report 5000)
+echo "$out" | grep -q ' scrolls=no$' && [ "$(echo "$out" | sed -n 's/^window content=\([0-9]*\) .*/\1/p')" -gt "${tabh:-0}" ] \
+  && echo "  ok   advanced: with room, the window fits the whole tab and nothing scrolls" \
+  || { echo "  FAIL advanced: tall screen: $out"; adv_fail=1; }
 [ "$adv_fail" = 0 ] || exit 1
 
 echo ""
