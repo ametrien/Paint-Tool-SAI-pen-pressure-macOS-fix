@@ -275,58 +275,48 @@ func askSAIToClose(_ wine: String) {
 
 extension SetupController {
 
-    func buildDisplaySection() -> NSStackView {
-        let box = NSStackView()
-        box.orientation = .vertical
-        box.alignment = .leading
-        box.spacing = 6
-
-        box.addArrangedSubview(lbl("Display", 11, bold: true))
-        retinaCheck = NSButton(checkboxWithTitle: "Sharp text on Retina screens",
-                               target: self, action: #selector(retinaToggled))
-        box.addArrangedSubview(retinaCheck)
+    /// The Display card on Advanced: sharp text, and SAI's language and font.
+    /// The long explanations are behind ⓘ buttons (CardViews.swift).
+    func buildDisplaySection() -> CardView {
+        let card = CardView("Display", width: rowWidth)
+        retinaCheck = NSButton(checkboxWithTitle: "", target: self, action: #selector(retinaToggled))
+        retinaCheck.setAccessibilityLabel("Sharp text on Retina screens")
         // The warning about slower strokes is only true for a Wine WITHOUT the
         // fix (issue #39): with our patch or Wine 11.22+, sharp text draws
         // smoothly and is on by default. Reading the Wine's state costs a
-        // version call, so it happens off the main thread and the hint catches
-        // up a moment after the tab opens.
-        displayHint = lbl("Sharper SAI on a Retina screen. "
-                       + "In SAI, set Window › Scaling of User Interface to 200% with sharp text and 100% without, then restart SAI. "
-                       + "Some small panel icons stay small at 200%. That is SAI's own icon art.",
-                       10, color: .tertiaryLabelColor)
-        displayHint.preferredMaxLayoutWidth = rowWidth
-        displayHint.lineBreakMode = .byWordWrapping
-        displayHint.usesSingleLineMode = false
-        box.addArrangedSubview(displayHint)
+        // version call, so it happens off the main thread and the ⓘ text
+        // catches up a moment after the tab opens.
+        let scaling = "In SAI, set Window › Scaling of User Interface to 200% with sharp text and 100% without, "
+            + "then restart SAI.\n\nSome small panel icons stay small at 200%. That is SAI's own icon art."
+        displayInfo = "Sharper SAI on a Retina screen.\n\n" + scaling
+        card.addFull(cardRow("Sharp text on Retina screens", [retinaCheck],
+            info: InfoButton("Sharp text", text: { [weak self] in self?.displayInfo ?? "" })))
         DispatchQueue.global(qos: .utility).async { [weak self] in
             let hasFix = wineHasRetinaFix()
             DispatchQueue.main.async {
-                guard let self = self, self.displayHint != nil else { return }
-                self.displayHint.stringValue = (hasFix
-                    ? "Sharper SAI on a Retina screen, with no slowdown: your Wine has the fix for it. On by default. "
+                guard let self = self else { return }
+                self.displayInfo = (hasFix
+                    ? "Sharper SAI on a Retina screen, with no slowdown: your Wine has the fix for it. On by default.\n\n"
                     : "Better quality, but strokes will most likely show up slower with this Wine. "
-                      + "Advanced › Wine can fix that. Off by default. ")
-                    + "In SAI, set Window › Scaling of User Interface to 200% with sharp text and 100% without, then restart SAI. "
-                       + "Some small panel icons stay small at 200%. That is SAI's own icon art."
-                self.applyLayout()
+                      + "The Wine card below can fix that. Off by default.\n\n") + scaling
             }
         }
+        card.addDivider()
 
         // Language: SAI's menus (English or Japanese) and the font for Chinese,
         // Japanese and Korean text, in one dropdown. Items are filled in by
         // refreshLanguageMenu(), which also finds the person's own fonts.
-        let langRow = NSStackView()
-        langRow.orientation = .horizontal
-        langRow.alignment = .centerY
-        langRow.spacing = 8
-        langRow.addArrangedSubview(lbl("Language", 11))
         langPopup = NSPopUpButton()
         langPopup.controlSize = .small
         langPopup.autoenablesItems = false        // a font missing on this Mac is greyed out
         langPopup.target = self
         langPopup.action = #selector(languagePicked)
-        langRow.addArrangedSubview(langPopup)
-        box.addArrangedSubview(langRow)
+        card.addFull(cardRow("Language", [langPopup],
+            info: InfoButton("Language",
+                "SAI's menus come in English and Japanese. Chinese, Japanese and Korean text, "
+                + "like layer names, shows with your Mac's fonts in both.\n\n"
+                + "Uses fonts on your Mac, nothing is copied. A font you downloaded: Add a font.\n\n"
+                + "The line under the menu is the font file in use. SAI's Text tool is not affected.")))
 
         let pathRow = NSStackView()
         pathRow.orientation = .horizontal
@@ -335,34 +325,25 @@ extension SetupController {
         fontPathLabel = lbl("", 10, color: .secondaryLabelColor)
         fontPathLabel.isSelectable = true
         fontPathLabel.lineBreakMode = .byTruncatingMiddle
-        fontPathLabel.widthAnchor.constraint(lessThanOrEqualToConstant: rowWidth - 90).isActive = true
-        fontPathLabel.toolTip = "The font file used for Chinese, Japanese and Korean text"
+        fontPathLabel.widthAnchor.constraint(lessThanOrEqualToConstant: card.innerWidth - 90).isActive = true
+        fontPathLabel.setAccessibilityLabel("The font file used for Chinese, Japanese and Korean text")
         fontCopyButton = NSButton(title: "Copy path", target: self, action: #selector(copyFontPath))
         fontCopyButton.controlSize = .small
         fontCopyButton.bezelStyle = .rounded
         pathRow.addArrangedSubview(fontPathLabel)
         pathRow.addArrangedSubview(fontCopyButton)
-        box.addArrangedSubview(pathRow)
+        card.body.addArrangedSubview(pathRow)
 
-        let langHint = lbl("SAI's menus come in English and Japanese. Chinese, Japanese and Korean text, "
-                           + "like layer names, shows with your Mac's fonts in both. "
-                           + "Uses fonts on your Mac, nothing is copied. A font you downloaded: Add a font. "
-                           + "SAI's Text tool is not affected.",
-                           10, color: .tertiaryLabelColor)
-        langHint.preferredMaxLayoutWidth = rowWidth
-        langHint.lineBreakMode = .byWordWrapping
-        langHint.usesSingleLineMode = false
-        box.addArrangedSubview(langHint)
-
+        // What needs acting on stays in plain view.
         displayRestartNote = lbl("", 11, bold: true, color: .systemOrange)
-        displayRestartNote.preferredMaxLayoutWidth = rowWidth
+        displayRestartNote.preferredMaxLayoutWidth = card.innerWidth
         displayRestartNote.lineBreakMode = .byWordWrapping
         displayRestartNote.usesSingleLineMode = false
         displayRestartNote.isHidden = true
-        box.addArrangedSubview(displayRestartNote)
+        card.body.addArrangedSubview(displayRestartNote)
 
         refreshDisplaySection()
-        return box
+        return card
     }
 
     /// The controls show the stored choice if there is one, otherwise what the

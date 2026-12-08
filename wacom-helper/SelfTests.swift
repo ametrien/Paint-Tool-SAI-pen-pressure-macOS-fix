@@ -319,50 +319,22 @@ func runSelfTestIfAsked() {
 
     /// Self-test hook: render a tab to PNGs, light and dark, for looking at a
     /// design without starting the app or SAI. SAIPP_SELFTEST_TAB_PNG names the
-    /// tab ("Statistics" or "Videos") and SAIPP_SELFTEST_PNG_OUT the path stem;
+    /// tab ("Statistics", "Videos", "Pen", "Setup", "Keys", "Recording" or
+    /// "Advanced") and
+    /// SAIPP_SELFTEST_PNG_OUT the path stem;
     /// it writes <stem>-light.png and <stem>-dark.png from the settings in
     /// SAIPP_CONFIG_DIR. SAIPP_SELFTEST_SELECT=n selects the first n videos.
     /// For Statistics, SAIPP_SELFTEST_STATS_PAGE (Days, Hours, Weekdays,
     /// Calendar), SAIPP_SELFTEST_STATS_PERIOD (Week, Month, Year, All time) and
     /// SAIPP_SELFTEST_STATS_YEAR pick what it shows; none of them is saved.
     /// SAIPP_SELFTEST_STATS_HOVER=n draws bar n's box as if the pointer were on it.
+    /// For Setup, SAIPP_SELFTEST_ALL_STEPS=1 draws it with Show all steps open.
     if let which = ProcessInfo.processInfo.environment["SAIPP_SELFTEST_TAB_PNG"],
        let out = ProcessInfo.processInfo.environment["SAIPP_SELFTEST_PNG_OUT"] {
         _ = NSApplication.shared
         loadStats()
         let env = ProcessInfo.processInfo.environment
-        for (name, look) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
-            let c = SetupController()
-            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: c.rowWidth + 88, height: 560),
-                             styleMask: [.titled], backing: .buffered, defer: false)
-            w.appearance = NSAppearance(named: look)
-            let tab = which == "Videos" ? c.buildLibraryTab() : c.buildStatsTab()
-            if which == "Videos", let n = env["SAIPP_SELFTEST_SELECT"].flatMap(Int.init) {
-                for k in c.libOrder.prefix(n) { c.libSelection.click(k, modifier: .toggle, order: c.libOrder) }
-                c.applyLibrarySelection()
-            }
-            if which == "Statistics" {
-                func pick(_ v: String?, _ titles: [String]) -> Int? {
-                    v.flatMap { v in titles.firstIndex { $0.lowercased() == v.lowercased() } }
-                }
-                if let i = pick(env["SAIPP_SELFTEST_STATS_PAGE"], StatsPage.allCases.map { $0.title }) {
-                    c.statsPageSwitch.selectedSegment = i
-                }
-                if let i = pick(env["SAIPP_SELFTEST_STATS_PERIOD"], StatsPeriod.allCases.map { $0.title }) {
-                    c.statsPeriodSwitch.selectedSegment = i
-                }
-                if let y = env["SAIPP_SELFTEST_STATS_YEAR"].flatMap(Int.init) { c.statsYear = y }
-                c.refreshStatsTab()
-                c.statsChart.showHover(bar: env["SAIPP_SELFTEST_STATS_HOVER"].flatMap(Int.init))
-                // As tall as the tab needs, as the real window is sized.
-                w.setContentSize(NSSize(width: c.rowWidth + 88, height: tab.fittingSize.height))
-            }
-            tab.translatesAutoresizingMaskIntoConstraints = true
-            tab.autoresizingMask = [.width, .height]
-            tab.frame = w.contentView!.bounds
-            w.contentView?.addSubview(tab)
-            w.layoutIfNeeded()
-            let v = w.contentView!
+        func save(_ v: NSView, _ name: String) {
             guard let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { exit(1) }
             v.cacheDisplay(in: v.bounds, to: rep)
             // cacheDisplay leaves the window background out, so paint it under
@@ -381,6 +353,143 @@ func runSelfTestIfAsked() {
                     .write(to: URL(fileURLWithPath: "\(out)-\(name).png"))
             }
             print("\(out)-\(name).png")
+        }
+        for (name, look) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+            let c = SetupController()
+            // Pen and Setup are made by buildWindow() with the rest of the
+            // window, so they are drawn in the real window, taken off the
+            // screen first. Nothing here starts the pen engine or SAI:
+            // refresh() only reads what is installed.
+            if ["Pen", "Setup", "Keys", "Recording", "Advanced"].contains(which) {
+                c.reqs = c.makeReqs()
+                c.buildWindow()
+                c.window.orderOut(nil)
+                c.window.appearance = NSAppearance(named: look)
+                c.tabView.selectTabViewItem(withIdentifier: which)
+                c.advanced = env["SAIPP_SELFTEST_ALL_STEPS"] == "1"
+                c.refreshSetupRows()
+                c.applyLayout()
+                // For tests/run-tests.sh: what the Setup tab shows, in one line.
+                // done = steps reported ready, shown = step rows on screen,
+                // info = step rows with an ⓘ.
+                // For tests/run-tests.sh: the Keys tab in one line, and its ⓘ text
+                // as the next line. keys = key rows, warning = the orange line.
+                if which == "Keys", env["SAIPP_SELFTEST_KEYS_REPORT"] != nil {
+                    print("keys keys=\(c.keyPopups.count) warning=\(c.keysWarning.isHidden ? "hidden" : "shown")")
+                    print("keysinfo " + c.keysInfoText().replacingOccurrences(of: "\n", with: " "))
+                }
+                // For tests/run-tests.sh: the Recording tab's settings as its
+                // checkboxes and menu show them, and how many ⓘ it has.
+                if which == "Recording", env["SAIPP_SELFTEST_RECORDING_REPORT"] != nil {
+                    func infos(_ v: NSView) -> Int { (v is InfoButton ? 1 : 0) + v.subviews.reduce(0) { $0 + infos($1) } }
+                    print("recording on=\(c.recCheck.state == .on ? 1 : 0) every=\(c.recEveryStrokeCheck.state == .on ? 1 : 0) "
+                          + "high=\(c.recQualityPopup.indexOfSelectedItem) info=\(infos(c.recordingTab)) "
+                          + "cards=\(c.recordingTab.arrangedSubviews.filter { $0 is CardView }.count)")
+                }
+                // For tests/run-tests.sh: the Advanced tab in one line. cards =
+                // cards on the tab, dev = the Developer card (Developer mode),
+                // info = ⓘ buttons, kofi = Ko-fi buttons in the General card,
+                // and the three checkboxes that lost their own titles, as they show.
+                // The Wine line asks Wine its version off the main thread; give
+                // it a moment, so the picture shows the answer, not "Checking…".
+                if which == "Advanced" { RunLoop.main.run(until: Date().addingTimeInterval(3)) }
+                if which == "Advanced", env["SAIPP_SELFTEST_ADVANCED_REPORT"] != nil {
+                    func infos(_ v: NSView) -> Int { (v is InfoButton ? 1 : 0) + v.subviews.reduce(0) { $0 + infos($1) } }
+                    func on(_ b: NSButton) -> Int { b.state == .on ? 1 : 0 }
+                    func kofis(_ v: NSView) -> Int {
+                        ((v as? NSButton)?.action == #selector(SetupController.openKofi) ? 1 : 0)
+                            + v.subviews.reduce(0) { $0 + kofis($1) }
+                    }
+                    let general = c.devSection.arrangedSubviews.first { ($0 as? CardView)?.heading.stringValue == "GENERAL" }
+                    print("advanced cards=\(c.devSection.arrangedSubviews.filter { $0 is CardView }.count) "
+                          + "dev=\(c.devCard.isHidden ? "hidden" : "shown") info=\(infos(c.devSection)) "
+                          + "kofi=\(general.map(kofis) ?? -1) "
+                          + "devmode=\(on(c.devCheck)) updates=\(on(c.autoUpdateCheck)) redact=\(on(c.redactCheck))")
+                }
+                if which == "Setup", env["SAIPP_SELFTEST_SETUP_REPORT"] != nil {
+                    let done = c.reqs.filter { $0.ok() }.count
+                    let shown = c.rowViews.filter { !$0.isHidden }.count
+                    let info = c.rowViews.filter { $0.arrangedSubviews.last is InfoButton }.count
+                    print("setup card=\(c.stepsCard.isHidden ? "hidden" : "shown") steps=\(c.reqs.count) "
+                          + "done=\(done) shown=\(shown) info=\(info) heading=\(c.stepsCard.heading.stringValue)")
+                }
+                c.window.layoutIfNeeded()
+                save(c.window.contentView!, name)
+                continue
+            }
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: c.rowWidth + 88, height: 560),
+                             styleMask: [.titled], backing: .buffered, defer: false)
+            w.appearance = NSAppearance(named: look)
+            let tab = which == "Videos" ? c.buildLibraryTab() : c.buildStatsTab()
+            if which == "Videos", let n = env["SAIPP_SELFTEST_SELECT"].flatMap(Int.init) {
+                for k in c.libOrder.prefix(n) { c.libSelection.click(k, modifier: .toggle, order: c.libOrder) }
+                c.applyLibrarySelection()
+            }
+            if which == "Videos" {
+                // For a picture of the "Recording now" card without a recording:
+                // SAIPP_SELFTEST_LIVE_TEXT is its line, then "|" and the small
+                // print. Drawing only; the real line comes from refreshLibraryLive.
+                if let t = env["SAIPP_SELFTEST_LIVE_TEXT"] {
+                    let p = t.components(separatedBy: "|")
+                    c.libLiveLabel.stringValue = p[0]
+                    c.libLiveHint.stringValue = p.count > 1 ? p[1] : ""
+                    c.libLiveHint.isHidden = p.count < 2
+                    c.libLiveDot.textColor = .systemRed
+                    c.libLiveCard.isHidden = false
+                }
+                // For tests/run-tests.sh: the Videos tab in one line. cards =
+                // cards on the tab, live = the "Recording now" card, info = ⓘ
+                // buttons anywhere on it, bar = the line and buttons under the
+                // grid. SAIPP_SELFTEST_FOLDERSWITCH then points it at another
+                // folder and reports again, as Choose… on Recording does.
+                if env["SAIPP_SELFTEST_VIDEOS_REPORT"] != nil {
+                    func infos(_ v: NSView) -> Int { (v is InfoButton ? 1 : 0) + v.subviews.reduce(0) { $0 + infos($1) } }
+                    func report() {
+                        print("videos cards=\(tab.arrangedSubviews.filter { $0 is CardView }.count) "
+                              + "live=\(c.libLiveCard.isHidden ? "hidden" : "shown") info=\(infos(tab)) "
+                              + "bar=\(c.libBarViews.allSatisfy { $0.isHidden } ? "hidden" : "shown") "
+                              + "heading=\(c.libFooter.stringValue)")
+                    }
+                    report()
+                    if let other = env["SAIPP_SELFTEST_FOLDERSWITCH"] {
+                        c.setTimelapseFolder(other)
+                        report()
+                    }
+                }
+                w.setContentSize(NSSize(width: c.rowWidth + 88, height: tab.fittingSize.height))
+            }
+            if which == "Statistics" {
+                func pick(_ v: String?, _ titles: [String]) -> Int? {
+                    v.flatMap { v in titles.firstIndex { $0.lowercased() == v.lowercased() } }
+                }
+                if let i = pick(env["SAIPP_SELFTEST_STATS_PAGE"], StatsPage.allCases.map { $0.title }) {
+                    c.statsPageSwitch.selectedSegment = i
+                }
+                if let i = pick(env["SAIPP_SELFTEST_STATS_PERIOD"], StatsPeriod.allCases.map { $0.title }) {
+                    c.statsPeriodSwitch.selectedSegment = i
+                }
+                if let y = env["SAIPP_SELFTEST_STATS_YEAR"].flatMap(Int.init) { c.statsYear = y }
+                c.refreshStatsTab()
+                c.statsChart.showHover(bar: env["SAIPP_SELFTEST_STATS_HOVER"].flatMap(Int.init))
+                // For tests/run-tests.sh: the Statistics tab in one line. cards =
+                // CardViews on it (the tiles and the chart are drawn their own
+                // way), info = ⓘ buttons, footer = the All time card's text with
+                // its line break written as "|".
+                if env["SAIPP_SELFTEST_STATS_REPORT"] != nil {
+                    func infos(_ v: NSView) -> Int { (v is InfoButton ? 1 : 0) + v.subviews.reduce(0) { $0 + infos($1) } }
+                    print("stats cards=\(tab.arrangedSubviews.filter { $0 is CardView }.count) info=\(infos(tab)) "
+                          + "export=\(c.statsExportButton.isEnabled ? "on" : "off") "
+                          + "footer=\(c.statsFooter.stringValue.replacingOccurrences(of: "\n", with: "|"))")
+                }
+                // As tall as the tab needs, as the real window is sized.
+                w.setContentSize(NSSize(width: c.rowWidth + 88, height: tab.fittingSize.height))
+            }
+            tab.translatesAutoresizingMaskIntoConstraints = true
+            tab.autoresizingMask = [.width, .height]
+            tab.frame = w.contentView!.bounds
+            w.contentView?.addSubview(tab)
+            w.layoutIfNeeded()
+            save(w.contentView!, name)
         }
         exit(0)
     }
@@ -432,7 +541,7 @@ func runSelfTestIfAsked() {
             c.refreshLibraryLive(recording: live == "1")
             w.layoutIfNeeded()
             print("live[\(c.libLiveLabel.stringValue)|\(c.libLiveHint.stringValue)|"
-                  + "\(c.libLiveRow.isHidden ? "hidden" : "shown")|\(c.libLiveButton.title)]")
+                  + "\(c.libLiveCard.isHidden ? "hidden" : "shown")|\(c.libLiveButton.title)]")
             print("pulse=\(c.livePulseIsOn ? "on" : "off")")
         }
         print("bar[" + [c.libPlayButton, c.libExportButton, c.libRevealButton, c.libDeleteButton]

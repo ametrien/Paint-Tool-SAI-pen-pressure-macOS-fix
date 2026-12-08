@@ -605,7 +605,7 @@ extension SetupController {
         // done
         let ok = wineBin() != nil && saiInstalledInPrefix() && inputMonitoringGranted()
         DispatchQueue.main.async {
-            self.subtitle.stringValue = ok ? "All set. Click Launch." : "Almost there. Finish the red items above."
+            self.subtitle.stringValue = ok ? "All set. Click Launch." : "Almost there. Finish the red items below."
             let lic = installedLicenseName() == nil ? "\n\nNo license installed yet. SAI will run but can't save." : ""
             alertUser(ok
                 ? "Setup complete.\n\nSAI is installed in \((prefixSAIDir as NSString).abbreviatingWithTildeInPath).\(lic)\n\nClick \"Launch SAI with Pressure\", then in SAI turn on Others → Options → Pen Tablet → Use WinTab API and restart SAI."

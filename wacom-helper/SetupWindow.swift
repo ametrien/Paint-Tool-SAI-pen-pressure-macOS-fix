@@ -20,26 +20,45 @@ extension SetupController {
         content.orientation = .vertical; content.alignment = .leading; content.spacing = 10
         content.edgeInsets = NSEdgeInsets(top: 18, left: 24, bottom: 18, right: 24)
         content.translatesAutoresizingMaskIntoConstraints = false
-        content.addArrangedSubview(lbl("Pen Setup", 18, bold: true))
-        subtitle = lbl("Let's get everything ready.", 12, color: .secondaryLabelColor)
+        // Setup looks like Pen for Android's screen: the app's name, one
+        // status line, the big button, then cards. What used to be footers
+        // under the buttons is behind ⓘ buttons (CardViews.swift).
+        let icon = NSImageView(image: NSApp.applicationIconImage ?? NSImage())
+        icon.widthAnchor.constraint(equalToConstant: 40).isActive = true
+        icon.heightAnchor.constraint(equalToConstant: 40).isActive = true
+        let name = lbl("Pen", 20, bold: true)
+        let head = NSStackView(views: [icon, name])
+        head.orientation = .horizontal; head.alignment = .centerY; head.spacing = 10
+        content.addArrangedSubview(head)
+        subtitle = lbl("Let's get everything ready.", 13)
+        subtitle.lineBreakMode = .byWordWrapping
+        subtitle.preferredMaxLayoutWidth = rowWidth
         content.addArrangedSubview(subtitle)
+        content.setCustomSpacing(14, after: subtitle)
 
+        // The checklist, in its own card. Built here, placed under the big
+        // button further down.
+        stepsCard = CardView("Setup", width: rowWidth)
         for (i, r) in reqs.enumerated() {
             let row = NSStackView(); row.orientation = .horizontal; row.alignment = .centerY; row.spacing = 10
             let status = lbl("…", 13, bold: true)
             status.widthAnchor.constraint(equalToConstant: 18).isActive = true
             statusFields.append(status)
-            let col = NSStackView(); col.orientation = .vertical; col.alignment = .leading; col.spacing = 0
+            let col = NSStackView(); col.orientation = .vertical; col.alignment = .leading; col.spacing = 1
             col.addArrangedSubview(lbl(r.title, 12, bold: true))
-            let detail = lbl(r.detail, 10, color: .secondaryLabelColor)
+            let detail = lbl(r.detail, 11, color: .secondaryLabelColor)
+            detail.lineBreakMode = .byTruncatingMiddle
+            detail.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
             detailFields.append(detail)
             col.addArrangedSubview(detail)
+            col.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
             let btn = NSButton(title: r.fixTitle, target: self, action: #selector(fixTapped(_:)))
             btn.tag = i; btn.bezelStyle = .rounded; btn.controlSize = .small
             btn.setContentHuggingPriority(.required, for: .horizontal)
             fixButtons.append(btn)
             let spacer = NSView()
-            spacer.widthAnchor.constraint(greaterThanOrEqualToConstant: 16).isActive = true
+            spacer.widthAnchor.constraint(greaterThanOrEqualToConstant: 8).isActive = true
+            spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
             row.addArrangedSubview(status); row.addArrangedSubview(col); row.addArrangedSubview(spacer)
             // "Show ▸" sits before the main action so the primary button stays
             // in the same column down the whole checklist.
@@ -53,21 +72,15 @@ extension SetupController {
                 extraButtons.append(nil)
             }
             row.addArrangedSubview(btn)
-            row.widthAnchor.constraint(equalToConstant: rowWidth).isActive = true
+            if let text = r.info { row.addArrangedSubview(InfoButton(r.title, text)) }
             rowViews.append(row)
-            content.addArrangedSubview(row)
+            stepsCard.addFull(row)
         }
-
-        // --- "all set" summary -------------------------------------------------
-        // Simple mode hides satisfied rows, so a finished setup left a blank gap
-        // above Launch. Replace it with a compact green confirmation of exactly
-        // what's ready, so the space reads as reassurance rather than absence.
-        allSetLabel = lbl("", 11, color: .secondaryLabelColor)
-        content.addArrangedSubview(allSetLabel)
 
         // --- automatic setup: the one button that does the whole checklist ----
         autoBtn = NSButton(title: "Set up everything automatically", target: self, action: #selector(autoSetup))
         autoBtn.bezelStyle = .rounded; autoBtn.controlSize = .large
+        autoBtn.widthAnchor.constraint(equalToConstant: rowWidth).isActive = true
         content.addArrangedSubview(autoBtn)
 
         // Live Wine download progress, piped from install-wine.sh's curl.
@@ -84,23 +97,32 @@ extension SetupController {
         // --- primary action ---------------------------------------------------
         launchBtn = NSButton(title: "Launch SAI with Pressure", target: self, action: #selector(launchTapped))
         launchBtn.bezelStyle = .rounded; launchBtn.keyEquivalent = "\r"; launchBtn.controlSize = .large
+        launchBtn.widthAnchor.constraint(equalToConstant: rowWidth).isActive = true
         content.addArrangedSubview(launchBtn)
+        content.setCustomSpacing(14, after: launchBtn)
+        content.addArrangedSubview(stepsCard)
 
-        // --- secondary actions, side by side instead of stacked ---------------
-        let wakeBtn = NSButton(title: "Wake SAI (if stuck)", target: self, action: #selector(wakeSAI))
+        // --- while SAI is open: Wake and Auto-wake, one card --------------------
+        wakeCard = CardView("While SAI is open", width: rowWidth)
+        let wakeBtn = NSButton(title: "Wake SAI", target: self, action: #selector(wakeSAI))
         wakeBtn.bezelStyle = .rounded; wakeBtn.controlSize = .small
-        advancedBtn = NSButton(title: "Show all steps ⌄", target: self, action: #selector(toggleAdvanced))
-        advancedBtn.bezelStyle = .rounded; advancedBtn.controlSize = .small
-        secondaryRow = NSStackView(); secondaryRow.orientation = .horizontal
-        secondaryRow.alignment = .centerY; secondaryRow.spacing = 8
-        secondaryRow.addArrangedSubview(wakeBtn)
-        autoWakeCheck = NSButton(checkboxWithTitle: "Auto-wake", target: self,
+        wakeCard.addFull(cardRow("SAI stopped taking the pen", [wakeBtn],
+            info: InfoButton("Wake SAI",
+                "Brings SAI back when its window does not react to the pen, usually after switching apps.\n\n"
+                + "Also from the pen icon in the menu bar, the Dock icon's menu, or ⌃⌥⌘Space.")))
+        wakeCard.addDivider()
+        autoWakeCheck = NSButton(checkboxWithTitle: "", target: self,
                                  action: #selector(autoWakeCheckToggled))
-        autoWakeCheck.controlSize = .small
-        secondaryRow.addArrangedSubview(autoWakeCheck)
+        autoWakeCheck.setAccessibilityLabel("Wake SAI by itself")
+        wakeCard.addFull(cardRow("Wake SAI by itself", [autoWakeCheck],
+            info: InfoButton("Auto-wake",
+                "Wakes SAI for you when you come back to it from another app, "
+                + "or when a click on it does nothing.")))
         // advancedBtn goes in the tools row further down, with the other things
         // that are about the app rather than about SAI running right now.
-        content.addArrangedSubview(secondaryRow)
+        advancedBtn = NSButton(title: "Show all steps ⌄", target: self, action: #selector(toggleAdvanced))
+        advancedBtn.bezelStyle = .rounded; advancedBtn.controlSize = .small
+        content.addArrangedSubview(wakeCard)
 
         testHint = lbl("Press your pen on the tablet. Both bars should move.", 10, color: .secondaryLabelColor)
         testHint.preferredMaxLayoutWidth = rowWidth
@@ -122,14 +144,15 @@ extension SetupController {
         // Auto follows the tablet's own HID report; the explicit choices are an
         // override for people who want to experiment. Above the tablet's real
         // count you get noise, not detail, so the UI says so.
-        let pRow = NSStackView(); pRow.orientation = .horizontal; pRow.spacing = 8
-        pRow.alignment = .centerY
-        pRow.addArrangedSubview(lbl("Pressure levels", 12, bold: true))
+        // The Pen tab is three cards, as on Pen for Android: what the
+        // pen sends, the fine tuning, and the test. The explanations that
+        // used to sit under each control in grey are behind ⓘ buttons
+        // (CardViews.swift), so the tab shows settings, not paragraphs.
         pressurePopup = NSPopUpButton(frame: .zero, pullsDown: false)
         settingsTab = NSStackView()
-        settingsTab.orientation = .vertical; settingsTab.alignment = .leading; settingsTab.spacing = 10
+        settingsTab.orientation = .vertical; settingsTab.alignment = .leading; settingsTab.spacing = 12
         settingsTab.edgeInsets = NSEdgeInsets(top: 18, left: 24, bottom: 18, right: 24)
-        settingsTab.addArrangedSubview(lbl("Pen settings", 18, bold: true))
+        settingsTab.addArrangedSubview(lbl("Pen", 18, bold: true))
         // Defended explicitly: a stack short of room compresses by this
         // priority, and the default let real controls collapse silently.
         defer {
@@ -145,17 +168,27 @@ extension SetupController {
         pressurePopup.action = #selector(pressureChoiceChanged)
         pressurePopup.addItem(withTitle: "Auto")
         for v in PressureCore.pressureChoices { pressurePopup.addItem(withTitle: "\(v + 1)") }
-        pRow.addArrangedSubview(pressurePopup)
-        pressureInfo = lbl("", 10, color: .tertiaryLabelColor)
-        pRow.addArrangedSubview(pressureInfo)
-        settingsTab.addArrangedSubview(pRow)
+        // Which tablet and why this number, as refreshPressureUI() words it,
+        // read when the ⓘ is clicked. On the tab itself it shows only when
+        // something is wrong (no tablet), see refreshPressureUI().
+        pressureInfo = lbl("", 11, color: .secondaryLabelColor)
+        pressureInfo.lineBreakMode = .byWordWrapping
+        pressureInfo.usesSingleLineMode = false
+        pressureInfo.isHidden = true
+        let pressureCard = CardView("Pressure", width: rowWidth)
+        pressureCard.addFull(cardRow("Pressure levels", [pressurePopup],
+            info: InfoButton("Pressure levels", text: { [weak self] in
+                let now = (self?.pressureInfo.stringValue ?? "")
+                    .replacingOccurrences(of: "⚠️ ", with: "")
+                return (now.isEmpty ? "" : now + ".\n\n")
+                    + "Auto uses what the tablet reports. A number above the tablet's own adds noise, not detail."
+            })))
+        pressureInfo.preferredMaxLayoutWidth = pressureCard.innerWidth
+        pressureCard.body.addArrangedSubview(pressureInfo)
 
         // Pen feel: applied on our side before the value is sent, so it needs no
         // agreement with the DLL and no SAI restart. Stacks with the Wacom
         // driver's own curve and SAI's per-brush Min Size — hence Normal default.
-        let fRow = NSStackView(); fRow.orientation = .horizontal; fRow.spacing = 8
-        fRow.alignment = .centerY
-        fRow.addArrangedSubview(lbl("Pen feel", 12, bold: true))
         feelPopup = NSPopUpButton(frame: .zero, pullsDown: false)
         feelPopup.controlSize = .small
         feelPopup.target = self; feelPopup.action = #selector(feelChanged)
@@ -163,9 +196,12 @@ extension SetupController {
         selectedProfile = nil
         if let m = PenFeelCore.matchName(currentFeel(), profiles: penProfiles),
            penProfiles.contains(where: { $0.name == m }) { selectedProfile = m }
-        fRow.addArrangedSubview(feelPopup)
-        fRow.addArrangedSubview(lbl("how the pen responds · applies instantly", 10, color: .tertiaryLabelColor))
-        settingsTab.addArrangedSubview(fRow)
+        pressureCard.addDivider()
+        pressureCard.addFull(cardRow("Pen feel", [feelPopup],
+            info: InfoButton("Pen feel",
+                "How the pen responds. A change applies right away, without restarting SAI.\n\n"
+                + "The sliders under Fine tuning are this same setting, in detail.")))
+        settingsTab.addArrangedSubview(pressureCard)
 
         // --- one-button recovery, in Settings ---------------------------------
         // The whole point: a single obvious action that rebuilds everything, for
@@ -212,166 +248,164 @@ extension SetupController {
         scratchRow.addArrangedSubview(more)
         // NOT appended to rowViews — that array is index-locked to `reqs` and an
         // extra entry would desync applyLayout()'s loop. It's Settings-only.
-        // --- footers: explanation, only in Settings ---------------------------
-        // Kept to ONE line each — these wrapped to two and made the window tall.
-        for s in ["Wake: menu-bar pen icon, Dock right-click, or ⌃⌥⌘Space.",
-                  "SAI runs from a copy in \(( appPrefix as NSString).abbreviatingWithTildeInPath); the source folder is only needed to (re)install.",
-                  "PaintTool SAI © SYSTEMAX. Unaffiliated fix, bring your own license (systemax.jp)."] {
-            let l = lbl(s, 10, color: .tertiaryLabelColor)
-            l.preferredMaxLayoutWidth = rowWidth
-            l.lineBreakMode = .byWordWrapping
-            l.usesSingleLineMode = false
-            footerLabels.append(l)
-            content.addArrangedSubview(l)
-        }
+        // The footers that were here (how to wake, where SAI runs from, the
+        // SYSTEMAX notice) are in the Wake ⓘ and the ⓘ by the version.
 
-        // --- developer section (inside Settings) ------------------------------
+        // --- the Advanced tab ---------------------------------------------------
+        // Cards, as on the other tabs: General, Display, Wine, and Developer,
+        // which only shows in Developer mode. The grey lines and tooltips that
+        // explained each control are behind ⓘ buttons (CardViews.swift).
         devSection = NSStackView(); devSection.orientation = .vertical
-        devSection.alignment = .leading; devSection.spacing = 6
-        devCheck = NSButton(checkboxWithTitle: "Developer mode", target: self, action: #selector(toggleDevCheck))
-        devSection.addArrangedSubview(devCheck)
+        devSection.alignment = .leading; devSection.spacing = 12
+        devSection.addArrangedSubview(lbl("Advanced", 18, bold: true))
+
+        let general = CardView("General", width: rowWidth)
         // Updates live here rather than behind developer mode: this is a setting
         // people actually want, and the tab is called Advanced for that reason.
-        autoUpdateCheck = NSButton(checkboxWithTitle: "Install updates automatically",
-                                   target: self, action: #selector(autoUpdateToggled))
+        autoUpdateCheck = NSButton(checkboxWithTitle: "", target: self, action: #selector(autoUpdateToggled))
+        autoUpdateCheck.setAccessibilityLabel("Install updates automatically")
         autoUpdateCheck.state = autoUpdateEnabled() ? .on : .off
-        devSection.addArrangedSubview(autoUpdateCheck)
-        // Next to it because both are things a person chooses, not diagnostics.
-        redactCheck = NSButton(checkboxWithTitle: "Hide my user name in copied reports",
-                               target: self, action: #selector(redactToggled))
-        redactCheck.state = reportRedactEnabled() ? .on : .off
-        devSection.addArrangedSubview(redactCheck)
-        devSection.addArrangedSubview(
-            lbl("Paths become ~/… instead of /Users/you/… . Turn it off only if a full path is the problem.",
-                10, color: .tertiaryLabelColor))
-        devUpdateRows = [autoUpdateCheck]
+        general.addFull(cardRow("Install updates automatically", [autoUpdateCheck], infoSpace: true))
+        general.addDivider()
+        // Shown without Developer mode: adding a brush pack is an everyday thing.
+        // The steps are in the README; the button saves finding the folder.
+        let brushBtn = NSButton(title: "Open ▸", target: self, action: #selector(openBrushesFolder))
+        brushBtn.bezelStyle = .rounded; brushBtn.controlSize = .small
+        brushBtn.setAccessibilityLabel("Open the brushes and textures folder")
+        general.addFull(cardRow("Brushes and textures", [brushBtn],
+            info: InfoButton("Brushes and textures",
+                "Opens SAI's settings folder. Copy brush packs into the folders of the same name, "
+                + "with SAI closed.\n\nSettings from a PC go here the same way.")))
+        general.addDivider()
+        // Shown without Developer mode, like Brushes: it is for everyone.
+        let kofiBtn = NSButton(title: "Ko-fi ♥", target: self, action: #selector(openKofi))
+        kofiBtn.bezelStyle = .rounded; kofiBtn.controlSize = .small
+        kofiBtn.toolTip = kofiURL
+        kofiBtn.setAccessibilityLabel("Support on Ko-fi")
+        general.addFull(cardRow("Support the app", [kofiBtn],
+            info: InfoButton("Support the app",
+                "This app is free. If it helps you, you can buy me a coffee on Ko-fi.")))
+        general.addDivider()
+        devCheck = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggleDevCheck))
+        devCheck.setAccessibilityLabel("Developer mode")
+        general.addFull(cardRow("Developer mode", [devCheck],
+            info: InfoButton("Developer mode",
+                "Shows folders, logs and tools for tracking down a problem, in a card below.")))
+        devSection.addArrangedSubview(general)
+
         // Here and not on its own tab: a test for issue #39, not a release feature yet.
         // Shown without Developer mode too: the person with blurry text is not
         // the person digging through logs.
-        let display = buildDisplaySection()
-        devSection.addArrangedSubview(display)
-        devUpdateRows.append(display)
-        let wineBox = buildWineSection()
-        devSection.addArrangedSubview(wineBox)
-        devUpdateRows.append(wineBox)
-        // Shown without Developer mode: adding a brush pack is an everyday thing.
-        // The steps are in the README; the button saves finding the folder.
-        let brushRow = NSStackView(); brushRow.orientation = .horizontal; brushRow.spacing = 6
-        brushRow.alignment = .centerY
-        let brushBtn = NSButton(title: "Brushes & textures ▸", target: self, action: #selector(openBrushesFolder))
-        brushBtn.bezelStyle = .rounded; brushBtn.controlSize = .small
-        brushBtn.toolTip = "Open SAI's settings folder. Copy brush packs into the folders of the same name, with SAI closed."
-        brushRow.addArrangedSubview(brushBtn)
-        brushRow.addArrangedSubview(lbl("Add brush packs, or bring your settings from a PC.", 10, color: .tertiaryLabelColor))
-        devSection.addArrangedSubview(brushRow)
-        devUpdateRows.append(brushRow)
-        let supportRow = NSStackView(); supportRow.orientation = .horizontal; supportRow.spacing = 6
-        supportRow.alignment = .centerY
-        let kofiBtn = NSButton(title: "Support on Ko-fi ♥", target: self, action: #selector(openKofi))
-        kofiBtn.bezelStyle = .rounded; kofiBtn.controlSize = .small
-        kofiBtn.toolTip = kofiURL
-        supportRow.addArrangedSubview(kofiBtn)
-        supportRow.addArrangedSubview(lbl("This app is free. If it helps you, you can buy me a coffee.", 10, color: .tertiaryLabelColor))
-        devSection.addArrangedSubview(supportRow)
-        devUpdateRows.append(supportRow)
-        // Folders first — "where did my SAI actually go?" is the question the
+        devSection.addArrangedSubview(buildDisplaySection())
+        devSection.addArrangedSubview(buildWineSection())
+
+        devCard = CardView("Developer", width: rowWidth)
+        devCard.setInfo(InfoButton("Developer",
+            "Record session: press it, reproduce the problem, then press Stop.\n\n"
+            + "Health check, Diagnostics and Copy problem report copy what they find to the clipboard.\n\n"
+            + "The box at the bottom follows the wake log."))
+        // A choice a person makes, not a diagnostic, but it only matters to
+        // someone copying reports, and they are here.
+        redactCheck = NSButton(checkboxWithTitle: "", target: self, action: #selector(redactToggled))
+        redactCheck.setAccessibilityLabel("Hide my user name in copied reports")
+        redactCheck.state = reportRedactEnabled() ? .on : .off
+        devCard.addFull(cardRow("Hide my user name in reports", [redactCheck],
+            info: InfoButton("Hide my user name",
+                "Paths become ~/… instead of /Users/you/… . Turn it off only if a full path is the problem.")))
+        devCard.addDivider()
+        func buttons(_ items: [(String, Selector)]) -> [NSButton] {
+            items.map { (t, s) in
+                let b = NSButton(title: t, target: self, action: s)
+                b.bezelStyle = .rounded; b.controlSize = .small
+                return b
+            }
+        }
+        // Folders first: "where did my SAI actually go?" is the question the
         // whole copy-into-the-prefix model raises, so answer it with a button.
-        let devFolders = NSStackView(); devFolders.orientation = .horizontal; devFolders.spacing = 6
-        for (t, s) in [("SAI in Wine ▸", #selector(openSAIInWine)),
-                       ("License ▸", #selector(revealLicense)),
-                       ("Wine prefix ▸", #selector(openWinePrefix)),
-                       ("App data ▸", #selector(openAppSupport))] {
-            let b = NSButton(title: t, target: self, action: s)
-            b.bezelStyle = .rounded; b.controlSize = .small
-            devFolders.addArrangedSubview(b)
-        }
-        devSection.addArrangedSubview(devFolders)
-        let devBtns = NSStackView(); devBtns.orientation = .horizontal; devBtns.spacing = 6
-        for (t, s) in [("Diagnostics", #selector(copyDiagnostics)),
-                       ("Helper log", #selector(openHelperLog)),
-                       ("Wake log", #selector(openWakeLog)),
-                       ("DLL log", #selector(openDLLLog))] {
-            let b = NSButton(title: t, target: self, action: s)
-            b.bezelStyle = .rounded; b.controlSize = .small
-            devBtns.addArrangedSubview(b)
-        }
-        devSection.addArrangedSubview(devBtns)
-        let devTools = NSStackView(); devTools.orientation = .horizontal; devTools.spacing = 6
+        devCard.addFull(cardRow("Folders", buttons([("SAI in Wine ▸", #selector(openSAIInWine)),
+                                                    ("License ▸", #selector(revealLicense)),
+                                                    ("Wine prefix ▸", #selector(openWinePrefix)),
+                                                    ("App data ▸", #selector(openAppSupport))])))
+        devCard.addFull(cardRow("Logs", buttons([("Diagnostics", #selector(copyDiagnostics)),
+                                                 ("Helper log", #selector(openHelperLog)),
+                                                 ("Wake log", #selector(openWakeLog)),
+                                                 ("DLL log", #selector(openDLLLog))])))
         recBtn = NSButton(title: "● Record session", target: self, action: #selector(toggleRecord))
         recBtn.bezelStyle = .rounded; recBtn.controlSize = .small
-        devTools.addArrangedSubview(recBtn)
         let hc = NSButton(title: "Health check", target: self, action: #selector(healthCheckTapped))
         hc.bezelStyle = .rounded; hc.controlSize = .small
-        devTools.addArrangedSubview(hc)
         // The same button as on Setup. Duplicated deliberately: this is where
         // someone already digging through logs expects to find it.
         let devReportBtn = NSButton(title: "Copy problem report", target: self, action: #selector(copyProblemReport))
         devReportBtn.bezelStyle = .rounded; devReportBtn.controlSize = .small
-        devTools.addArrangedSubview(devReportBtn)
-        devSection.addArrangedSubview(devTools)
+        devCard.addFull(cardRow("Tools", [recBtn, hc, devReportBtn]))
+        devSection.addArrangedSubview(devCard)
 
-        // Pen feel, precisely: the dropdown picks five presets, this exposes the
-        // gamma itself with a live plot. Press the pen while the test is running
-        // and the dot tracks the mapping, which beats reasoning about a number.
-        let gRow = NSStackView(); gRow.orientation = .horizontal; gRow.spacing = 8
-        gRow.alignment = .centerY
-        gRow.addArrangedSubview(lbl("Pen feel curve", 11, bold: true))
-        gammaSlider = NSSlider(value: PressureCore.pressureGamma, minValue: 0.0, maxValue: 2.50,
-                               target: self, action: #selector(gammaSliderMoved))
-        gammaSlider.controlSize = .small
-        gammaSlider.widthAnchor.constraint(equalToConstant: 172).isActive = true
-        gRow.addArrangedSubview(gammaSlider)
-        // Sized for the longest value, "0.00 (no pressure)" (105 pt in bold 11).
-        // The slider gave up the extra 18 so the row keeps its width.
-        gammaLabel = lbl("", 11, bold: true)
-        gammaLabel.widthAnchor.constraint(equalToConstant: 110).isActive = true
-        gRow.addArrangedSubview(gammaLabel)
-        curveView = GammaCurveView()
-        curveView.widthAnchor.constraint(equalToConstant: 84).isActive = true
-        curveView.heightAnchor.constraint(equalToConstant: 46).isActive = true
-        gRow.addArrangedSubview(curveView)
-        settingsTab.addArrangedSubview(gRow)
-        let gHint = lbl("1.00 = what the tablet reports · below = lighter touch goes further · above = press harder · 0 = no pressure", 9, color: .tertiaryLabelColor)
-        gHint.preferredMaxLayoutWidth = rowWidth
-        settingsTab.addArrangedSubview(gHint)
-        // The other two knobs of the feel (PressureCore.feel). Same row shape
-        // as the curve so the three read as one control.
-        func feelRow(_ title: String, _ min: Double, _ max: Double, _ sel: Selector) -> (NSSlider, NSTextField) {
-            let row = NSStackView(); row.orientation = .horizontal; row.spacing = 8
-            row.alignment = .centerY
-            let t = lbl(title, 11, bold: true)
-            t.widthAnchor.constraint(equalToConstant: 108).isActive = true
-            row.addArrangedSubview(t)
+        // Pen feel, precisely: the dropdown picks five presets, these expose
+        // the three knobs of the feel (PressureCore.feel) with a live plot of
+        // all three together. Press the pen while the test is running and the
+        // dot tracks the mapping, which beats reasoning about a number.
+        let tuneCard = CardView("Fine tuning", width: rowWidth)
+        // One ⓘ for the three knobs, on the heading's line: three ⓘ in a row
+        // could not reach the card's right edge past the plot, and the
+        // three are easier to understand side by side anyway.
+        tuneCard.setInfo(InfoButton("Fine tuning",
+            "Curve: 1.00 is what the tablet reports. Lower, a light touch goes further. "
+            + "Higher, you press harder for the same line. 0, no pressure at all.\n\n"
+            + "Light touch: pressure below this is ignored, so a line does not start with a thin hair.\n\n"
+            + "Full width at: from this much force on, the line is at full width, "
+            + "so you do not have to press all the way.\n\n"
+            + "The square shows the result: how hard you press, across, and what SAI gets, up."))
+        // Columns sized for the longest value, "0.00 (no pressure)" (about
+        // 95 pt in 11 pt): name, slider and value add up to 350, the plot is
+        // 84, and the card's 472 leaves the gap between them.
+        func feelRow(_ title: String, _ min: Double, _ max: Double,
+                     _ sel: Selector) -> (NSStackView, NSSlider, NSTextField) {
             let s = NSSlider(value: min, minValue: min, maxValue: max, target: self, action: sel)
             s.controlSize = .small
-            s.widthAnchor.constraint(equalToConstant: 150).isActive = true
-            row.addArrangedSubview(s)
-            let l = lbl("", 11, bold: true)
-            l.widthAnchor.constraint(equalToConstant: 150).isActive = true
-            row.addArrangedSubview(l)
-            settingsTab.addArrangedSubview(row)
-            return (s, l)
+            s.widthAnchor.constraint(equalToConstant: 130).isActive = true
+            let l = lbl("", 11)
+            l.widthAnchor.constraint(equalToConstant: 104).isActive = true
+            let row = cardRow(title, [s, l], titleWidth: 100)
+            return (row, s, l)
         }
-        (floorSlider, floorLabel) = feelRow("Ignore light touch", 0.0, 0.30, #selector(feelSliderMoved))
-        (fullAtSlider, fullAtLabel) = feelRow("Full width at", 0.50, 1.0, #selector(feelSliderMoved))
-        let wHint = lbl("below the first = ignored, for clean line starts · at the second = full width, without pressing all the way", 9, color: .tertiaryLabelColor)
-        wHint.preferredMaxLayoutWidth = rowWidth
-        settingsTab.addArrangedSubview(wHint)
-        testBtn = NSButton(title: "Test pen", target: self, action: #selector(testTapped))
-        testBtn.bezelStyle = .rounded; testBtn.controlSize = .small
-        settingsTab.addArrangedSubview(testBtn)
+        let (gRow, gs, gl) = feelRow("Curve", 0.0, 2.50, #selector(gammaSliderMoved))
+        gammaSlider = gs; gammaLabel = gl
+        gammaSlider.doubleValue = PressureCore.pressureGamma
+        let fl: NSStackView, fa: NSStackView
+        (fl, floorSlider, floorLabel) = feelRow("Light touch", 0.0, 0.30, #selector(feelSliderMoved))
+        (fa, fullAtSlider, fullAtLabel) = feelRow("Full width at", 0.50, 1.0, #selector(feelSliderMoved))
+        let knobs = NSStackView(views: [gRow, fl, fa])
+        knobs.orientation = .vertical; knobs.alignment = .leading; knobs.spacing = 8
+        curveView = GammaCurveView()
+        curveView.widthAnchor.constraint(equalToConstant: 84).isActive = true
+        curveView.heightAnchor.constraint(equalToConstant: 84).isActive = true
+        curveView.setAccessibilityLabel("Pen feel curve")
+        let tuneRow = NSStackView(views: [knobs, NSView(), curveView])
+        tuneRow.orientation = .horizontal; tuneRow.alignment = .centerY; tuneRow.spacing = 12
+        tuneCard.addFull(tuneRow)
+        settingsTab.addArrangedSubview(tuneCard)
+
         // TWO bars, one button. The question is never "what is being sent" or
         // "what is being received" on its own — it is whether the second bar
         // follows the first, and only one stroke seen in both places answers
         // it. In #29 the top bar moved perfectly and the bottom one would have
         // sat at zero, which is the entire report in one glance.
+        let testCard = CardView("Test", width: rowWidth)
+        testBtn = NSButton(title: "Test pen", target: self, action: #selector(testTapped))
+        testBtn.bezelStyle = .rounded; testBtn.controlSize = .small
+        testCard.addFull(cardRow("From the pen to SAI", [testBtn],
+            info: InfoButton("Test pen",
+                "Press Test pen and draw on the tablet. The first bar is what this app sends, "
+                + "the second what SAI receives. If the second stays empty while the first moves, "
+                + "a line under the bars says why.")))
         sentCaption = lbl("sending", 9, color: .tertiaryLabelColor)
         sentCaption.isHidden = true
-        settingsTab.addArrangedSubview(sentCaption)
-        settingsTab.addArrangedSubview(barRow)
+        testCard.body.addArrangedSubview(sentCaption)
+        testCard.body.addArrangedSubview(barRow)
         recvCaption = lbl("receiving", 9, color: .tertiaryLabelColor)
         recvCaption.isHidden = true
-        settingsTab.addArrangedSubview(recvCaption)
+        testCard.body.addArrangedSubview(recvCaption)
         recvRow = NSStackView(); recvRow.orientation = .horizontal
         recvRow.alignment = .centerY; recvRow.spacing = 10
         recvBar = PressureBar()
@@ -381,12 +415,14 @@ extension SetupController {
         recvLabel.widthAnchor.constraint(equalToConstant: 150).isActive = true
         recvRow.addArrangedSubview(recvBar); recvRow.addArrangedSubview(recvLabel)
         recvRow.isHidden = true
-        settingsTab.addArrangedSubview(recvRow)
-        settingsTab.addArrangedSubview(testHint)
+        testCard.body.addArrangedSubview(recvRow)
+        testHint.preferredMaxLayoutWidth = testCard.innerWidth
+        testCard.body.addArrangedSubview(testHint)
         probeHint = lbl("", 10, color: .secondaryLabelColor)
-        probeHint.preferredMaxLayoutWidth = rowWidth
+        probeHint.preferredMaxLayoutWidth = testCard.innerWidth
         probeHint.isHidden = true
-        settingsTab.addArrangedSubview(probeHint)
+        testCard.body.addArrangedSubview(probeHint)
+        settingsTab.addArrangedSubview(testCard)
 
         // The scratch pad is NOT here on purpose. It repeatedly cost the pen
         // settings their place on this tab — most recently by absorbing the
@@ -401,14 +437,14 @@ extension SetupController {
         consoleScroll = NSScrollView()
         consoleScroll.hasVerticalScroller = true
         consoleScroll.borderType = .bezelBorder
-        consoleScroll.widthAnchor.constraint(equalToConstant: rowWidth).isActive = true
+        consoleScroll.widthAnchor.constraint(equalToConstant: devCard.innerWidth).isActive = true
         consoleScroll.heightAnchor.constraint(equalToConstant: 130).isActive = true
         console = NSTextView()
         console.isEditable = false
         console.font = .monospacedSystemFont(ofSize: 9, weight: .regular)
         console.autoresizingMask = [.width]
         consoleScroll.documentView = console
-        devSection.addArrangedSubview(consoleScroll)
+        devCard.body.addArrangedSubview(consoleScroll)
         // Deliberately NOT added to `content` any more — it lives in its own tab.
         devSection.edgeInsets = NSEdgeInsets(top: 18, left: 24, bottom: 18, right: 24)
 
@@ -433,18 +469,24 @@ extension SetupController {
         verRow.addArrangedSubview(updateLabel)
         verRow.addArrangedSubview(notesBtn)
         verRow.addArrangedSubview(updateBtn)
+        verRow.addArrangedSubview(InfoButton("Pen", text: {
+            "SAI runs from a copy in \((appPrefix as NSString).abbreviatingWithTildeInPath). "
+            + "The folder you chose is only needed to install it again.\n\n"
+            + "PaintTool SAI is by SYSTEMAX. This app is not made by them: "
+            + "bring your own licence (systemax.jp)."
+        }))
         content.addArrangedSubview(verRow)
 
         // Reset and Uninstall are installation actions, so they live on Setup
         // with Launch and Wake — not on Pen, which is about how the pen behaves.
         // Inserted after the secondary action row rather than appended, which
         // would strand them below the footers and the version line.
-        if let after = content.arrangedSubviews.firstIndex(of: secondaryRow) {
+        if let after = content.arrangedSubviews.firstIndex(of: wakeCard) {
             content.insertArrangedSubview(scratchRow, at: after + 1)
         } else {
             content.addArrangedSubview(scratchRow)
         }
-        content.setCustomSpacing(16, after: secondaryRow)
+        content.setCustomSpacing(16, after: wakeCard)
 
         buildRecordingTab()
 
@@ -523,29 +565,20 @@ extension SetupController {
             let ok = r.ok()
             rowViews[i].isHidden = advanced ? false : ok
         }
-        // In Simple mode a finished setup hides every row, which left a blank
-        // gap. Fill it with an explicit green confirmation of what's ready.
         let done = reqs.filter { $0.ok() }.count
         // The automatic path is only worth offering while something is missing.
         let needsWork = reqs.contains { $0.required && !$0.ok() }
         autoBtn.isHidden = !needsWork || autoRunning
         launchBtn.isHidden = needsWork && !autoRunning
-        if !advanced && done == reqs.count {
-            allSetLabel.stringValue = "✅ Wine · SAI installed · License · Input Monitoring · all ready"
-            allSetLabel.isHidden = false
-        } else if !advanced && done > 0 {
-            allSetLabel.stringValue = "✅ \(done) of \(reqs.count) ready"
-            allSetLabel.isHidden = false
-        } else {
-            allSetLabel.isHidden = true
-        }
-        footerLabels.forEach { $0.isHidden = !advanced }
+        // The checklist card goes away with its last row: a finished setup is
+        // the status line and Launch, nothing to scroll past. Its heading
+        // counts what is ready, which the green line under it used to say.
+        stepsCard.isHidden = rowViews.allSatisfy { $0.isHidden }
+        stepsCard.heading.stringValue = "SETUP · \(done) OF \(reqs.count) READY"
         // devSection lives in its own tab now; never hide it wholesale.
         devCheck.state = devMode ? .on : .off
         consoleScroll.isHidden = !devMode
-        devSection.arrangedSubviews.forEach {
-            if $0 !== devCheck && !devUpdateRows.contains($0) { $0.isHidden = !devMode }
-        }
+        devCard.isHidden = !devMode
         autoWakeCheck?.state = autoWake ? .on : .off
         advancedBtn.title = advanced ? "Show all steps ⌃" : "Show all steps ⌄"
         if devMode && advanced { updateConsole() }

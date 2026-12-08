@@ -186,6 +186,15 @@ swiftc -parse-as-library -o "$WORK/statsview-tests" "$REPO/wacom-helper/StatsCor
 "$WORK/statsview-tests"
 
 echo ""
+echo "== Swift AppKit (CardViews.swift) =="
+# The cards and the ⓘ button the Pen tab is built from, made offscreen: the
+# ⓘ reads its text when clicked, its popover wraps at a fixed width, and a
+# row's ⓘ sits at the card's right edge.
+swiftc -parse-as-library -o "$WORK/cardview-tests" "$REPO/wacom-helper/CardViews.swift" \
+  "$REPO/tests/CardViewTests.swift"
+"$WORK/cardview-tests"
+
+echo ""
 echo "== Swift core (BridgeCheck.swift) =="
 # Is the bridge alive INSIDE SAI? Everything else the app checks is on the mac
 # side, and #29 was a prefix where all of that passed while Wine loaded its own
@@ -1691,6 +1700,190 @@ out=$(press 3 40 "2026-11-15 1632" -)
 echo "All make-now tests passed."
 
 echo ""
+echo "== The Setup tab: the checklist card =="
+# Setup is cards since it was made to look like Pen for Android. The
+# checklist card shows only the steps not done yet (all of them with Show all
+# steps), its heading counts what is ready, and every step has an ⓘ, which
+# keeps the buttons of all rows in one column. Drawn through the real window,
+# offscreen, with the real checklist; what is ready depends on this Mac, so
+# the checks compare the numbers with each other, not with fixed values.
+SET="$WORK/setup"; mkdir -p "$SET/cfg"
+set_fail=0
+folded=$(SAIPP_CONFIG_DIR="$SET/cfg" SAIPP_SELFTEST_TAB_PNG=Setup SAIPP_SELFTEST_SETUP_REPORT=1 \
+  SAIPP_SELFTEST_PNG_OUT="$SET/setup" "$WORK/helper-lib" 2>/dev/null | grep '^setup ' | head -1)
+all=$(SAIPP_CONFIG_DIR="$SET/cfg" SAIPP_SELFTEST_TAB_PNG=Setup SAIPP_SELFTEST_SETUP_REPORT=1 \
+  SAIPP_SELFTEST_ALL_STEPS=1 SAIPP_SELFTEST_PNG_OUT="$SET/all" "$WORK/helper-lib" 2>/dev/null | grep '^setup ' | head -1)
+field() { echo "$1" | tr ' ' '\n' | sed -n "s/^$2=//p"; }
+steps=$(field "$folded" steps); done_=$(field "$folded" done); shown=$(field "$folded" shown)
+if [ -z "$steps" ] || [ "$steps" -lt 1 ]; then
+  echo "  FAIL setup: no report from the Setup tab: '$folded'"; set_fail=1
+else
+  # An empty config has no SAI folder, so at least one step is never done.
+  [ "$done_" -lt "$steps" ] && [ "$(field "$folded" card)" = shown ] \
+    && echo "  ok   setup: with a step missing, the checklist card is shown" \
+    || { echo "  FAIL setup: a step is missing but the card is not shown: $folded"; set_fail=1; }
+  [ "$shown" = "$((steps - done_))" ] \
+    && echo "  ok   setup: folded, the card shows only the steps not done ($shown)" \
+    || { echo "  FAIL setup: folded, $shown rows shown for $((steps - done_)) steps not done: $folded"; set_fail=1; }
+  echo "$folded" | grep -q "heading=SETUP · $done_ OF $steps READY" \
+    && echo "  ok   setup: the heading counts what is ready ($done_ of $steps)" \
+    || { echo "  FAIL setup: heading does not say $done_ of $steps ready: $folded"; set_fail=1; }
+  [ "$(field "$all" shown)" = "$steps" ] && [ "$(field "$all" card)" = shown ] \
+    && echo "  ok   setup: Show all steps shows all $steps" \
+    || { echo "  FAIL setup: Show all steps does not show every step: $all"; set_fail=1; }
+  [ "$(field "$all" info)" = "$steps" ] \
+    && echo "  ok   setup: every step has its ⓘ at the end of its row" \
+    || { echo "  FAIL setup: steps without an ⓘ: $all"; set_fail=1; }
+fi
+[ -s "$SET/setup-dark.png" ] && [ -s "$SET/all-light.png" ] \
+  && echo "  ok   setup: drawn light and dark" \
+  || { echo "  FAIL setup: the tab was not drawn"; set_fail=1; }
+[ "$set_fail" = 0 ] || exit 1
+
+echo ""
+echo "== The Keys tab: cards and its ⓘ =="
+# Keys is two cards: the four keys, and the pad to try them. The paragraphs
+# that explained the keys are behind the ⓘ, worded for the mapping as it is;
+# the orange line for a mapping with no Alt stays in plain view, because it
+# says something is wrong. Each case is a keys.txt as the app writes it.
+KEY="$WORK/keys"; key_fail=0
+keys_report() {  # $1 = keys.txt content, or "" for the defaults
+  rm -rf "$KEY"; mkdir -p "$KEY/cfg"
+  [ -n "$1" ] && printf '%b' "$1" > "$KEY/cfg/keys.txt"
+  SAIPP_CONFIG_DIR="$KEY/cfg" SAIPP_SELFTEST_TAB_PNG=Keys SAIPP_SELFTEST_KEYS_REPORT=1 \
+    SAIPP_SELFTEST_PNG_OUT="$KEY/keys" "$WORK/helper-lib" 2>/dev/null | grep -E '^keys(info)? ' | head -2
+}
+out=$(keys_report "")
+echo "$out" | grep -q '^keys keys=4 warning=hidden$' \
+  && echo "  ok   keys: four key rows, no warning with the defaults" \
+  || { echo "  FAIL keys: defaults: $out"; key_fail=1; }
+echo "$out" | grep -q 'Set one Option key to “types special characters”' \
+  && echo "  ok   keys: with both Option keys as Alt, the ⓘ says how to type ⌥ characters" \
+  || { echo "  FAIL keys: defaults, the ⓘ does not say how to get ⌥ characters: $out"; key_fail=1; }
+[ -s "$KEY/keys-light.png" ] && [ -s "$KEY/keys-dark.png" ] \
+  && echo "  ok   keys: drawn light and dark" || { echo "  FAIL keys: the tab was not drawn"; key_fail=1; }
+out=$(keys_report "leftOption=off\nrightOption=off\nleftCommand=on\nrightCommand=on\n")
+echo "$out" | grep -q '^keys keys=4 warning=shown$' \
+  && echo "  ok   keys: no key sends Alt, so the warning is on the tab, not behind the ⓘ" \
+  || { echo "  FAIL keys: no Alt, but no warning shown: $out"; key_fail=1; }
+out=$(keys_report "rightOption=off\n")
+echo "$out" | grep -q 'with the Option key set to “types special characters”' \
+  && ! echo "$out" | grep -q 'Set one Option key' \
+  && echo "  ok   keys: with an Option key for typing, the ⓘ says to use that one" \
+  || { echo "  FAIL keys: right Option types, the ⓘ still gives the advice for none: $out"; key_fail=1; }
+[ "$key_fail" = 0 ] || exit 1
+
+echo ""
+echo "== The Recording tab: cards and its ⓘ =="
+# Recording is three cards (the settings, what is recorded now, where videos
+# go). The checkboxes have no title of their own any more, the row's name is
+# beside them, so a checkbox showing the wrong state would be easy to miss:
+# each setting is written as the app writes it and read back from the tab.
+REC="$WORK/rec"; rec_fail=0
+rec_report() {
+  SAIPP_CONFIG_DIR="$REC/cfg" SAIPP_SELFTEST_TAB_PNG=Recording SAIPP_SELFTEST_RECORDING_REPORT=1 \
+    SAIPP_SELFTEST_PNG_OUT="$REC/rec" "$WORK/helper-lib" 2>/dev/null | grep '^recording ' | head -1
+}
+rm -rf "$REC"; mkdir -p "$REC/cfg"
+out=$(rec_report)
+echo "$out" | grep -q '^recording on=1 every=0 high=0 ' \
+  && echo "  ok   recording: defaults read back as on, not every stroke, standard" \
+  || { echo "  FAIL recording: defaults: $out"; rec_fail=1; }
+echo "$out" | grep -q ' info=4 cards=3$' \
+  && echo "  ok   recording: three cards and four ⓘ in place of the grey lines and tooltips" \
+  || { echo "  FAIL recording: expected 3 cards and 4 ⓘ: $out"; rec_fail=1; }
+echo 1 > "$REC/cfg/timelapse-off.txt"; echo 1 > "$REC/cfg/timelapse-every-stroke.txt"
+echo 1 > "$REC/cfg/timelapse-quality-high.txt"
+out=$(rec_report)
+echo "$out" | grep -q '^recording on=0 every=1 high=1 ' \
+  && echo "  ok   recording: off, every stroke and high read back as set" \
+  || { echo "  FAIL recording: the tab does not show the saved settings: $out"; rec_fail=1; }
+[ -s "$REC/rec-light.png" ] && [ -s "$REC/rec-dark.png" ] \
+  && echo "  ok   recording: drawn light and dark" || { echo "  FAIL recording: the tab was not drawn"; rec_fail=1; }
+[ "$rec_fail" = 0 ] || exit 1
+
+echo ""
+echo "== The Videos tab: cards and its ⓘ =="
+# Videos is two cards: "Recording now" (only while a session is being
+# recorded) and the videos, whose heading carries the totals. The sentence
+# under the title and the button tooltip are behind ⓘ buttons.
+# THE TRAP: the bar under the grid is hidden while there is nothing to act on,
+# and has to come back when videos appear. Hidden for good, Play and Delete
+# would be gone with videos right there.
+VID="$WORK/vidtab"; vid_fail=0
+rm -rf "$VID"; mkdir -p "$VID/cfg" "$VID/empty" "$VID/full"
+printf '%s' "$VID/empty" > "$VID/cfg/timelapse-folder.txt"
+: > "$VID/full/Older one.mp4"; : > "$VID/full/Older two.mp4"
+out=$(SAIPP_CONFIG_DIR="$VID/cfg" SAIPP_SELFTEST_TAB_PNG=Videos SAIPP_SELFTEST_VIDEOS_REPORT=1 \
+      SAIPP_SELFTEST_FOLDERSWITCH="$VID/full" SAIPP_SELFTEST_PNG_OUT="$VID/vid" \
+      "$WORK/helper-lib" 2>/dev/null | grep '^videos ' | head -2)
+first=$(echo "$out" | sed -n 1p); second=$(echo "$out" | sed -n 2p)
+echo "$first" | grep -q '^videos cards=2 live=hidden info=2 bar=hidden heading=VIDEOS$' \
+  && echo "  ok   videos: an empty folder shows two cards, no live line, no bar" \
+  || { echo "  FAIL videos: empty folder: $first"; vid_fail=1; }
+echo "$second" | grep -q '^videos cards=2 live=hidden info=3 bar=shown heading=2 OLDER VIDEOS' \
+  && echo "  ok   videos: with videos the bar comes back and the heading counts them" \
+  || { echo "  FAIL videos: after switching to a folder with videos: $second"; vid_fail=1; }
+[ -s "$VID/vid-light.png" ] && [ -s "$VID/vid-dark.png" ] \
+  && echo "  ok   videos: drawn light and dark" || { echo "  FAIL videos: the tab was not drawn"; vid_fail=1; }
+[ "$vid_fail" = 0 ] || exit 1
+
+echo ""
+echo "== The Advanced tab: cards and its ⓘ =="
+# Advanced is four cards: General, Display, Wine, and Developer, which shows
+# only in Developer mode. The checkboxes have no title of their own any more,
+# the row's name is beside them, so each setting is written as the app writes
+# it and read back from the tab.
+# Support on Ko-fi is a row of the General card, for everyone: it went missing
+# once when the cards were moved onto the Pen rename, which had put it back.
+# THE TRAP: the Developer card showing without Developer mode, or never; and
+# the Ko-fi button left out of General (kofi=0) or put in twice.
+ADV="$WORK/advtab"; adv_fail=0
+adv_report() {
+  SAIPP_CONFIG_DIR="$ADV/cfg" SAIPP_SELFTEST_TAB_PNG=Advanced SAIPP_SELFTEST_ADVANCED_REPORT=1 \
+    SAIPP_SELFTEST_PNG_OUT="$ADV/adv" "$WORK/helper-lib" 2>/dev/null | grep '^advanced ' | head -1
+}
+rm -rf "$ADV"; mkdir -p "$ADV/cfg"
+out=$(adv_report)
+echo "$out" | grep -q '^advanced cards=4 dev=hidden info=8 kofi=1 devmode=0 updates=0 redact=1$' \
+  && echo "  ok   advanced: defaults, four cards with the Developer card hidden, eight ⓘ, Ko-fi in General" \
+  || { echo "  FAIL advanced: defaults: $out"; adv_fail=1; }
+echo 1 > "$ADV/cfg/devmode.txt"; echo 1 > "$ADV/cfg/auto-update.txt"; : > "$ADV/cfg/report-redact-off.txt"
+out=$(adv_report)
+echo "$out" | grep -q '^advanced cards=4 dev=shown info=8 kofi=1 devmode=1 updates=1 redact=0$' \
+  && echo "  ok   advanced: Developer mode shows its card, and the saved settings read back" \
+  || { echo "  FAIL advanced: with everything changed: $out"; adv_fail=1; }
+[ -s "$ADV/adv-light.png" ] && [ -s "$ADV/adv-dark.png" ] \
+  && echo "  ok   advanced: drawn light and dark" || { echo "  FAIL advanced: the tab was not drawn"; adv_fail=1; }
+[ "$adv_fail" = 0 ] || exit 1
+
+echo ""
+echo "== The Statistics tab: the All time card and its ⓘ =="
+# The two grey sentences are behind an ⓘ beside the title, and the All time
+# line is a card: the total on one line, the best day on the next.
+# THE TRAP: both on one line again. With years in the dates it no longer fits
+# beside Export and ends in "…", which is why it was split.
+STA="$WORK/statstab"; sta_fail=0
+sta_report() {
+  SAIPP_CONFIG_DIR="$STA/cfg" SAIPP_SELFTEST_TAB_PNG=Statistics SAIPP_SELFTEST_STATS_REPORT=1 \
+    SAIPP_SELFTEST_PNG_OUT="$STA/sta" "$WORK/helper-lib" 2>/dev/null | grep '^stats ' | head -1
+}
+rm -rf "$STA"; mkdir -p "$STA/cfg"
+out=$(sta_report)
+echo "$out" | grep -q '^stats cards=1 info=1 export=off footer=Nothing counted yet\.' \
+  && echo "  ok   stats: nothing counted, the card says so and Export is off" \
+  || { echo "  FAIL stats: empty: $out"; sta_fail=1; }
+printf '%s\n' "2026-11-20 120 1500 2700" "2026-12-03 300 4000 7260" "2026-12-07 80 900 1500" \
+  > "$STA/cfg/drawing-stats.txt"
+out=$(sta_report)
+echo "$out" | grep -qE '^stats cards=1 info=1 export=on footer=3 h 11 min since [^|]+\|Best day: [^|,]+, 2 h 1 min$' \
+  && echo "  ok   stats: the total and the best day, on two lines, under the All time heading" \
+  || { echo "  FAIL stats: with three days counted: $out"; sta_fail=1; }
+[ -s "$STA/sta-light.png" ] && [ -s "$STA/sta-dark.png" ] \
+  && echo "  ok   stats: drawn light and dark" || { echo "  FAIL stats: the tab was not drawn"; sta_fail=1; }
+[ "$sta_fail" = 0 ] || exit 1
+
+echo ""
 echo "== The Timelapses tab actually lays out =="
 # It shipped BLANK: every row built, added and unhidden — and drawn at zero
 # size, because a stack view used as a scroll view's documentView is laid out by
@@ -1880,8 +2073,8 @@ echo "$layout" | grep -q "000" \
 echo "$layout" | grep -q "Nothing recorded yet" \
   && { echo "  FAIL loose: claimed nothing was recorded with videos sitting there"; loose_fail=1; } \
   || echo "  ok   loose: does not claim the folder is empty"
-echo "$layout" | grep -qE "^ *[0-9]+ older videos?( ·| [0-9]+x[0-9]+$)" \
-  && echo "  ok   loose: the footer counts them" \
+echo "$layout" | grep -qE "^ *[0-9]+ OLDER VIDEOS?( ·| [0-9]+x[0-9]+$)" \
+  && echo "  ok   loose: the card heading counts them" \
   || { echo "  FAIL loose: footer says: $(echo "$layout" | tail -2)"; loose_fail=1; }
 # Loose videos get the same facts as drawings do: a real file, not a mystery.
 cp "$E2E/videos"/*/*.mp4 "$LOOSE/videos/A real one.mp4" 2>/dev/null

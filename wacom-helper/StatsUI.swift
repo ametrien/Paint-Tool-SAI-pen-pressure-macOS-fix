@@ -132,12 +132,19 @@ extension SetupController {
             statsYearBox.trailingAnchor.constraint(equalTo: head.trailingAnchor),
             statsYearBox.centerYAnchor.constraint(equalTo: head.centerYAnchor),
         ])
+        // The two sentences that were under the title and at the bottom are
+        // behind an ⓘ beside the title, as on the other tabs (CardViews.swift).
+        statsInfo = InfoButton("Statistics",
+            "Counted while SAI is in front, whether or not you record.\n\n"
+            + "Short pauses count as drawing. A pause over a minute is a break.")
+        statsInfo.translatesAutoresizingMaskIntoConstraints = false
+        head.addSubview(statsInfo)
+        NSLayoutConstraint.activate([
+            statsInfo.leadingAnchor.constraint(equalTo: title.trailingAnchor, constant: 6),
+            statsInfo.centerYAnchor.constraint(equalTo: title.centerYAnchor, constant: 1),
+        ])
         tab.addArrangedSubview(head)
-        tab.setCustomSpacing(4, after: head)
-        let intro = lbl("Counted while SAI is in front, whether or not you record.", 11,
-                        color: .secondaryLabelColor)
-        tab.addArrangedSubview(intro)
-        tab.setCustomSpacing(14, after: intro)
+        tab.setCustomSpacing(14, after: head)
 
         statsPageSwitch = NSSegmentedControl(labels: StatsPage.allCases.map { $0.title }, trackingMode: .selectOne,
                                              target: self, action: #selector(statsPageChanged))
@@ -173,32 +180,26 @@ extension SetupController {
         tab.addArrangedSubview(statsChart)
         tab.setCustomSpacing(14, after: statsChart)
 
-        // The All time line gets the whole width: with years in its dates it
-        // is about 460 pt, and beside the button it ended in "…". The button
-        // sits on the second line instead.
+        // All time, in a card of its own: the total and the best day on two
+        // lines, so neither is cut short, and Export beside them.
+        let allCard = CardView("All time", width: rowWidth)
         statsFooter = lbl("", 12)
-        statsFooter.lineBreakMode = .byTruncatingTail
+        statsFooter.usesSingleLineMode = false
+        statsFooter.lineBreakMode = .byWordWrapping
+        statsFooter.maximumNumberOfLines = 2
+        statsFooter.preferredMaxLayoutWidth = allCard.innerWidth - 120
         statsFooter.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let pauses = lbl("Short pauses count as drawing. A pause over a minute is a break.",
-                         11, color: .secondaryLabelColor)
         statsExportButton = NSButton(title: "Export CSV…", target: self, action: #selector(exportStatsCSV))
         statsExportButton.bezelStyle = .rounded
-        let foot = NSView()
-        for v in [foot, statsFooter!, pauses, statsExportButton!] { v.translatesAutoresizingMaskIntoConstraints = false }
-        [statsFooter!, pauses, statsExportButton!].forEach(foot.addSubview)
-        NSLayoutConstraint.activate([
-            foot.widthAnchor.constraint(equalToConstant: rowWidth),
-            statsFooter.leadingAnchor.constraint(equalTo: foot.leadingAnchor),
-            statsFooter.topAnchor.constraint(equalTo: foot.topAnchor),
-            statsFooter.trailingAnchor.constraint(lessThanOrEqualTo: foot.trailingAnchor),
-            pauses.leadingAnchor.constraint(equalTo: foot.leadingAnchor),
-            pauses.topAnchor.constraint(equalTo: statsFooter.bottomAnchor, constant: 6),
-            pauses.trailingAnchor.constraint(lessThanOrEqualTo: statsExportButton.leadingAnchor, constant: -12),
-            statsExportButton.trailingAnchor.constraint(equalTo: foot.trailingAnchor),
-            statsExportButton.centerYAnchor.constraint(equalTo: pauses.centerYAnchor),
-            foot.bottomAnchor.constraint(equalTo: statsExportButton.bottomAnchor),
-        ])
-        tab.addArrangedSubview(foot)
+        statsExportButton.controlSize = .small
+        let spacer = NSView()
+        spacer.setContentHuggingPriority(NSLayoutConstraint.Priority(1), for: .horizontal)
+        let foot = NSStackView(views: [statsFooter, spacer, statsExportButton])
+        foot.orientation = .horizontal
+        foot.alignment = .centerY
+        foot.spacing = 12
+        allCard.addFull(foot)
+        tab.addArrangedSubview(allCard)
         refreshStatsTab()
         return tab
     }
@@ -315,10 +316,11 @@ extension SetupController {
         if all.strokes == 0 {
             statsFooter.stringValue = "Nothing counted yet. Draw in SAI and it shows up here."
         } else {
-            var text = "All time: \(StatsCore.duration(all.activeSeconds))"
+            // "All time" is the card's heading, so the line starts with the number.
+            var text = StatsCore.duration(all.activeSeconds)
             if let first = StatsCore.firstCountedKey(days).flatMap(short) { text += " since \(first)" }
             if let best = StatsCore.bestDay(days), let d = short(best.key) {
-                text += "   ·   Best day: \(d), \(StatsCore.duration(best.stats.activeSeconds))"
+                text += "\nBest day: \(d), \(StatsCore.duration(best.stats.activeSeconds))"
             }
             statsFooter.stringValue = text
         }

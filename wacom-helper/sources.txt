@@ -30,6 +30,7 @@ wacom-helper/SetupUI.swift
 wacom-helper/SetupWindow.swift
 wacom-helper/PenUI.swift
 wacom-helper/PenViews.swift
+wacom-helper/CardViews.swift
 wacom-helper/AutoWake.swift
 wacom-helper/Diagnostics.swift
 wacom-helper/MenuBar.swift

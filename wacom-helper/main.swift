@@ -349,6 +349,9 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
         /// (the Wine row: "Install Wine…", or "Install Rosetta…" for a Wine that
         /// is there but cannot start). nil: fixTitle.
         var dynamicFixTitle: (() -> String)? = nil
+        /// What the step is, behind the row's ⓘ. The titles used to say it in
+        /// brackets, "Wine (runs SAI on Mac)", which made every row two ideas long.
+        var info: String? = nil
     }
     var reqs: [Req] = []
     var window: NSWindow!
@@ -404,13 +407,15 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
     // DEVELOPER (checkbox inside Settings): logs, prefix, diagnostics, console.
     var content: NSStackView!
     var rowViews: [NSStackView] = []
-    var footerLabels: [NSTextField] = []
     var advanced = false
     var advancedBtn: NSButton!
-    var allSetLabel: NSTextField!
+    /// The checklist's card on Setup: hidden when every step is done and the
+    /// steps are folded, its heading counts what is ready.
+    var stepsCard: CardView!
     var autoBtn: NSButton!
     var autoRunning = false
-    var secondaryRow: NSStackView!
+    /// Wake and Auto-wake, the card for when SAI is open.
+    var wakeCard: CardView!
     var devSection: NSStackView!
     // Tabs, added because the single column had grown past a screen: setup,
     // recording and the developer tools have nothing to do with each other, and
@@ -438,12 +443,15 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
     var libOrder: [String] = []
     var libCards: [String: LibraryCardView] = [:]
     var libStatus: NSTextField!
+    /// The line and the bar under the grid, hidden while it is empty.
+    var libBarViews: [NSView] = []
     var libPlayButton: NSButton!
     var libExportButton: NSButton!
     var libRevealButton: NSButton!
     var libDeleteButton: NSButton!
     // The line above the grid about the session still being recorded.
     var libLiveRow: NSStackView!
+    var libLiveCard: CardView!
     var libLiveDot: NSTextField!
     var libLiveLabel: NSTextField!
     var libLiveHint: NSTextField!
@@ -461,7 +469,6 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
     var keyPopups: [MacModifierKey: NSPopUpButton] = [:]
     var keysWarning: NSTextField!
     var keysRestartNote: NSTextField!
-    var keysNote: NSTextField!
     /// Set when a key changes while SAI is open; cleared once SAI has closed,
     /// because the next start picks the change up on its own.
     var keysNeedSAIRestart = false
@@ -478,10 +485,12 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
     var statsYearForward: NSButton!
     var statsYear = Calendar.current.component(.year, from: Date())
     var statsFooter: NSTextField!
+    var statsInfo: InfoButton!
     var statsExportButton: NSButton!
     // Advanced › Display (test), DisplayUI.swift: Retina mode and SAI's language.
     var retinaCheck: NSButton!
-    var displayHint: NSTextField!
+    /// The Sharp text ⓘ: what it does with the Wine installed.
+    var displayInfo = ""
     /// Language: SAI's menus and the font for Chinese, Japanese and Korean text.
     var langPopup: NSPopUpButton!
     var fontPathLabel: NSTextField!
@@ -510,7 +519,7 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
     var recPreviewLabel: NSTextField!
     var recHidePreviewBtn: NSButton!
     var devCheck: NSButton!
-    var devUpdateRows: [NSView] = []      // shown even without developer mode
+    var devCard: CardView!                // Advanced: shown only in Developer mode
     var console: NSTextView!
     var consoleScroll: NSScrollView!
     let rowWidth: CGFloat = 500
@@ -543,16 +552,16 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
         wlog("sai: \(prefixSAIName() ?? "name not found in sai2.exe")")
     }
 
-    func applicationDidFinishLaunching(_ note: Notification) {
-        logSessionHeader()
-        startStats()
-        NSApp.activate(ignoringOtherApps: true)
-        reqs = [
+    /// The Setup checklist. A function, not inline in
+    /// applicationDidFinishLaunching, so the tab can be drawn offscreen
+    /// (SelfTests.swift) with the real rows.
+    func makeReqs() -> [Req] {
+        return [
             // Green only for a Wine that STARTS. The file alone used to be
             // enough, and an Intel Wine on an Apple chip without Rosetta is a
             // file that cannot run: this row was green while nothing below it
             // could work (WineStartCore.swift).
-            Req(title: "Wine (runs SAI on Mac)", detail: WineStartCore.installedLine, fixTitle: "Install Wine…",
+            Req(title: "Wine", detail: WineStartCore.installedLine, fixTitle: "Install Wine…",
                 ok: { wineRowState().ok },
                 fix: { [weak self] in
                     // In-app install with a live progress bar (markWineInstalledByUs
@@ -566,17 +575,20 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
                     (self?.rosettaInstalling ?? false) ? "Installing Rosetta…" : wineRowState().detail
                 },
                 keepButton: true, keepButtonTitle: "Uninstall…",
-                dynamicFixTitle: { wineRowState().fixTitle }),
+                dynamicFixTitle: { wineRowState().fixTitle },
+                info: "Wine runs SAI, a Windows app, on the Mac."),
             // SOURCE vs INSTALLED are two separate rows on purpose (issue #18).
             // SAI is COPIED out of the folder you pick; it then runs from the
             // Wine prefix. Showing only "Using: <your folder>" made people edit
             // that folder (e.g. drop the .slc in) and wonder why nothing changed.
-            Req(title: "PaintTool SAI folder (source)", detail: "No folder chosen yet. Click Choose.", fixTitle: "Choose…",
+            Req(title: "SAI folder", detail: "No folder chosen yet. Click Choose.", fixTitle: "Choose…",
                 ok: { saiReady() }, fix: { [weak self] in self?.chooseSAI() }, required: true,
                 dynamicDetail: { savedSAIPath().map { "Copied from: \(($0 as NSString).abbreviatingWithTildeInPath)" }
                                  ?? "No folder chosen yet. Click Choose." },
-                keepButton: true),
-            Req(title: "Installed in Wine (what actually runs)", detail: "Not installed yet.", fixTitle: "Install…",
+                keepButton: true,
+                info: "The PaintTool SAI folder you downloaded. SAI is copied out of it into Wine, "
+                    + "so changes to this folder count only after Reinstall."),
+            Req(title: "SAI in Wine", detail: "Not installed yet.", fixTitle: "Install…",
                 ok: { saiInstalledInPrefix() && !prefixIsStale() },
                 fix: { [weak self] in self?.reinstallMenu() }, required: true,
                 dynamicDetail: {
@@ -589,7 +601,8 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
                 keepButton: true, keepButtonTitle: "Reinstall…",
                 enabledIf: { wineUsable() && saiReady() },
                 blockedHint: "Needs Wine and a SAI folder first.",
-                extraTitle: "Show ▸", extraAction: { [weak self] in self?.openSAIInWine() }),
+                extraTitle: "Show ▸", extraAction: { [weak self] in self?.openSAIInWine() },
+                info: "The copy of SAI that actually runs, inside Wine. Show opens its folder."),
             // THE BRIDGE ITSELF — a file in the prefix and a Wine setting that
             // decides whether that file is ever loaded. Both used to be assumed
             // rather than shown, and #29 was a machine where the assumption was
@@ -598,7 +611,7 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
             // a check of our own files and becomes what the DLL reports from
             // INSIDE SAI: whether SAI opened a tablet, whether our samples
             // arrive, and whether SAI reads the packets we post.
-            Req(title: "Pressure bridge (what carries pressure into SAI)",
+            Req(title: "Pressure bridge",
                 detail: "our wintab32.dll, plus the Wine setting that makes SAI load it",
                 fixTitle: "Repair…",
                 ok: { bridgeInstalledOK() },
@@ -610,13 +623,15 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
                 // A Wine that cannot start cannot write the setting either, so
                 // Repair waits for the Wine row rather than fail in silence.
                 enabledIf: { wineUsable() },
-                blockedHint: "Needs Wine first."),
+                blockedHint: "Needs Wine first.",
+                info: "Carries the pen's pressure into SAI: this app's wintab32.dll, "
+                    + "and the Wine setting that makes SAI load it."),
             // Optional (⚪️ not ❌): SAI launches without a licence, you just
             // can't save. Lives next to the INSTALLED row because that's the
             // folder it has to land in.
             // OPTIONAL, and deliberately not a blocker: SAI installs, launches and
             // draws without a licence — it just can't save. Marked ⚪️, never ❌.
-            Req(title: "SAI license (.slc), optional", detail: "Your own license from SYSTEMAX. Only needed to save.", fixTitle: "Install…",
+            Req(title: "SAI license, optional", detail: "Your own license from SYSTEMAX. Only needed to save.", fixTitle: "Install…",
                 ok: { installedLicenseName() != nil },
                 fix: { [weak self] in self?.chooseLicense() }, required: false,
                 dynamicDetail: {
@@ -627,8 +642,9 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
                     return "Not installed. SAI runs and draws, but can't save."
                 },
                 keepButton: true,
-                extraTitle: "Show ▸", extraAction: { [weak self] in self?.revealLicense() }),
-            Req(title: "Input Monitoring permission", detail: "lets the app read your tablet's pressure", fixTitle: "Grant…",
+                extraTitle: "Show ▸", extraAction: { [weak self] in self?.revealLicense() },
+                info: "Your own .slc license from SYSTEMAX. SAI draws without it, but cannot save."),
+            Req(title: "Input Monitoring", detail: "reads the tablet's pressure", fixTitle: "Grant…",
                 ok: { inputMonitoringGranted() }, fix: { [weak self] in self?.grantInputMonitoring() }, required: true,
                 // The button stays after the permission is granted, because the
                 // list is still worth visiting: every build of this app is a
@@ -636,8 +652,18 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
                 // With no button at all, a green row was a dead end.
                 keepButton: true, keepButtonTitle: "Show…",
                 extraTitle: "Ask again", extraAction: { [weak self] in self?.resetOwnPermission() },
-                extraWhenSatisfied: false),
+                extraWhenSatisfied: false,
+                info: "The macOS permission that lets this app read the tablet's pressure.\n\n"
+                    + "Ask again clears this app's own entry in that list, so macOS asks once more. "
+                    + "Every build of this app has its own entry, so old ones can pile up there."),
         ]
+    }
+
+    func applicationDidFinishLaunching(_ note: Notification) {
+        logSessionHeader()
+        startStats()
+        NSApp.activate(ignoringOtherApps: true)
+        reqs = makeReqs()
         buildWindow()
         refresh()
         announceUpdateIfJustUpdated()
@@ -857,6 +883,14 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
             libLiveTick += 1
             if libLiveTick % 5 == 0 { refreshLibraryLive() }
         }
+        refreshSetupRows()
+    }
+
+    /// The Setup tab's checklist, the status line and Launch, from what is
+    /// installed. Apart from refresh() so the tab can be drawn offscreen
+    /// (SelfTests.swift) without what else refresh() does, such as starting
+    /// the timelapse encoder when SAI is open.
+    func refreshSetupRows() {
         // The STATUS ROWS always update, even while SAI is running (issue #12).
         // They used to be skipped entirely once `running` was set, so changing
         // the SAI folder or installing a licence mid-session showed no change at
@@ -895,7 +929,7 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
         let canLaunch = wineUsable() && saiReady()
         launchBtn.isEnabled = canLaunch
         if !canLaunch {
-            subtitle.stringValue = "Add the missing items above, then Launch."
+            subtitle.stringValue = "Add the missing items below, then Launch."
         } else if !inputMonitoringGranted() {
             subtitle.stringValue = "Ready. Grant Input Monitoring so pressure works, then Launch."
         } else {

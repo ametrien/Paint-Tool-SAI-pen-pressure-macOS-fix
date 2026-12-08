@@ -8,14 +8,16 @@ import AppKit
 
 extension SetupController {
 
-    /// A label that wraps at the tab's width instead of running off the edge.
-    private func para(_ s: String, _ size: CGFloat, color: NSColor) -> NSTextField {
+    /// A label that wraps at the tab's width, or `width`, instead of running
+    /// off the edge.
+    private func para(_ s: String, _ size: CGFloat, color: NSColor, width: CGFloat? = nil) -> NSTextField {
+        let w = width ?? rowWidth
         let l = lbl(s, size, color: color)
         l.lineBreakMode = .byWordWrapping
         l.maximumNumberOfLines = 0
-        l.preferredMaxLayoutWidth = rowWidth
+        l.preferredMaxLayoutWidth = w
         l.translatesAutoresizingMaskIntoConstraints = false
-        l.widthAnchor.constraint(equalToConstant: rowWidth).isActive = true
+        l.widthAnchor.constraint(equalToConstant: w).isActive = true
         return l
     }
 
@@ -23,37 +25,41 @@ extension SetupController {
         let tab = NSStackView()
         tab.orientation = .vertical
         tab.alignment = .leading
-        tab.spacing = 10
+        tab.spacing = 12
         tab.edgeInsets = NSEdgeInsets(top: 18, left: 24, bottom: 18, right: 24)
-
         tab.addArrangedSubview(lbl("Keys", 18, bold: true))
-        let intro = para("What each Mac key sends to SAI. ⌘ as Ctrl gives you ⌘Z, ⌘S and the other "
-                         + "shortcuts; Alt is what SAI uses for the eyedropper.",
-                         11, color: .secondaryLabelColor)
-        tab.addArrangedSubview(intro)
 
-        let grid = NSGridView(numberOfColumns: 2, rows: 0)
-        grid.rowSpacing = 8
-        grid.columnSpacing = 12
+        // Two cards, as on Pen for Android: the four keys, and the pad to
+        // try them on. The paragraphs that were above and under the keys are
+        // behind the ⓘ on each card's heading (CardViews.swift); what is
+        // WRONG (no Alt, SAI still on the old keys) stays in plain view.
+        let keysCard = CardView("What each key sends to SAI", width: rowWidth)
+        keysCard.setInfo(InfoButton("Keys", text: { [weak self] in self?.keysInfoText() ?? "" }))
         keyPopups = [:]
-        for k in MacModifierKey.allCases {
+        for (n, k) in MacModifierKey.allCases.enumerated() {
             let p = NSPopUpButton()
             p.translatesAutoresizingMaskIntoConstraints = false
-            p.widthAnchor.constraint(equalToConstant: 270).isActive = true
+            p.widthAnchor.constraint(equalToConstant: 240).isActive = true
             p.addItems(withTitles: [k.whenOn.label, k.whenOff.label])
             p.identifier = NSUserInterfaceItemIdentifier(k.rawValue)
             p.target = self
             p.action = #selector(keyRoleChanged(_:))
             keyPopups[k] = p
-            grid.addRow(with: [lbl(k.label, 12, bold: true), p])
+            if n > 0 { keysCard.addDivider() }
+            let row = cardRow(k.label, [p])
+            keysCard.addFull(row)
+            keysCard.body.setCustomSpacing(12, after: row)
         }
-        grid.column(at: 0).xPlacement = .trailing
-        grid.rowAlignment = .firstBaseline
-        tab.setCustomSpacing(14, after: intro)
-        tab.addArrangedSubview(grid)
 
-        keysWarning = para("", 11, color: .systemOrange)
-        tab.addArrangedSubview(keysWarning)
+        keysWarning = para("", 11, color: .systemOrange, width: keysCard.innerWidth)
+        keysCard.body.addArrangedSubview(keysWarning)
+
+        let reset = NSButton(title: "Restore defaults", target: self, action: #selector(keysRestoreDefaults))
+        reset.bezelStyle = .rounded
+        reset.controlSize = .small
+        keysCard.body.setCustomSpacing(12, after: keysWarning)
+        keysCard.body.addArrangedSubview(reset)
+        tab.addArrangedSubview(keysCard)
 
         // Wine reads these once, when SAI starts. Saying so in a grey footnote
         // was not enough: a change that does nothing reads as a change that is
@@ -63,29 +69,35 @@ extension SetupController {
         keysRestartNote.isHidden = true
         tab.addArrangedSubview(keysRestartNote)
 
-        keysNote = para("", 11, color: .secondaryLabelColor)   // text set in refreshKeysTab()
-        tab.addArrangedSubview(keysNote)
-
-        let reset = NSButton(title: "Restore defaults", target: self, action: #selector(keysRestoreDefaults))
-        reset.bezelStyle = .rounded
-        reset.controlSize = .small
-        tab.addArrangedSubview(reset)
-
-        tab.setCustomSpacing(20, after: reset)
-        tab.addArrangedSubview(lbl("Try a key", 13, bold: true))
+        let tryCard = CardView("Try a key", width: rowWidth)
+        tryCard.setInfo(InfoButton("Try a key",
+            "Press a key or a combination while the box is selected. It shows what the settings "
+            + "above turn it into. This runs here, not inside SAI."))
         let probe = KeyProbeView { storedKeyMapping() }
         probe.translatesAutoresizingMaskIntoConstraints = false
-        probe.widthAnchor.constraint(equalToConstant: rowWidth).isActive = true
-        probe.heightAnchor.constraint(equalToConstant: 64).isActive = true
-        tab.addArrangedSubview(probe)
-        let probeHint = para("Press a key or a combination while the box is selected. It shows what "
-                             + "the settings above turn it into. This runs here, not inside SAI.",
-                             10, color: .secondaryLabelColor)
-        tab.addArrangedSubview(probeHint)
+        probe.heightAnchor.constraint(equalToConstant: 56).isActive = true
+        tryCard.addFull(probe)
+        tab.addArrangedSubview(tryCard)
 
         keysTab = tab
         refreshKeysTab()
         return tab
+    }
+
+    /// The Keys card's ⓘ: what the keys are for, and how to type ⌥
+    /// characters, worded for the mapping as it is now.
+    func keysInfoText() -> String {
+        let m = storedKeyMapping()
+        // Both Option keys as Alt is the default, so the typing advice is a
+        // hint, not a warning: an orange line on a fresh install would read as
+        // something wrong.
+        let typing = m.canTypeSpecialCharacters
+            ? "Type @, € and other ⌥ characters with the Option key set to “types special characters”."
+            : "Type @, € or other characters with ⌥ on your keyboard layout? Set one Option key "
+              + "to “types special characters” and type them with that one."
+        return "⌘ as Ctrl gives you ⌘Z, ⌘S and SAI's other shortcuts. Alt is what SAI uses "
+            + "for the eyedropper.\n\n" + typing + "\n\n"
+            + "SAI reads these when it starts, so a change applies the next time SAI opens."
     }
 
     func refreshKeysTab() {
@@ -98,14 +110,6 @@ extension SetupController {
         }
         keysWarning.stringValue = warn.joined(separator: "\n")
         keysWarning.isHidden = warn.isEmpty
-        // Both Option keys as Alt is the default, so it is a hint, not a warning:
-        // an orange line on a fresh install would read as something wrong.
-        keysNote.stringValue = m.canTypeSpecialCharacters
-            ? "Type @, € and other ⌥ characters with the Option key set to “types special characters”.\n"
-              + "SAI reads these when it starts, so a change applies the next time SAI opens."
-            : "Type @, € or other characters with ⌥ on your keyboard layout? Set one Option key "
-              + "to “types special characters” and type them with that one.\n"
-              + "SAI reads these when it starts, so a change applies the next time SAI opens."
         refreshKeysRestartNote()
         applyLayout()
     }

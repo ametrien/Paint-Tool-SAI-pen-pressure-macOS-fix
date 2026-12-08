@@ -55,24 +55,23 @@ func wineInstallTarget() -> (version: WineVersion, url: String, patch: Bool) {
 
 extension SetupController {
 
-    func buildWineSection() -> NSStackView {
-        let box = NSStackView()
-        box.orientation = .vertical
-        box.alignment = .leading
-        box.spacing = 6
-        box.addArrangedSubview(lbl("Wine", 11, bold: true))
+    func buildWineSection() -> CardView {
+        let card = CardView("Wine", width: rowWidth)
+        card.setInfo(InfoButton("Wine",
+            "Wine is what runs SAI on the Mac. This says which Wine you have, and whether "
+            + "it draws smoothly with Sharp text on Retina screens turned on."))
         wineStatusLabel = lbl("Checking…", 11, color: .secondaryLabelColor)
-        wineStatusLabel.preferredMaxLayoutWidth = rowWidth
+        wineStatusLabel.preferredMaxLayoutWidth = card.innerWidth
         wineStatusLabel.lineBreakMode = .byWordWrapping
         wineStatusLabel.usesSingleLineMode = false
-        box.addArrangedSubview(wineStatusLabel)
+        card.body.addArrangedSubview(wineStatusLabel)
         wineActionBtn = NSButton(title: "", target: self, action: #selector(wineActionTapped))
         wineActionBtn.bezelStyle = .rounded
         wineActionBtn.controlSize = .small
         wineActionBtn.isHidden = true
-        box.addArrangedSubview(wineActionBtn)
+        card.body.addArrangedSubview(wineActionBtn)
         refreshWineSection()
-        return box
+        return card
     }
 
     /// `wine --version` takes a moment under Rosetta, so off the main thread.

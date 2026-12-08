@@ -167,25 +167,27 @@ extension SetupController {
     static let libGap: CGFloat = 12
     static let libListWidth: CGFloat = 540
 
+    /// The grid's width inside its card (CardView keeps 14 pt each side).
+    static let libGridWidth: CGFloat = libListWidth - 28
+
     func buildLibraryTab() -> NSStackView {
         let tab = NSStackView()
         tab.orientation = .vertical
         tab.alignment = .leading
-        tab.spacing = 10
+        tab.spacing = 12
         tab.edgeInsets = NSEdgeInsets(top: 18, left: 24, bottom: 18, right: 24)
-        tab.addArrangedSubview(lbl("Your videos", 18, bold: true))
-        tab.addArrangedSubview(
-            lbl("One video per drawing. Hover over a still to play it, double-click to open it.",
-                11, color: .secondaryLabelColor))
-        // The totals sit under the heading, where they read as a summary of the
-        // grid, not beside the buttons, where they read as part of them.
-        libFooter = lbl("", 11, color: .tertiaryLabelColor)
-        tab.addArrangedSubview(libFooter)
+        tab.addArrangedSubview(lbl("Videos", 18, bold: true))
+
+        // Two cards, as on the other tabs: the session being recorded now (only
+        // while there is one), and the videos. The sentence that sat under the
+        // title and the button's tooltip are behind ⓘ buttons (CardViews.swift).
 
         // What is being recorded right now. A session lives in the hidden
         // staging folder until SAI closes, so without this the tab showed
         // nothing at all about a drawing in progress, and looked as if
-        // recording was not working.
+        // recording was not working. No heading: the line says what it is.
+        libLiveCard = CardView("", width: SetupController.libListWidth)
+        libLiveCard.heading.isHidden = true
         libLiveLabel = lbl("", 12, bold: true)
         libLiveLabel.lineBreakMode = .byTruncatingTail
         libLiveLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -200,18 +202,26 @@ extension SetupController {
         libLiveButton.bezelStyle = .rounded
         libLiveButton.controlSize = .small
         libLiveButton.font = NSFont.systemFont(ofSize: 11)
-        libLiveButton.toolTip = "Makes the video of what is recorded so far. Recording carries on afterwards."
         libLiveDot = lbl("●", 12, color: .systemRed)
         libLiveDot.wantsLayer = true
-        libLiveRow = NSStackView(views: [libLiveDot, liveText, liveSpacer, libLiveButton])
+        libLiveRow = NSStackView(views: [libLiveDot, liveText, liveSpacer, libLiveButton,
+            InfoButton("Make video now",
+                "Makes the video of what is recorded so far. Recording carries on afterwards.")])
         libLiveRow.orientation = .horizontal
         libLiveRow.alignment = .centerY
         libLiveRow.spacing = 8
-        libLiveRow.translatesAutoresizingMaskIntoConstraints = false
-        libLiveRow.widthAnchor.constraint(equalToConstant: SetupController.libListWidth).isActive = true
-        libLiveRow.isHidden = true
+        libLiveCard.addFull(libLiveRow)
+        libLiveCard.isHidden = true
         libLiveShown = ""
-        tab.addArrangedSubview(libLiveRow)
+        tab.addArrangedSubview(libLiveCard)
+
+        // The videos. The heading carries the totals ("3 DRAWINGS · 5 SESSIONS ·
+        // 120 MB"), which read as a summary of what is under it.
+        let libCard = CardView("Videos", width: SetupController.libListWidth)
+        libCard.setInfo(InfoButton("Videos",
+            "One video per drawing. Hover over a still to play it, double-click to open it.\n\n"
+            + "Right-click a video to rename it, see its sessions or rebuild it."))
+        libFooter = libCard.heading
 
         let grid = LibraryGridView()
         grid.owner = self
@@ -249,9 +259,9 @@ extension SetupController {
         // is not followed by a screenful of nothing.
         libScrollHeight = scroll.heightAnchor.constraint(equalToConstant: 300)
         libScrollHeight.isActive = true
-        scroll.widthAnchor.constraint(equalToConstant: SetupController.libListWidth).isActive = true
-        tab.addArrangedSubview(scroll)
-        tab.setCustomSpacing(12, after: scroll)
+        libCard.addFull(scroll)
+        libCard.addDivider()
+        let barLine = libCard.body.arrangedSubviews.last!
 
         // What the selection can do, in one place under the grid. Before this,
         // every row carried its own Play, Export and More, so a list of twenty
@@ -280,9 +290,11 @@ extension SetupController {
         libExportButton = barButton("Export…", #selector(libExportSelected))
         libRevealButton = barButton("Show in Finder", #selector(libRevealSelected))
         libDeleteButton = barButton("Delete…", #selector(libDeleteSelected))
-        bar.translatesAutoresizingMaskIntoConstraints = false
-        bar.widthAnchor.constraint(equalToConstant: SetupController.libListWidth).isActive = true
-        tab.addArrangedSubview(bar)
+        libCard.addFull(bar)
+        // Hidden while there is nothing to select: four greyed-out buttons
+        // under "Nothing recorded yet" only say the same thing again.
+        libBarViews = [barLine, bar]
+        tab.addArrangedSubview(libCard)
 
         libraryTab = tab
         refreshLibraryTab()
@@ -311,13 +323,16 @@ extension SetupController {
         // "nothing recorded yet" is telling somebody their work is gone.
         let loose = looseVideos(in: store.videosDir)
         if !loose.isEmpty {
-            if !drawings.isEmpty {
-                libStack.addArrangedSubview(
-                    lbl("Older recordings", 13, bold: true, color: .secondaryLabelColor))
-            }
-            libStack.addArrangedSubview(
-                lbl("Made before this update, so they are not grouped into drawings. "
-                    + "Recordings from now on are.", 11, color: .secondaryLabelColor))
+            // The why is behind the ⓘ; the heading alone says these are different.
+            let older = NSStackView(views: [
+                lbl("Older recordings", 13, bold: true, color: .secondaryLabelColor),
+                InfoButton("Older recordings",
+                    "Made before drawings were grouped, so each is a video of its own. "
+                    + "Recordings from now on are grouped by drawing.")])
+            older.orientation = .horizontal
+            older.alignment = .centerY
+            older.spacing = 4
+            libStack.addArrangedSubview(older)
             addGrid(loose.map { looseCard($0) })
         }
 
@@ -329,10 +344,10 @@ extension SetupController {
         refreshLibraryLive(fresh: true)
         if drawings.isEmpty && loose.isEmpty {
             libStack.addArrangedSubview(
-                lbl("Nothing recorded yet. Draw in SAI with recording on, and your "
-                    + "drawings will appear here.", 12, color: .secondaryLabelColor))
-            libFooter.stringValue = ""
-            libFooter.isHidden = true
+                lbl("Nothing recorded yet. Draw in SAI with recording on.", 12,
+                    color: .secondaryLabelColor))
+            libFooter.stringValue = "VIDEOS"
+            for v in libBarViews { v.isHidden = true }
             return
         }
 
@@ -348,8 +363,8 @@ extension SetupController {
         if !store.lib.pending.isEmpty {
             parts.append(counted(store.lib.pending.count, "session") + " to confirm")
         }
-        libFooter.stringValue = parts.joined(separator: " · ")
-        libFooter.isHidden = false
+        libFooter.stringValue = parts.joined(separator: " · ").uppercased()
+        for v in libBarViews { v.isHidden = false }
     }
 
     /// The sessions still in staging.
@@ -408,8 +423,8 @@ extension SetupController {
         libLiveHint.isHidden = hint.isEmpty
         libLiveButton.isEnabled = !libMakingVideo
         setLivePulse(rec && !note.isEmpty && !libMakingVideo)
-        if libLiveRow.isHidden != note.isEmpty {
-            libLiveRow.isHidden = note.isEmpty
+        if libLiveCard.isHidden != note.isEmpty {
+            libLiveCard.isHidden = note.isEmpty
             applyLayout()
         }
         // The session has just gone from staging: SAI closed, or a video was
@@ -485,7 +500,7 @@ extension SetupController {
 
     private var libCardWidth: CGFloat {
         let cols = CGFloat(SetupController.libColumns)
-        return ((SetupController.libListWidth - (cols - 1) * SetupController.libGap) / cols).rounded(.down)
+        return ((SetupController.libGridWidth - (cols - 1) * SetupController.libGap) / cols).rounded(.down)
     }
 
     /// One drawing: its still, its name, and two short lines of facts.

@@ -72,6 +72,10 @@ extension SetupController {
                 ? "\(all.count) tablets connected. Following the highest, \(t.name) (\(scale + 1)). Also: \(others)"
                 : "set by you: \(inUse) · connected: \(t.name) \(scale + 1), \(others)"
         }
+        // The Pen tab shows this line only when something is wrong; the rest
+        // of the time it is read through the ⓘ next to Pressure levels.
+        let shown = pressureInfo.stringValue.hasPrefix("⚠️")
+        if pressureInfo.isHidden == shown { pressureInfo.isHidden = !shown; applyLayout() }
     }
 
     @objc func pressureChoiceChanged() {
