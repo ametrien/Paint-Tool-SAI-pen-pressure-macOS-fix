@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="750" viewBox="0 0 880 750" role="img" aria-labelledby="t d">
-<title id="t">How SAI Pen Pressure fits together</title>
-<desc id="d">The tablet feeds the SAI Pen Pressure app, which sends every pen sample, pinch-to-zoom step and wake request over UDP to our wintab32.dll inside sai2.exe. SAI, its licence, our DLL, the control files and the timelapse frames all live in the Wine prefix ~/SAI2-pressure, and Wine Staging in /Applications runs sai2.exe from there. A separate encoder turns the frames into videos in ~/Movies.</desc>
+<title id="t">How Pen fits together</title>
+<desc id="d">The tablet feeds the Pen app, which sends every pen sample, pinch-to-zoom step and wake request over UDP to our wintab32.dll inside sai2.exe. SAI, its licence, our DLL, the control files and the timelapse frames all live in the Wine prefix ~/SAI2-pressure, and Wine Staging in /Applications runs sai2.exe from there. A separate encoder turns the frames into videos in ~/Movies.</desc>
 <style>
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
   .bg { fill: #ffffff; }
@@ -49,7 +49,7 @@
 
 <!-- the app -->
 <rect class="ct" x="200" y="40" width="250" height="550" rx="18" stroke-width="1"/>
-<text class="h tt" x="220" y="66">SAI Pen Pressure.app</text>
+<text class="h tt" x="220" y="66">Pen.app</text>
 <text class="m st" x="220" y="86">/Applications</text>
 
 <rect class="bt" x="220" y="100" width="210" height="126" rx="8" stroke-width="1"/>

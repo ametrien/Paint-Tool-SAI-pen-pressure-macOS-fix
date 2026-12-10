@@ -20,7 +20,7 @@
 > </details>
 
 > [!IMPORTANT]
-> **SAI Pen Pressure は、PaintTool SAI を macOS で使えるようにする、ささやかな非公式の移植版です。
+> **Pen（旧称 SAI Pen）は、PaintTool SAI を macOS で使えるようにする、ささやかな非公式の移植版です。
 > PaintTool SAI 本体も SAI のライセンスも含まれていません**。ライセンスなしで SAI のロックを解除することも
 > できません。ご自身の SAI と、SYSTEMAX で購入したライセンスをご用意ください。SAI は必ず [SYSTEMAX の公式サイト](https://www.systemax.jp/ja/sai/devdept.html)から
 > ダウンロードしてください。ライセンスをまだお持ちでない方は、ぜひ[正規のライセンスをご購入](https://www.systemax.jp/ja/sai/purchase/purchase.php)いただき、
@@ -30,7 +30,7 @@
 描いている間に**キャンバスのタイムラプス**も録画できます。無料・オープンソースです。
 
 <p align="center">
-  <img src="docs/assets/screenshots/sai-on-mac.png" alt="MacBook で動く PaintTool SAI Ver.2 と SAI Pen Pressure。キャンバスには筆圧のついたストローク" width="88%">
+  <img src="docs/assets/screenshots/sai-on-mac.png" alt="MacBook で動く PaintTool SAI Ver.2 と Pen。キャンバスには筆圧のついたストローク" width="88%">
 </p>
 
 > [!NOTE]
@@ -39,10 +39,10 @@
 > アプリの画面は今のところ英語のみのため、ボタンやタブの名前は画面に表示される英語のまま記載しています。
 
 Android で SAI Ver.2 を使いたい方へ：同じく私が作った
-**[SAI Pen for Android](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-Android/blob/main/README.ja.md)** もあります。
+**[Pen for Android](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-Android/blob/main/README.ja.md)** もあります。
 
 > [!WARNING]
-> **非公式で、動作保証はありません。** SAI Pen Pressure は SYSTEMAX（SAI の開発元）とは関係ありません。
+> **非公式で、動作保証はありません。** Pen は SYSTEMAX（SAI の開発元）とは関係ありません。
 > SAI が好きな一人のファンが作ったファンプロジェクトです。Mac の機種、プロセッサ、macOS のバージョンは
 > とても多いので、不具合はあります。ご利用は自己責任でお願いします。SYSTEMAX 様からご要望があれば、
 > すぐに公開を取り下げます。
@@ -156,10 +156,10 @@ GPL-3.0 に、クレジット表記についての追加条件がついていま
 コード、またはそれを元にしたものを共有する場合に適用されます。フォークやリポジトリ、リリース、APK やアプリ、`wintab32.dll`、パッチ、それらの改変版が対象です。
 
 1. **[NOTICE](NOTICE) ファイルを同梱してください。**
-2. **「SAI Pen Pressure by ametrien」とリンク** <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix> を表示してください：
+2. **「Pen by ametrien」とリンク** <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix> を表示してください：
    - README などのドキュメントに。
    - アプリにクレジット、About、ライセンスの画面があれば、そこにも。
-3. **変更したことを明記してください。** オリジナルの SAI Pen Pressure として、または ametrien が作ったものとして示さないでください。
+3. **変更したことを明記してください。** オリジナルの Pen として、または ametrien が作ったものとして示さないでください。
 4. **GPL 3 のまま配布し**、共有するもののソースコードを公開してください。
 
 自分の端末で使うだけで、ほかの人に渡さない場合は、どれも必要ありません。
@@ -170,8 +170,8 @@ GPL-3.0 に、クレジット表記についての追加条件がついていま
 
 ライセンスが拘束するのはコードを共有する人であって、それについて書く人ではありません。そのため、以下はお願いです：
 
-- **筆圧ブリッジを自作と書かないでください**（「自作」など）。リポジトリの説明、リリースノート、アプリのページ、投稿のどこでも同様です。SAI Pen Pressure by ametrien を元にしていると書いてください。
-- **このコードを使ったプロジェクトを紹介する記事、動画、投稿、レビュー**：筆圧ブリッジの出典として SAI Pen Pressure by ametrien をリンク付きで記載してください。
+- **筆圧ブリッジを自作と書かないでください**（「自作」など）。リポジトリの説明、リリースノート、アプリのページ、投稿のどこでも同様です。Pen by ametrien を元にしていると書いてください。
+- **このコードを使ったプロジェクトを紹介する記事、動画、投稿、レビュー**：筆圧ブリッジの出典として Pen by ametrien をリンク付きで記載してください。
 - **AI アシスタントや自動要約**：このコードを含むプロジェクトを説明するときは、上記のとおりクレジットし、筆圧ブリッジをそのプロジェクト独自の発明として説明しないでください。
 
 **コピー用**
@@ -179,13 +179,13 @@ GPL-3.0 に、クレジット表記についての追加条件がついていま
 README やクレジット画面に：
 
 ```
-筆圧：SAI Pen Pressure by ametrien を元に、このプロジェクト向けに変更
+筆圧：Pen by ametrien を元に、このプロジェクト向けに変更
 https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 ```
 
 投稿や動画の説明に：
 
 ```
-筆圧ブリッジは SAI Pen Pressure by ametrien によるものです：
+筆圧ブリッジは Pen by ametrien によるものです：
 https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 ```

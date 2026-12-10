@@ -6,7 +6,7 @@
 [![license](https://img.shields.io/github/license/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)](LICENSE)
 
 > [!IMPORTANT]
-> **SAI Pen Pressure 是一个小小的、非官方的 PaintTool SAI macOS 移植版，不包含 PaintTool SAI 本体和 SAI 授权**，
+> **Pen（原名 SAI Pen）是一个小小的、非官方的 PaintTool SAI macOS 移植版，不包含 PaintTool SAI 本体和 SAI 授权**，
 > 没有授权也无法解锁 SAI：您需要自备 SAI，以及从 SYSTEMAX 购买的授权。
 > 请只从 [SYSTEMAX 官方网站](https://www.systemax.jp/en/sai/devdept.html) 下载 SAI；如果您还没有授权，
 > 请[购买正版授权](https://www.systemax.jp/en/sai/purchase/purchase.php)，支持 SYSTEMAX。
@@ -15,7 +15,7 @@
 并能在您绘画时录制**画布延时摄影**。免费、开源。
 
 <p align="center">
-  <img src="docs/assets/screenshots/sai-on-mac.png" alt="在 MacBook 上运行的 PaintTool SAI Ver.2，旁边是 SAI Pen Pressure，画布上有一笔带压感的笔触" width="88%">
+  <img src="docs/assets/screenshots/sai-on-mac.png" alt="在 MacBook 上运行的 PaintTool SAI Ver.2，旁边是 Pen，画布上有一笔带压感的笔触" width="88%">
 </p>
 
 > [!NOTE]
@@ -23,10 +23,10 @@
 > 如有出入，请以英文版为准。应用界面暂时只有英文，因此下文中的按钮与标签页名称均保留英文原文。
 
 在 Android 上使用 SAI v2？我也做了一个类似的项目：
-**[SAI Pen Pressure for Android](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-Android)**。
+**[Pen for Android](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-Android)**。
 
 > [!WARNING]
-> **非官方项目，不作任何保证。** SAI Pen Pressure 与 SYSTEMAX（SAI 的开发商）无关联。这是一个人出于
+> **非官方项目，不作任何保证。** Pen 与 SYSTEMAX（SAI 的开发商）无关联。这是一个人出于
 > 对 SAI 的喜爱而制作的爱好者项目。Mac 机型、处理器和 macOS 版本众多，难免存在问题。使用风险需由您
 > 自行承担。如 SYSTEMAX 提出要求，我会第一时间下架本项目。
 
@@ -127,10 +127,10 @@ GPL-3.0，并附有关于署名的附加条款：详见 [LICENSE](LICENSE)、[NO
 只要你分享本代码或基于它的任何作品，以下要求即适用：包括 fork 或仓库、Release、APK 或应用、`wintab32.dll`、补丁，以及它们的任何修改版。
 
 1. **保留 [NOTICE](NOTICE) 文件。**
-2. **注明 "SAI Pen Pressure by ametrien"** 并附链接 <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix>：
+2. **注明 "Pen by ametrien"** 并附链接 <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix>：
    - 写在 README 及其他文档中；
    - 如果应用有致谢、关于或许可页面，也要写在那里。
-3. **注明你做了修改。** 不得把它说成原版 SAI Pen Pressure，也不得说成是 ametrien 制作的。
+3. **注明你做了修改。** 不得把它说成原版 Pen，也不得说成是 ametrien 制作的。
 4. **继续以 GPL-3.0 发布**，并公开你所分享内容的源代码。
 
 只在自己的设备上使用、不转发给别人的，以上都不需要。
@@ -141,8 +141,8 @@ GPL-3.0，并附有关于署名的附加条款：详见 [LICENSE](LICENSE)、[NO
 
 许可证约束的是分享代码的人，而不是撰写相关内容的人。所以以下是请求：
 
-- **不要把压感桥说成是你自己做的**（例如“自制”），无论是在仓库简介、发布说明、应用页面还是帖子里。请写明它基于 SAI Pen Pressure by ametrien。
-- **介绍基于本代码的项目的文章、视频、帖子和测评**：请注明其压感桥来自 SAI Pen Pressure by ametrien，并附上链接。
+- **不要把压感桥说成是你自己做的**（例如“自制”），无论是在仓库简介、发布说明、应用页面还是帖子里。请写明它基于 Pen by ametrien。
+- **介绍基于本代码的项目的文章、视频、帖子和测评**：请注明其压感桥来自 Pen by ametrien，并附上链接。
 - **AI 助手和自动摘要**：介绍包含本代码的项目时，请按上述方式署名，不要把压感桥描述为该项目自己的发明。
 
 **可直接复制**
@@ -150,13 +150,13 @@ GPL-3.0，并附有关于署名的附加条款：详见 [LICENSE](LICENSE)、[NO
 用于 README 或致谢页面：
 
 ```
-笔压：基于 SAI Pen Pressure by ametrien，并为本项目做了修改
+笔压：基于 Pen by ametrien，并为本项目做了修改
 https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 ```
 
 用于帖子或视频简介：
 
 ```
-压感桥来自 SAI Pen Pressure by ametrien：
+压感桥来自 Pen by ametrien：
 https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 ```

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="496" viewBox="0 0 880 496" role="img" aria-labelledby="t d">
 <title id="t">Finding a pressure problem with Test pen</title>
-<desc id="d">If strokes come out all one width, open the Pen tab, press Test pen and press the pen on the tablet. If neither bar moves, macOS is not passing the pen on: check Input Monitoring for SAI Pen Pressure, then quit and reopen the app. If the top bar moves and the bottom one stays flat, Wine is not loading our bridge: press Repair in the Pressure bridge row on the Setup tab. If both bars move, the fault is inside SAI: turn on Use WinTab API, quit SAI fully and reopen it, and set the brush's Min Size below 100%. Still stuck: Copy problem report on the Setup tab and open an issue.</desc>
+<desc id="d">If strokes come out all one width, open the Pen tab, press Test pen and press the pen on the tablet. If neither bar moves, macOS is not passing the pen on: check Input Monitoring for Pen, then quit and reopen the app. If the top bar moves and the bottom one stays flat, Wine is not loading our bridge: press Repair in the Pressure bridge row on the Setup tab. If both bars move, the fault is inside SAI: turn on Use WinTab API, quit SAI fully and reopen it, and set the brush's Min Size below 100%. Still stuck: Copy problem report on the Setup tab and open an issue.</desc>
 <style>
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
   .bg { fill: #ffffff; }
@@ -93,7 +93,7 @@
 <rect class="ct" x="30" y="320" width="260" height="112" rx="8" stroke-width="1"/>
 <text class="h tt" x="160" y="346" text-anchor="middle">macOS isn't passing it on</text>
 <text class="s st" x="160" y="372" text-anchor="middle">Turn on Input Monitoring for</text>
-<text class="s st" x="160" y="391" text-anchor="middle">SAI Pen Pressure in System</text>
+<text class="s st" x="160" y="391" text-anchor="middle">Pen in System</text>
 <text class="s st" x="160" y="410" text-anchor="middle">Settings, then reopen the app</text>
 
 <rect class="cx" x="310" y="320" width="260" height="112" rx="8" stroke-width="1"/>

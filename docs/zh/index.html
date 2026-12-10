@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PaintTool SAI Mac 版：在 macOS 上使用 SAI 2，支持笔压与延时摄影（免费）</title>
-<meta name="description" content="如何在 Mac 上使用 PaintTool SAI：SAI Pen Pressure 通过 Wine 在 macOS 上运行 SAI Ver.2，支持 Wacom 真实笔压、⌘ 快捷键、双指捏合缩放与画布延时摄影。免费、开源。非官方爱好者项目。">
+<meta name="description" content="如何在 Mac 上使用 PaintTool SAI：Pen（原名 SAI Pen）通过 Wine 在 macOS 上运行 SAI Ver.2，支持 Wacom 真实笔压、⌘ 快捷键、双指捏合缩放与画布延时摄影。免费、开源。非官方爱好者项目。">
 <link rel="canonical" href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/zh/">
 <link rel="alternate" hreflang="en" href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/">
 <link rel="alternate" hreflang="ru" href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/ru/">
@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:title" content="SAI Pen Pressure for macOS：支持笔压的 PaintTool SAI">
+<meta property="og:title" content="Pen for macOS：支持笔压的 PaintTool SAI">
 <meta property="og:description" content="在您的 Mac 上使用 PaintTool SAI Ver.2，支持真实笔压与画布延时摄影。免费、开源。">
 <meta property="og:url" content="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/zh/">
 <meta property="og:image" content="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/assets/screenshots/sai-on-mac.png">
@@ -24,9 +24,10 @@
  {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "SAI Pen Pressure for macOS",
+  "name": "Pen for macOS",
+  "alternateName": "SAI Pen",
   "url": "https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/zh/",
-  "description": "如何在 Mac 上使用 PaintTool SAI：SAI Pen Pressure 通过 Wine 在 macOS 上运行 SAI Ver.2，支持 Wacom 真实笔压、⌘ 快捷键、双指捏合缩放与画布延时摄影。免费、开源。非官方爱好者项目。",
+  "description": "如何在 Mac 上使用 PaintTool SAI：Pen（原名 SAI Pen）通过 Wine 在 macOS 上运行 SAI Ver.2，支持 Wacom 真实笔压、⌘ 快捷键、双指捏合缩放与画布延时摄影。免费、开源。非官方爱好者项目。",
   "inLanguage": "zh-Hans",
   "operatingSystem": "macOS 12 or later (Apple Silicon or Intel)",
   "applicationCategory": "DesignApplication",
@@ -56,7 +57,7 @@
     "name": "PaintTool SAI 有 Mac 版吗？",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "SYSTEMAX 只推出了 Windows 版 SAI。SAI 可以通过 Wine 在 macOS 上运行，但没有笔压，因为 Wine 中没有对应的数位板驱动。SAI Pen Pressure 补上了这一环，并在一个应用中完成全部设置。这是一个非官方的爱好者项目。"
+     "text": "SYSTEMAX 只推出了 Windows 版 SAI。SAI 可以通过 Wine 在 macOS 上运行，但没有笔压，因为 Wine 中没有对应的数位板驱动。Pen 补上了这一环，并在一个应用中完成全部设置。这是一个非官方的爱好者项目。"
     }
    },
    {
@@ -101,13 +102,13 @@
 <div class="wrap">
 
 <header class="top">
-  <a class="name" href="./">SAI Pen Pressure</a>
+  <a class="name" href="./">Pen</a>
   <nav class="langs"><a href="../" hreflang="en" lang="en">English</a> · <a href="../ru/" hreflang="ru" lang="ru">Русский</a> · <b>中文</b></nav>
 </header>
 
 <div class="hero">
   <h1>在 Mac 上使用 PaintTool SAI，支持真实笔压</h1>
-  <p class="lead">SAI Pen Pressure 通过 Wine 在 macOS 上运行 <b>PaintTool SAI Ver.2</b>，将<b>数位板的真实笔压</b>传递给它，并在您绘画时录制<b>画布延时摄影</b>。免费、开源。</p>
+  <p class="lead">Pen（原名 SAI Pen）通过 Wine 在 macOS 上运行 <b>PaintTool SAI Ver.2</b>，将<b>数位板的真实笔压</b>传递给它，并在您绘画时录制<b>画布延时摄影</b>。免费、开源。</p>
   <div class="buttons">
     <a class="btn main" href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest">下载应用</a>
     <a class="btn" href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/blob/main/README.zh-CN.md">GitHub 上的中文说明</a>
@@ -116,15 +117,15 @@
 </div>
 
 <div class="note important">
-  <p><b>SAI Pen Pressure 不包含 PaintTool SAI 本体和 SAI 授权</b>，没有授权也无法解锁 SAI。
+  <p><b>Pen 不包含 PaintTool SAI 本体和 SAI 授权</b>，没有授权也无法解锁 SAI。
   请只从 <a href="https://www.systemax.jp/en/sai/devdept.html">SYSTEMAX 官方网站</a>下载 SAI；如果您还没有授权，请<a href="https://www.systemax.jp/en/sai/purchase/purchase.php">购买正版授权</a>，支持 SYSTEMAX。</p>
   <p>SAI Ver.2 可免费下载，授权仅在保存文件时需要。</p>
 </div>
 
-<figure><img src="../assets/screenshots/sai-on-mac.png" width="1895" height="1293" alt="在 MacBook 上运行的 PaintTool SAI Ver.2，旁边是 SAI Pen Pressure，画布上有一笔带压感的笔触"></figure>
+<figure><img src="../assets/screenshots/sai-on-mac.png" width="1895" height="1293" alt="在 MacBook 上运行的 PaintTool SAI Ver.2，旁边是 Pen，画布上有一笔带压感的笔触"></figure>
 
 <div class="note">
-  <p><b>非官方爱好者项目。</b>SAI Pen Pressure 与 SYSTEMAX（SAI 的开发商）无关联。这是一个人出于对 SAI 的喜爱而制作的项目，难免存在问题。如 SYSTEMAX 提出要求，我会第一时间下架本项目。</p>
+  <p><b>非官方爱好者项目。</b>Pen 与 SYSTEMAX（SAI 的开发商）无关联。这是一个人出于对 SAI 的喜爱而制作的项目，难免存在问题。如 SYSTEMAX 提出要求，我会第一时间下架本项目。</p>
 </div>
 
 <section>
@@ -166,7 +167,7 @@
 <section>
 <h2>常见问题</h2>
 <h3>PaintTool SAI 有 Mac 版吗？</h3>
-<p>SYSTEMAX 只推出了 Windows 版 SAI。SAI 可以通过 Wine 在 macOS 上运行，但没有笔压，因为 Wine 中没有对应的数位板驱动。SAI Pen Pressure 补上了这一环，并在一个应用中完成全部设置。这是一个非官方的爱好者项目。</p>
+<p>SYSTEMAX 只推出了 Windows 版 SAI。SAI 可以通过 Wine 在 macOS 上运行，但没有笔压，因为 Wine 中没有对应的数位板驱动。Pen 补上了这一环，并在一个应用中完成全部设置。这是一个非官方的爱好者项目。</p>
 <h3>免费吗？</h3>
 <p>是的，本应用免费且开源，SAI Ver.2 也可以从 SYSTEMAX 官网免费下载。SAI 授权仅在保存文件时需要；没有授权也可以绘画并测试笔压。</p>
 <h3>支持哪些数位板？</h3>
@@ -181,12 +182,12 @@
 <h2>有疑问？</h2>
 <p>大部分问题可在 <a href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix#faq">FAQ</a> 与 <a href="../troubleshooting">Troubleshooting</a>（英文）中找到答案。也可以在 <a href="https://www.reddit.com/r/PaintToolSAI/comments/1usoz18/i_built_a_tool_that_makes_pen_pressure_work_for/">Reddit 帖子</a>下留言，最好使用英文。</p>
 <p>更多（英文）：<a href="../install">安装指南</a> · <a href="../guide">录制、Retina 与语言</a> · <a href="../how-it-works">工作原理</a>。</p>
-<p>使用安卓平板？我也做了安卓版：<a href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-Android/zh/">SAI Pen for Android</a>。</p>
+<p>使用安卓平板？我也做了安卓版：<a href="https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-Android/zh/">Pen for Android</a>。</p>
 </section>
 
 <footer>
-  <p>SAI Pen Pressure 免费、开源：<a href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix">GitHub 上的源代码</a>，采用 GPL-3.0 并附有署名条款（<a href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/blob/main/LICENSE">LICENSE</a>）。</p>
-  <p>PaintTool SAI 是 SYSTEMAX 的商业软件，不包含在本项目中。SAI Pen Pressure 为非官方爱好者项目，与 SYSTEMAX 无关联。</p>
+  <p>Pen 免费、开源：<a href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix">GitHub 上的源代码</a>，采用 GPL-3.0 并附有署名条款（<a href="https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/blob/main/LICENSE">LICENSE</a>）。</p>
+  <p>PaintTool SAI 是 SYSTEMAX 的商业软件，不包含在本项目中。Pen 为非官方爱好者项目，与 SYSTEMAX 无关联。</p>
   <p>作者：<a href="https://github.com/ametrien">ametrien</a>。</p>
 </footer>
 

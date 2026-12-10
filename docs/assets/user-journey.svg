@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="1060" viewBox="0 0 880 1060" role="img" aria-labelledby="t d">
-<title id="t">A session with SAI Pen Pressure, step by step</title>
+<title id="t">A session with Pen, step by step</title>
 <desc id="d">Sequence diagram. The first time, you open the app and pick your SAI folder; it installs Wine if needed and copies SAI and your licence into the prefix, then you allow Input Monitoring. Every time, you press Launch SAI: the app updates our DLL, reads the tablet's pressure levels, starts the encoder if recording is on, and starts sai2.exe in Wine, which loads our wintab32.dll. While you draw, the tablet's pressure reaches the app through the event tap, goes over UDP to the DLL, and SAI draws with it; after each stroke the DLL writes a canvas frame for the encoder. When you save and quit SAI, the app stops the encoder, files the video under its drawing, and quits; the video is in ~/Movies and in the Videos tab.</desc>
 <style>
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
@@ -56,7 +56,7 @@
 <rect class="cg" x="155" y="20" width="110" height="50" rx="8" stroke-width="1"/>
 <text class="h tg" x="210" y="50" text-anchor="middle">Tablet</text>
 <rect class="ct" x="290" y="20" width="160" height="50" rx="8" stroke-width="1"/>
-<text class="h tt" x="370" y="41" text-anchor="middle">SAI Pen Pressure</text>
+<text class="h tt" x="370" y="41" text-anchor="middle">Pen</text>
 <text class="s st" x="370" y="59" text-anchor="middle">the app</text>
 <rect class="cp" x="480" y="20" width="120" height="50" rx="8" stroke-width="1"/>
 <text class="h tp" x="540" y="41" text-anchor="middle">SAI</text>

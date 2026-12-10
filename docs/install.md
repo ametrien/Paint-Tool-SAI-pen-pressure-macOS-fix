@@ -27,7 +27,7 @@ Either works. The app handles the licence difference for you.
 
 ## 3. The app
 
-Download `SAI-Pen-Pressure-….dmg` from the
+Download the `.dmg` from the
 [latest release](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest),
 open it, and **drag the app to /Applications** before granting permissions — the grant is matched
 by path. (A `.zip` is published as well, if you'd rather have that.)
@@ -120,7 +120,7 @@ swap costs the same permission, it just doesn't warn you.
 **Doing it by hand** instead — and the same steps if the in-app update ever fails:
 
 1. **Quit the app** — and SAI, if it's running.
-2. Download the new `SAI-Pen-Pressure-….dmg` from the
+2. Download the new `.dmg` from the
    [latest release](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest),
    open it, and **drag the app into /Applications**, replacing the old one. Keep the same path:
    the permission is matched by it.
@@ -194,7 +194,7 @@ the helper when you close SAI. You can move it anywhere.
 
 It carries **pressure only**. The menu-bar pen icon, *Wake SAI* (⌃⌥⌘Space), auto-wake, the
 setup window and the update check all live in the app, so for everyday drawing build it instead:
-`./make-app.sh`, then open `dist/SAI Pen Pressure.app`.
+`./make-app.sh`, then open `dist/Pen.app`.
 
 **Kill switch** if anything ever misbehaves: `echo 0 > <prefix>/drive_c/wt_pressure.txt`, or
 just close SAI / quit the helper.

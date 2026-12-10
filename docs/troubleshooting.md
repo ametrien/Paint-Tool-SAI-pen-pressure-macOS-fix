@@ -45,7 +45,7 @@ Pressure isn't reaching SAI, *or* SAI is ignoring it.
 
 Almost always the permission.
 
-- **System Settings → Privacy & Security → Input Monitoring** must list **SAI Pen Pressure**,
+- **System Settings → Privacy & Security → Input Monitoring** must list **Pen**,
   switched **on**.
 - **macOS will not prompt you** for downloaded releases. You have to add it by hand — see
   [Install](install.md#input-monitoring).
@@ -224,9 +224,12 @@ otherwise have to ask you for.
 For pen problems specifically, launch with the DLL's own log enabled:
 
 ```bash
-osascript -e 'quit app "SAI Pen Pressure"'; sleep 2; \
-  WT_DEBUG=1 "/Applications/SAI Pen Pressure.app/Contents/MacOS/SAIPenPressure"
+osascript -e 'quit app "Pen"'; sleep 2; \
+  WT_DEBUG=1 "/Applications/Pen.app/Contents/MacOS/SAIPenPressure"
 ```
+
+A copy that updated itself from an older version keeps its old file name: use the name Finder
+shows in /Applications.
 
 Click **Launch SAI**, reproduce, then copy `~/SAI2-pressure/drive_c/wtlog.txt` — it is
 overwritten on each launch. It shows exactly what SAI received.

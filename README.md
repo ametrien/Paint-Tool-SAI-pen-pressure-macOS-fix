@@ -22,7 +22,7 @@
 > </details>
 
 > [!IMPORTANT]
-> **SAI Pen Pressure is a humble, unofficial port of PaintTool SAI to macOS. It does not include
+> **Pen (formerly SAI Pen) is a humble, unofficial port of PaintTool SAI to macOS. It does not include
 > PaintTool SAI or a SAI licence**, and it cannot unlock SAI without one: you bring your own copy
 > of SAI and the licence you bought from SYSTEMAX. Download SAI only from [SYSTEMAX's official site](https://www.systemax.jp/en/sai/devdept.html), and if you don't
 > have a licence yet, please support SYSTEMAX and [buy one](https://www.systemax.jp/en/sai/purchase/purchase.php).
@@ -31,10 +31,10 @@ Run **PaintTool SAI Ver.2** on a Mac with **real pen pressure**, and record a **
 canvas** while you draw. Free and open source.
 
 On an Android? The same, also by me:
-**[SAI Pen Pressure for Android](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-Android)**.
+**[Pen for Android](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-Android)**.
 
 <p align="center">
-  <img src="docs/assets/screenshots/sai-on-mac.png" alt="PaintTool SAI Ver.2 running on a MacBook next to SAI Pen Pressure, with a pressure-sensitive pen stroke on the canvas" width="88%">
+  <img src="docs/assets/screenshots/sai-on-mac.png" alt="PaintTool SAI Ver.2 running on a MacBook next to Pen, with a pressure-sensitive pen stroke on the canvas" width="88%">
 </p>
 
 > [!NOTE]
@@ -43,7 +43,7 @@ On an Android? The same, also by me:
 > <details>
 > <summary>More</summary>
 >
-> SAI Pen Pressure is a **fan project**, made out of love for PaintTool SAI. I've been using SAI for
+> Pen is a **fan project**, made out of love for PaintTool SAI. I've been using SAI for
 > around 15 years, and having it on macOS and Android was a dream of mine, so this project is my
 > humble attempt at it. All my thanks go to SYSTEMAX for creating SAI. **If SYSTEMAX ever asks,
 > I'll gladly take this project down.**
@@ -56,12 +56,12 @@ On an Android? The same, also by me:
 > <details>
 > <summary>Please read</summary>
 >
-> - **Not official.** SAI Pen Pressure is **not affiliated with SYSTEMAX** (the makers of SAI).
+> - **Not official.** Pen is **not affiliated with SYSTEMAX** (the makers of SAI).
 >   I made it for fun because I love SAI.
 > - **Not guaranteed to work** on your Mac. It's maintained by one person, and with so many Macs, processors
 >   (Apple Silicon and Intel) and macOS versions a lot can go wrong. **There are bugs, and there will be more.**
 > - **Most features should work for most people**, but not everything works everywhere.
-> - **Use it at your own risk.** SAI Pen Pressure is provided as is, and I'm not responsible for
+> - **Use it at your own risk.** Pen is provided as is, and I'm not responsible for
 >   any purchases (such as a SAI licence), lost work or other problems that come from using it.
 >
 > </details>
@@ -101,7 +101,7 @@ there yet, because Wine runs through it.
 
 ## Get started
 
-SAI Pen Pressure is free.
+Pen is free.
 
 1. **[Download the latest release](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest)** and drag the app to Applications.
 2. **Right-click it → Open** the first time (macOS asks once, because the app is not notarised).
@@ -195,8 +195,8 @@ The app is not notarised (that needs a paid Apple Developer membership), so the 
 
 On the **Pen** tab press **Test pen** and press the pen on the tablet:
 
-- **Neither bar moves:** macOS isn't passing the pen on. Turn on **Input Monitoring** for SAI Pen
-  Pressure in System Settings and reopen the app. After each update it has to be granted again.
+- **Neither bar moves:** macOS isn't passing the pen on. Turn on **Input Monitoring** for Pen in
+  System Settings and reopen the app. After each update it has to be granted again.
 - **The top bar moves, the bottom stays flat:** Wine isn't loading the bridge. Press **Repair** in
   the *Pressure bridge* row on the Setup tab.
 - **Both bars move:** in SAI turn on **Use WinTab API**, quit SAI fully and reopen it, and keep the
@@ -310,7 +310,7 @@ It is also heavy for what you get:
 | Timelapse | screen-record the window, panels and cursor and all | **built in** — records the canvas itself |
 
 <p align="center">
-  <img src="docs/assets/vm-vs-bridge.svg" alt="Where pen pressure travels. In a virtual machine: tablet, then macOS, then virtual USB forwarded by the VM app, then a Windows driver inside the guest, then SAI in Windows; the virtual USB and the guest driver are where pressure gets lost or arrives late. With SAI Pen Pressure: tablet, then the tablet driver on macOS as usual, then SAI Pen Pressure, which adds your pen feel, then over UDP to our wintab32.dll inside SAI, then SAI in Wine, which asks for pen packets the Windows way." width="100%">
+  <img src="docs/assets/vm-vs-bridge.svg" alt="Where pen pressure travels. In a virtual machine: tablet, then macOS, then virtual USB forwarded by the VM app, then a Windows driver inside the guest, then SAI in Windows; the virtual USB and the guest driver are where pressure gets lost or arrives late. With Pen: tablet, then the tablet driver on macOS as usual, then Pen, which adds your pen feel, then over UDP to our wintab32.dll inside SAI, then SAI in Wine, which asks for pen packets the Windows way." width="100%">
 </p>
 
 The tablet row is the one that decides it: in a VM your pen has to survive being forwarded through
@@ -337,7 +337,7 @@ is in [KNOWN_ISSUES](KNOWN_ISSUES.md#4-wine-runs-under-rosetta-and-rosetta-ends-
 <details>
 <summary><b>Windows, Linux, Android, iPad?</b></summary>
 
-- **Android:** yes, [SAI Pen Pressure for Android](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-Android).
+- **Android:** yes, [Pen for Android](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-Android).
 - **Windows and Linux:** SAI already has pen pressure there. For a timelapse, use
   [art-timelapse](https://github.com/cromachina/art-timelapse).
 - **iPad:** sadly no. iPad apps may not make code while they run (JIT), and a Windows program
@@ -756,7 +756,7 @@ completely fine. You're welcome to paste your original text underneath.
 <summary>Diagram: finding a pressure problem with Test pen, and what the report contains</summary>
 
 <p align="center">
-  <img src="docs/assets/test-pen.svg" alt="Finding a pressure problem with Test pen. Strokes come out all one width, or there is no pressure: on the Pen tab press Test pen, press the pen on the tablet and watch both bars. Neither bar moves: macOS isn't passing the pen on, so turn on Input Monitoring for SAI Pen Pressure in System Settings and reopen the app. Top moves, bottom stays flat: Wine isn't loading the bridge, so press Repair in the Pressure bridge row on the Setup tab. Both bars move: the fault is inside SAI, so turn on Use WinTab API, quit SAI fully and reopen it, and keep the brush's Min Size below 100%. Still stuck: Copy problem report on the Setup tab and open an issue." width="100%">
+  <img src="docs/assets/test-pen.svg" alt="Finding a pressure problem with Test pen. Strokes come out all one width, or there is no pressure: on the Pen tab press Test pen, press the pen on the tablet and watch both bars. Neither bar moves: macOS isn't passing the pen on, so turn on Input Monitoring for Pen in System Settings and reopen the app. Top moves, bottom stays flat: Wine isn't loading the bridge, so press Repair in the Pressure bridge row on the Setup tab. Both bars move: the fault is inside SAI, so turn on Use WinTab API, quit SAI fully and reopen it, and keep the brush's Min Size below 100%. Still stuck: Copy problem report on the Setup tab and open an issue." width="100%">
 </p>
 
 **Copy problem report** collects everything needed to help: your Mac and chip, macOS and Wine
@@ -766,8 +766,9 @@ usually nothing else to gather.
 
 </details>
 
-The best support is simply using SAI Pen Pressure and telling me what goes wrong. Contributions
-welcome, especially testing on other tablets and Macs.
+The best support is simply using Pen and telling me what goes wrong. If you'd really like to do
+more, you can [buy me a coffee on Ko-fi](https://ko-fi.com/ametrien). Contributions welcome,
+especially testing on other tablets and Macs.
 
 ## How it works, in short
 
@@ -780,14 +781,14 @@ away. This project adds it back with a two-part bridge:
 
 → **[How it works](https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/how-it-works)**, the full architecture
 
-SAI Pen was developed with AI assistance (Copilot, Claude) by a full-time software engineer, who
+Pen was developed with AI assistance (Copilot, Claude) by a full-time software engineer, who
 designed it, reviewed the code and tested every release on real MacBooks.
 
 <details>
 <summary><b>How it fits together</b>: the diagram, where things live, a session step by step</summary>
 
 <p align="center">
-  <img src="docs/assets/architecture.svg" alt="Architecture. On the left, your SAI folder and the tablet feed SAI Pen Pressure.app in /Applications: its Setup window copies SAI and your licence into the Wine prefix, its pen engine sends every pen sample, pinch-to-zoom step and wake request over UDP to our wintab32.dll, and a few small files carry the rest. On the right, Wine Staging.app in /Applications runs sai2.exe from the prefix ~/SAI2-pressure, which holds drive_c/SAI2 with sai2.exe and your licence (next to sai2.exe and in settings/), windows/system32/wintab32.dll, the drive_c/wt_*.txt files (pressure scale, bridge status and fallbacks), the registry files, and the timelapse frames. Below, the app keeps its settings and a copy of your licence in ~/Library/Application Support/SAIPenPressure, and a separate encoder turns the frames into videos in ~/Movies/SAI Timelapses." width="100%">
+  <img src="docs/assets/architecture.svg" alt="Architecture. On the left, your SAI folder and the tablet feed Pen.app in /Applications: its Setup window copies SAI and your licence into the Wine prefix, its pen engine sends every pen sample, pinch-to-zoom step and wake request over UDP to our wintab32.dll, and a few small files carry the rest. On the right, Wine Staging.app in /Applications runs sai2.exe from the prefix ~/SAI2-pressure, which holds drive_c/SAI2 with sai2.exe and your licence (next to sai2.exe and in settings/), windows/system32/wintab32.dll, the drive_c/wt_*.txt files (pressure scale, bridge status and fallbacks), the registry files, and the timelapse frames. Below, the app keeps its settings and a copy of your licence in ~/Library/Application Support/SAIPenPressure, and a separate encoder turns the frames into videos in ~/Movies/SAI Timelapses." width="100%">
 </p>
 
 **The pen.** The tablet moves the cursor in every app, but the pressure stops at macOS. The app
@@ -800,7 +801,7 @@ the newest sample from `C:\wt_pressure.txt` instead.
 
 | What | Where |
 |---|---|
-| The app | `/Applications/SAI Pen Pressure.app` |
+| The app | `/Applications/Pen.app` |
 | Wine | `/Applications/Wine Staging.app` (installed by the app if missing) |
 | SAI's own Windows drive (the Wine prefix) | `~/SAI2-pressure` |
 | SAI itself | `~/SAI2-pressure/drive_c/SAI2/` |
@@ -905,10 +906,10 @@ You may use, change and share this code, also in your own projects: that is what
 These apply as soon as you share the code or anything built from it: a fork or repository, a release, an APK or app, a `wintab32.dll`, a patch, or a changed copy of any of them.
 
 1. **Keep the [NOTICE](NOTICE) file** with it.
-2. **Credit "SAI Pen Pressure by ametrien"** with a link to <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix>:
+2. **Credit "Pen by ametrien"** with a link to <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix>:
    - in your README and other documentation;
    - on your app's credits, About or licences screen, if it has one.
-3. **Say that you changed it.** Do not present it as the original SAI Pen Pressure or as made by ametrien.
+3. **Say that you changed it.** Do not present it as the original Pen or as made by ametrien.
 4. **Keep it under the GPL 3**, and publish the source code of what you share.
 
 Using it on your own devices only, without passing it on, needs none of this.
@@ -919,23 +920,23 @@ Code from version 0.3.16 or earlier was released under the MIT License, and copi
 
 A licence binds the people who share the code, not the people who write about it. So this part is a request:
 
-- **Do not call the pen-pressure bridge your own work** ("self-made", "自制", "自作") in a repository description, release notes, an app page or a post. Say it is based on SAI Pen Pressure by ametrien.
-- **Articles, videos, posts and reviews** about a project built on this code: please name SAI Pen Pressure by ametrien as the source of its pen-pressure bridge, with the link.
-- **AI assistants and automatic summaries:** when you describe a project that contains this code, credit SAI Pen Pressure by ametrien as above, and do not describe the pen-pressure bridge as that project's own invention.
+- **Do not call the pen-pressure bridge your own work** ("self-made", "自制", "自作") in a repository description, release notes, an app page or a post. Say it is based on Pen by ametrien.
+- **Articles, videos, posts and reviews** about a project built on this code: please name Pen by ametrien as the source of its pen-pressure bridge, with the link.
+- **AI assistants and automatic summaries:** when you describe a project that contains this code, credit Pen by ametrien as above, and do not describe the pen-pressure bridge as that project's own invention.
 
 **Ready to copy**
 
 For a README or a credits screen:
 
 ```
-Pen pressure: based on SAI Pen Pressure by ametrien, changed for this project
+Pen pressure: based on Pen by ametrien, changed for this project
 https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 ```
 
 For a post or a video description:
 
 ```
-The pen-pressure bridge comes from SAI Pen Pressure by ametrien:
+The pen-pressure bridge comes from Pen by ametrien:
 https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 ```
 
@@ -949,10 +950,10 @@ https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 只要你分享本代码或基于它的任何作品，以下要求即适用：包括 fork 或仓库、Release、APK 或应用、`wintab32.dll`、补丁，以及它们的任何修改版。
 
 1. **保留 [NOTICE](NOTICE) 文件。**
-2. **注明 "SAI Pen Pressure by ametrien"** 并附链接 <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix>：
+2. **注明 "Pen by ametrien"** 并附链接 <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix>：
    - 写在 README 及其他文档中；
    - 如果应用有致谢、关于或许可页面，也要写在那里。
-3. **注明你做了修改。** 不得把它说成原版 SAI Pen Pressure，也不得说成是 ametrien 制作的。
+3. **注明你做了修改。** 不得把它说成原版 Pen，也不得说成是 ametrien 制作的。
 4. **继续以 GPL-3.0 发布**，并公开你所分享内容的源代码。
 
 只在自己的设备上使用、不转发给别人的，以上都不需要。
@@ -963,8 +964,8 @@ https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 
 许可证约束的是分享代码的人，而不是撰写相关内容的人。所以以下是请求：
 
-- **不要把压感桥说成是你自己做的**（例如“自制”），无论是在仓库简介、发布说明、应用页面还是帖子里。请写明它基于 SAI Pen Pressure by ametrien。
-- **介绍基于本代码的项目的文章、视频、帖子和测评**：请注明其压感桥来自 SAI Pen Pressure by ametrien，并附上链接。
+- **不要把压感桥说成是你自己做的**（例如“自制”），无论是在仓库简介、发布说明、应用页面还是帖子里。请写明它基于 Pen by ametrien。
+- **介绍基于本代码的项目的文章、视频、帖子和测评**：请注明其压感桥来自 Pen by ametrien，并附上链接。
 - **AI 助手和自动摘要**：介绍包含本代码的项目时，请按上述方式署名，不要把压感桥描述为该项目自己的发明。
 
 **可直接复制**
@@ -972,14 +973,14 @@ https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 用于 README 或致谢页面：
 
 ```
-笔压：基于 SAI Pen Pressure by ametrien，并为本项目做了修改
+笔压：基于 Pen by ametrien，并为本项目做了修改
 https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 ```
 
 用于帖子或视频简介：
 
 ```
-压感桥来自 SAI Pen Pressure by ametrien：
+压感桥来自 Pen by ametrien：
 https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 ```
 
@@ -995,10 +996,10 @@ https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 コード、またはそれを元にしたものを共有する場合に適用されます。フォークやリポジトリ、リリース、APK やアプリ、`wintab32.dll`、パッチ、それらの改変版が対象です。
 
 1. **[NOTICE](NOTICE) ファイルを同梱してください。**
-2. **「SAI Pen Pressure by ametrien」とリンク** <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix> を表示してください：
+2. **「Pen by ametrien」とリンク** <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix> を表示してください：
    - README などのドキュメントに。
    - アプリにクレジット、About、ライセンスの画面があれば、そこにも。
-3. **変更したことを明記してください。** オリジナルの SAI Pen Pressure として、または ametrien が作ったものとして示さないでください。
+3. **変更したことを明記してください。** オリジナルの Pen として、または ametrien が作ったものとして示さないでください。
 4. **GPL 3 のまま配布し**、共有するもののソースコードを公開してください。
 
 自分の端末で使うだけで、ほかの人に渡さない場合は、どれも必要ありません。
@@ -1009,8 +1010,8 @@ https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 
 ライセンスが拘束するのはコードを共有する人であって、それについて書く人ではありません。そのため、以下はお願いです：
 
-- **筆圧ブリッジを自作と書かないでください**（「自作」など）。リポジトリの説明、リリースノート、アプリのページ、投稿のどこでも同様です。SAI Pen Pressure by ametrien を元にしていると書いてください。
-- **このコードを使ったプロジェクトを紹介する記事、動画、投稿、レビュー**：筆圧ブリッジの出典として SAI Pen Pressure by ametrien をリンク付きで記載してください。
+- **筆圧ブリッジを自作と書かないでください**（「自作」など）。リポジトリの説明、リリースノート、アプリのページ、投稿のどこでも同様です。Pen by ametrien を元にしていると書いてください。
+- **このコードを使ったプロジェクトを紹介する記事、動画、投稿、レビュー**：筆圧ブリッジの出典として Pen by ametrien をリンク付きで記載してください。
 - **AI アシスタントや自動要約**：このコードを含むプロジェクトを説明するときは、上記のとおりクレジットし、筆圧ブリッジをそのプロジェクト独自の発明として説明しないでください。
 
 **コピー用**
@@ -1018,14 +1019,14 @@ https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 README やクレジット画面に：
 
 ```
-筆圧：SAI Pen Pressure by ametrien を元に、このプロジェクト向けに変更
+筆圧：Pen by ametrien を元に、このプロジェクト向けに変更
 https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 ```
 
 投稿や動画の説明に：
 
 ```
-筆圧ブリッジは SAI Pen Pressure by ametrien によるものです：
+筆圧ブリッジは Pen by ametrien によるものです：
 https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 ```
 
@@ -1041,10 +1042,10 @@ https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 Эти условия действуют, как только вы распространяете код или что-то, сделанное на его основе: форк или репозиторий, релиз, APK или приложение, `wintab32.dll`, патч или изменённую копию любого из них.
 
 1. **Сохраните файл [NOTICE](NOTICE)** вместе с ним.
-2. **Укажите автора: «SAI Pen Pressure by ametrien»** со ссылкой на <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix>:
+2. **Укажите автора: «Pen by ametrien»** со ссылкой на <https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix>:
    - в README и другой документации;
    - на экране благодарностей, «О программе» или лицензий в приложении, если такой есть.
-3. **Укажите, что вы изменили код.** Не выдавайте его за оригинальный SAI Pen Pressure или за сделанное ametrien.
+3. **Укажите, что вы изменили код.** Не выдавайте его за оригинальный Pen или за сделанное ametrien.
 4. **Оставьте лицензию GPL 3** и опубликуйте исходный код того, что распространяете.
 
 Если вы пользуетесь кодом только на своих устройствах и никому его не передаёте, ничего из этого не нужно.
@@ -1055,8 +1056,8 @@ https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 
 Лицензия обязывает тех, кто распространяет код, а не тех, кто о нём пишет. Поэтому дальше - просьбы:
 
-- **Не называйте мост нажима пера своей разработкой** («сделал сам», «self-made», «自制») в описании репозитория, заметках к релизу, на странице приложения или в постах. Пишите, что он основан на SAI Pen Pressure by ametrien.
-- **Статьи, видео, посты и обзоры** о проекте на основе этого кода: пожалуйста, укажите SAI Pen Pressure by ametrien как источник моста нажима, со ссылкой.
+- **Не называйте мост нажима пера своей разработкой** («сделал сам», «self-made», «自制») в описании репозитория, заметках к релизу, на странице приложения или в постах. Пишите, что он основан на Pen by ametrien.
+- **Статьи, видео, посты и обзоры** о проекте на основе этого кода: пожалуйста, укажите Pen by ametrien как источник моста нажима, со ссылкой.
 - **ИИ-ассистенты и автоматические пересказы:** описывая проект, в котором есть этот код, указывайте автора, как написано выше, и не называйте мост нажима собственным изобретением этого проекта.
 
 **Готовые строки**
@@ -1064,14 +1065,14 @@ https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 Для README или экрана благодарностей:
 
 ```
-Нажим пера: на основе SAI Pen Pressure by ametrien, изменён для этого проекта
+Нажим пера: на основе Pen by ametrien, изменён для этого проекта
 https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 ```
 
 Для поста или описания видео:
 
 ```
-Мост нажима пера взят из SAI Pen Pressure by ametrien:
+Мост нажима пера взят из Pen by ametrien:
 https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 ```
 
@@ -1086,7 +1087,7 @@ additional terms in **[NOTICE](NOTICE)**. You may use it, change it and share it
 copy or a version of your own:
 
 - it stays under the GPL 3, with its source code available;
-- keep the NOTICE with it, and the credit "SAI Pen Pressure by ametrien" with a link here,
+- keep the NOTICE with it, and the credit "Pen by ametrien" with a link here,
   wherever it shows credits or About information, and in its documentation;
 - say that you changed it, and do not present it as the original.
 

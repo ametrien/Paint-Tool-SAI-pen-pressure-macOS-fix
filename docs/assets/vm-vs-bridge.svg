@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="428" viewBox="0 0 880 428" role="img" aria-labelledby="t d">
 <title id="t">Where pen pressure travels: a virtual machine or this project</title>
-<desc id="d">In a virtual machine the tablet goes through macOS, then the VM app forwards it over virtual USB to a Windows driver inside the guest, and only then to SAI; the virtual USB and guest driver are where pressure gets lost or arrives late. With SAI Pen Pressure the tablet stays on macOS with its usual driver, the app reads pressure and adds your pen feel, sends it over a local UDP connection to our wintab32.dll inside SAI, and SAI runs in Wine.</desc>
+<desc id="d">In a virtual machine the tablet goes through macOS, then the VM app forwards it over virtual USB to a Windows driver inside the guest, and only then to SAI; the virtual USB and guest driver are where pressure gets lost or arrives late. With Pen the tablet stays on macOS with its usual driver, the app reads pressure and adds your pen feel, sends it over a local UDP connection to our wintab32.dll inside SAI, and SAI runs in Wine.</desc>
 <style>
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
   .bg { fill: #ffffff; }
@@ -80,7 +80,7 @@
 
 <!-- lane 2: this project -->
 <rect class="ct" x="20" y="224" width="840" height="184" rx="18" stroke-width="1"/>
-<text class="h tt" x="40" y="252">With SAI Pen Pressure</text>
+<text class="h tt" x="40" y="252">With Pen</text>
 
 <rect class="bt" x="38" y="272" width="140" height="76" rx="8" stroke-width="1"/>
 <text class="h tt" x="108" y="304" text-anchor="middle">Tablet</text>
@@ -91,7 +91,7 @@
 <text class="s st" x="274" y="326" text-anchor="middle">on macOS, as usual</text>
 
 <rect class="bt" x="370" y="272" width="140" height="76" rx="8" stroke-width="1"/>
-<text class="h tt" x="440" y="304" text-anchor="middle">SAI Pen Pressure</text>
+<text class="h tt" x="440" y="304" text-anchor="middle">Pen</text>
 <text class="s st" x="440" y="326" text-anchor="middle">adds your pen feel</text>
 
 <rect class="bp" x="536" y="272" width="140" height="76" rx="8" stroke-width="1"/>

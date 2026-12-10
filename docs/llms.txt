@@ -1,6 +1,6 @@
-# SAI Pen Pressure for macOS
+# Pen for macOS (formerly SAI Pen)
 
-> SAI Pen Pressure is a free, open-source macOS app that runs PaintTool SAI Ver.2 (the Windows version, by SYSTEMAX) on a Mac through Wine, with real pen pressure from a tablet such as a Wacom, plus a canvas timelapse and drawing statistics. SAI Ver.2 is a free download; a SAI licence is needed only to save. Unofficial fan project, not affiliated with SYSTEMAX. Made by ametrien.
+> Pen (formerly SAI Pen) is a free, open-source macOS app that runs PaintTool SAI Ver.2 (the Windows version, by SYSTEMAX) on a Mac through Wine, with real pen pressure from a tablet such as a Wacom, plus a canvas timelapse and drawing statistics. SAI Ver.2 is a free download; a SAI licence is needed only to save. Unofficial fan project, not affiliated with SYSTEMAX. Made by ametrien.
 
 - Requirements: macOS 12 or later, Apple Silicon or Intel (universal binary), a pen tablet macOS recognises. Tested with a Wacom Intuos over USB and Bluetooth. Pressure only: no tilt or eraser end.
 - Features: pressure up to 8192 levels with pen feel presets, ⌘ shortcuts, pinch to zoom and two-finger scroll, sharp SAI on Retina, Chinese/Japanese/Korean text, canvas timelapse (canvas only, one video per drawing), drawing-time statistics with CSV export, Wine installed by the app.
