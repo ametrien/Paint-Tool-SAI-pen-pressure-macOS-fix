@@ -264,7 +264,7 @@ cat > "$LAUNCHER" <<EOF
 #
 # This is the COMMAND-LINE launcher: pressure only. It does NOT provide the
 # menu-bar pen icon, "Wake SAI" (⌃⌥⌘Space), auto-wake, the setup window or the
-# update check — those live in the SAI Pen Pressure app (./make-app.sh).
+# update check — those live in the Pen app (./make-app.sh).
 # It reads nothing from the repo, so you can move this file anywhere.
 export WINEPREFIX="$PREFIX"
 export WINEDEBUG=-all
@@ -312,7 +312,7 @@ SAI now lives in:  $PREFIX_SAI
 
 RECOMMENDED: build and use the app instead of the .command launcher —
 it adds the menu-bar pen icon, Wake SAI, auto-wake and the setup window:
-   ./make-app.sh   then open "dist/SAI Pen Pressure.app"
+   ./make-app.sh   then open "dist/Pen.app"
 
 Remaining MANUAL steps
 

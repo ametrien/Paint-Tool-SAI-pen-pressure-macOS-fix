@@ -175,7 +175,14 @@ extension SetupController {
     /// afterthought, useless for instructions someone is waiting on — Grant and
     /// Update now both looked like buttons that did nothing, while their
     /// explanation sat behind the window.
-    func appAlert(_ text: String, title: String = "SAI Pen Pressure") {
+    /// This copy's name for the Input Monitoring steps, quoted. Pen, or Pen and
+    /// the old file name for a copy that updated itself (appNamesForInstructions).
+    func ourAppNames() -> String {
+        appNamesForInstructions(bundleName: Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String,
+                                bundlePath: Bundle.main.bundlePath)
+    }
+
+    func appAlert(_ text: String, title: String = "Pen") {
         NSApp.activate(ignoringOtherApps: true)
         let a = NSAlert()
         a.messageText = title
@@ -202,7 +209,7 @@ extension SetupController {
             appAlert("""
             This app already has Input Monitoring, and the pen is being read.
 
-            The list that just opened is where every build of this app appears separately. If you see older "SAI Pen Pressure" entries, they are dead and can be turned off or removed with −.
+            The list that just opened shows every build of this app separately, as Pen or by its old name, SAI Pen Pressure. Only the one at the path below is live. The others can be turned off or removed with −.
 
             The live one is at:
             \(appPath)
@@ -217,17 +224,18 @@ extension SetupController {
         // both, because it is the only one that explains what to do with them.
         NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: appPath)])
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")!)
+        let names = ourAppNames()
         appAlert("""
-        Turn ON "SAI Pen Pressure" in the list that just opened.
+        Turn ON \(names) in the list that just opened.
 
         If it isn't listed, click + and either:
-          • drag "SAI Pen Pressure" from the Finder window that just opened, or
+          • drag \(names) from the Finder window that just opened, or
           • press ⇧⌘G and paste (⌘V). The path is already on your clipboard.
 
         This app's path:
         \(appPath)
 
-        Tip: if you see several "SAI Pen Pressure" entries from older builds, turn off or remove the old ones. Only the one at the path above is this build.
+        Tip: older builds have their own entries, as Pen or by the old name, SAI Pen Pressure. Only the one at the path above is this build. Turn off or remove the others.
         """)
     }
     @objc func openOfficialSAISite() {
@@ -643,7 +651,7 @@ extension SetupController {
         let keptLine = srcExists
             ? "\n\nKEPT (yours, never touched):\n• \((src! as NSString).abbreviatingWithTildeInPath)"
             : "\n\nYour own SAI folder is never touched."
-        let c = osa("button returned of (display dialog \(osaQuote("Remove SAI Pen Pressure's installation?\n\nWILL BE DELETED:\n• \(( appPrefix as NSString).abbreviatingWithTildeInPath) (Wine prefix + the SAI copy inside it)\n• saved settings: chosen folder, dev mode, recordings\(keptLine)")) buttons {\"Cancel\", \"Remove\"} default button \"Cancel\" with icon caution)")
+        let c = osa("button returned of (display dialog \(osaQuote("Remove Pen's installation?\n\nWILL BE DELETED:\n• \(( appPrefix as NSString).abbreviatingWithTildeInPath) (Wine prefix + the SAI copy inside it)\n• saved settings: chosen folder, dev mode, recordings\(keptLine)")) buttons {\"Cancel\", \"Remove\"} default button \"Cancel\" with icon caution)")
         guard c == "Remove" else { return }
 
         // The licence is the one thing we cannot recreate — ask before dropping it.
@@ -822,11 +830,12 @@ extension SetupController {
         // app build. Guide the user to grant it, open the right Settings pane,
         // and reopen the app (macOS applies the grant on a fresh launch).
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")!)
-        // The name from the bundle, not a literal: a test build has its own
+        // The name from this copy, not a literal: a test build has its own
         // name and its own row in Input Monitoring, and pointing at the
-        // release's row sent someone round in circles.
-        let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "SAI Pen Pressure"
-        _ = osa("display dialog \"Couldn't read the tablet yet.\n\nIn System Settings → Privacy & Security → Input Monitoring, turn ON '\(name)', then reopen this app.\" buttons {\"Reopen now\"} default button \"Reopen now\" with icon caution")
+        // release's row sent someone round in circles. The names come quoted,
+        // so the text goes through osaQuote rather than into the script as is.
+        let text = "Couldn't read the tablet yet.\n\nIn System Settings → Privacy & Security → Input Monitoring, turn ON \(ourAppNames()), then reopen this app."
+        _ = osa("display dialog \(osaQuote(text)) buttons {\"Reopen now\"} default button \"Reopen now\" with icon caution")
         // An SAI window left open from before starts the live encoder (see
         // refresh()), so there can be one running even here.
         endRecordingAndExit(relaunch: true)

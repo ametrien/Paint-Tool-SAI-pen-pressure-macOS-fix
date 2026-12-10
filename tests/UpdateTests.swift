@@ -37,6 +37,8 @@ struct UpdateTests {
         // --- where the file came from -----------------------------------------
         expect(isOurReleaseURL("https://github.com/\(slug)/releases/download/v0.3.3/SAI-Pen-Pressure-v0.3.3.zip", slug: slug),
                "source: our own release asset")
+        expect(isOurReleaseURL("https://github.com/\(slug)/releases/download/v0.3.21/Pen-v0.3.21.zip", slug: slug),
+               "source: our own release asset under the new name, Pen")
         expect(isOurReleaseURL("https://objects.githubusercontent.com/github-production-release-asset/1/2", slug: slug),
                "source: the host GitHub redirects the download to")
         expect(!isOurReleaseURL("http://github.com/\(slug)/releases/download/v0.3.3/x.zip", slug: slug),
@@ -117,6 +119,23 @@ struct UpdateTests {
             let t = f(st)
             expect(!t.contains("\u{2014}") && !t.hasSuffix("."), "words: no dash, no full stop (\(st.map(String.init) ?? "nil"))")
         }
+
+        // The rename to Pen. A fresh download is Pen.app and is named once.
+        // A copy that updated itself from 0.3.20 keeps its old file name, so
+        // the instructions must name both, or someone looks for a "Pen" row
+        // that their Mac lists under the old name.
+        // TRAP: returning only the bundle name passes the first case and
+        // fails the second, which is the one every existing user is in.
+        let n = appNamesForInstructions
+        expect(n("Pen", "/Applications/Pen.app") == "\"Pen\"", "names: a fresh Pen.app is named once")
+        expect(n("Pen", "/Applications/SAI Pen Pressure.app") == "\"Pen\" or \"SAI Pen Pressure\"",
+               "names: an updated copy with the old file name gives both")
+        expect(n("Pen", "/Users/x/Documents/repo/dist/Pen Test.app") == "\"Pen\" or \"Pen Test\"",
+               "names: a test build under another file name gives both")
+        expect(n(nil, "/Applications/Pen.app") == "\"Pen\"" && n("", "/Applications/Pen.app") == "\"Pen\"",
+               "names: no name in the bundle falls back to Pen")
+        expect(n("Pen", "/Users/x/repo/wacom-helper/wacom-pressure-helper") == "\"Pen\"",
+               "names: run from the command line, the binary's name is not offered")
 
         print(failures == 0 ? "UpdateCore: all passed" : "UpdateCore: \(failures) FAILED")
         exit(failures == 0 ? 0 : 1)

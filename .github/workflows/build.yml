@@ -55,7 +55,7 @@ jobs:
 
       - name: Validate the .app bundle
         run: |
-          APP="dist/SAI Pen Pressure.app"
+          APP="dist/Pen.app"
           test -d "$APP"
           # main executable must be a real Mach-O binary (a script here breaks
           # downloaded apps with error -47 — regression guard)
@@ -77,11 +77,11 @@ jobs:
       # accepting modified downloads and nothing else would notice.
       - name: The update signature check actually catches tampering
         run: |
-          APP="dist/SAI Pen Pressure.app"
+          APP="dist/Pen.app"
           TAMPER="$RUNNER_TEMP/tamper"
           rm -rf "$TAMPER"; mkdir -p "$TAMPER"
           cp -R "$APP" "$TAMPER/"
-          T="$TAMPER/SAI Pen Pressure.app"
+          T="$TAMPER/Pen.app"
           # 1. untouched, it must verify, or the test below proves nothing
           codesign --verify --strict "$T"
           echo "ok   signature verifies before tampering"
@@ -100,8 +100,8 @@ jobs:
       - name: Upload the built app (workflow artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: SAI-Pen-Pressure-app
-          path: dist/SAI Pen Pressure.app
+          name: Pen-app
+          path: dist/Pen.app
 
       # Non-blocking: an external check (GitHub API can rate-limit shared CI IPs),
       # so it warns but never fails the build. Uses the built-in token for a

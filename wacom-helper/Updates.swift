@@ -260,7 +260,8 @@ extension SetupController {
 
 extension String {
     /// Quote a path for the swap script. Paths with spaces are the normal case
-    /// here ("SAI Pen Pressure.app"), so this is not a nicety.
+    /// here ("SAI Pen Pressure.app", which a copy that updated itself keeps),
+    /// so this is not a nicety.
     var shellQuoted: String { "'" + replacingOccurrences(of: "'", with: "'\\''") + "'" }
 }
 

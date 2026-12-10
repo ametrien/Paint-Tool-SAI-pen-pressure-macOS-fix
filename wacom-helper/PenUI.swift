@@ -227,7 +227,7 @@ extension SetupController {
         if testing { stopTest(); return }
         guard startPressureEngineOnce() else {
             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")!)
-            alertUser("Couldn't read the tablet yet.\n\nIn System Settings → Privacy & Security → Input Monitoring, turn ON \"SAI Pen Pressure\", then reopen this app and try Test again.")
+            alertUser("Couldn't read the tablet yet.\n\nIn System Settings → Privacy & Security → Input Monitoring, turn ON \(ourAppNames()), then reopen this app and try Test again.")
             return
         }
         testing = true

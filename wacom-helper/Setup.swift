@@ -536,7 +536,8 @@ func bridgeInstalledOK() -> Bool { bridgeDLLMatchesApp() && bridgeOverrideInstal
 /// Is SAI — the one running inside OUR Wine prefix — on screen right now?
 ///
 /// Not saiWindowIsOpen(): that matches any window whose owner name contains
-/// "sai", and this app is called "SAI Pen Pressure". It excludes its own pid,
+/// "sai", and this app was called "SAI Pen Pressure" (a copy that updated
+/// itself still is, on disk; it is Pen now). It excludes its own pid,
 /// which is enough for its own callers, but not for this one — a second copy of
 /// the app, or a helper binary asking the same question, sees our setup window
 /// and answers yes. Here the answer decides whether to accuse the bridge of

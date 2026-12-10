@@ -20,7 +20,7 @@ extension SetupController {
         content.orientation = .vertical; content.alignment = .leading; content.spacing = 10
         content.edgeInsets = NSEdgeInsets(top: 18, left: 24, bottom: 18, right: 24)
         content.translatesAutoresizingMaskIntoConstraints = false
-        content.addArrangedSubview(lbl("SAI Pen Pressure Setup", 18, bold: true))
+        content.addArrangedSubview(lbl("Pen Setup", 18, bold: true))
         subtitle = lbl("Let's get everything ready.", 12, color: .secondaryLabelColor)
         content.addArrangedSubview(subtitle)
 
@@ -265,6 +265,15 @@ extension SetupController {
         brushRow.addArrangedSubview(lbl("Add brush packs, or bring your settings from a PC.", 10, color: .tertiaryLabelColor))
         devSection.addArrangedSubview(brushRow)
         devUpdateRows.append(brushRow)
+        let supportRow = NSStackView(); supportRow.orientation = .horizontal; supportRow.spacing = 6
+        supportRow.alignment = .centerY
+        let kofiBtn = NSButton(title: "Support on Ko-fi ♥", target: self, action: #selector(openKofi))
+        kofiBtn.bezelStyle = .rounded; kofiBtn.controlSize = .small
+        kofiBtn.toolTip = kofiURL
+        supportRow.addArrangedSubview(kofiBtn)
+        supportRow.addArrangedSubview(lbl("This app is free. If it helps you, you can buy me a coffee.", 10, color: .tertiaryLabelColor))
+        devSection.addArrangedSubview(supportRow)
+        devUpdateRows.append(supportRow)
         // Folders first — "where did my SAI actually go?" is the question the
         // whole copy-into-the-prefix model raises, so answer it with a button.
         let devFolders = NSStackView(); devFolders.orientation = .horizontal; devFolders.spacing = 6
@@ -474,7 +483,7 @@ extension SetupController {
 
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: rowWidth + 48, height: 400),
                           styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
-        window.title = "SAI Pen Pressure"
+        window.title = "Pen"
         window.contentView = tabView
         // Delegate assigned only now: addTabViewItem() above selects a tab
         // synchronously, and reacting to that before the window exists is what

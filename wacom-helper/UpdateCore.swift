@@ -138,3 +138,21 @@ func updateFailureText(status: Int?) -> String {
     if (500..<600).contains(s) { return "GitHub is having trouble right now (error \(s))" }
     return "GitHub answered with error \(s)"
 }
+
+/// How the Input Monitoring instructions name this copy of the app, quoted.
+///
+/// Up to 0.3.20 the app was "SAI Pen Pressure.app"; now it is "Pen.app". The
+/// updater installs over the path the app already has (swapAndRelaunch), so a
+/// copy that updated itself keeps the OLD file name while the bundle inside
+/// says Pen. Finder shows the file name, and which of the two System Settings
+/// lists is up to macOS. So when they differ, the instructions give both, and
+/// nobody looks for a "Pen" row that is called something else on their Mac.
+func appNamesForInstructions(bundleName: String?, bundlePath: String) -> String {
+    let inBundle = (bundleName?.isEmpty == false) ? bundleName! : "Pen"
+    let file = (bundlePath as NSString).lastPathComponent
+    // Run from the command line there is no .app, and the binary's own name
+    // ("wacom-pressure-helper") is not something to look for in a list.
+    guard file.hasSuffix(".app") else { return "\"\(inBundle)\"" }
+    let onDisk = (file as NSString).deletingPathExtension
+    return onDisk == inBundle ? "\"\(inBundle)\"" : "\"\(inBundle)\" or \"\(onDisk)\""
+}

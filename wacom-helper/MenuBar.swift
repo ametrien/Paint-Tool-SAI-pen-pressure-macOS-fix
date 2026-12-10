@@ -28,13 +28,13 @@ extension SetupController {
         // Template image, not the old "🖊": U+1F58A is a dark-grey COLOUR glyph
         // that can't adapt to the menu bar, and was near-invisible in dark mode.
         // AppKit recolours a template for both appearances.
-        if let pen = NSImage(systemSymbolName: "applepencil", accessibilityDescription: "SAI Pen Pressure") {
+        if let pen = NSImage(systemSymbolName: "applepencil", accessibilityDescription: "Pen") {
             pen.isTemplate = true
             si.button?.image = pen
         } else {
             si.button?.title = "✏️"        // high-contrast fallback, older macOS
         }
-        si.button?.toolTip = "SAI Pen Pressure"
+        si.button?.toolTip = "Pen"
         si.menu = makeMenu()
         statusItem = si
         watchScreenNotice()
@@ -64,11 +64,11 @@ extension SetupController {
             wlog("screen notice: \(now)")
             self.screenNotice = now
             let name = now == .none ? "applepencil" : "exclamationmark.triangle"
-            if let img = NSImage(systemSymbolName: name, accessibilityDescription: "SAI Pen Pressure") {
+            if let img = NSImage(systemSymbolName: name, accessibilityDescription: "Pen") {
                 img.isTemplate = true
                 self.statusItem?.button?.image = img
             }
-            self.statusItem?.button?.toolTip = BridgeCheck.explain(now) ?? "SAI Pen Pressure"
+            self.statusItem?.button?.toolTip = BridgeCheck.explain(now) ?? "Pen"
             self.rebuildMenus()
         }
     }

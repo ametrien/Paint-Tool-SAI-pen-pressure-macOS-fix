@@ -63,7 +63,7 @@ let verbose = ProcessInfo.processInfo.environment["WT_VERBOSE"] != nil
 let noHover = ProcessInfo.processInfo.environment["WT_NO_HOVER"] != nil
 
 // ============================================================================
-// APP-BUNDLE MODE — when launched as "SAI Pen Pressure.app" (with --app).
+// APP-BUNDLE MODE — when launched as "Pen.app" (with --app).
 // First run: pick the SAI folder, create the Wine prefix, install our DLL.
 // Every run: launch SAI alongside the pressure engine; quit when SAI closes.
 // Run from a terminal WITHOUT --app and none of this happens (dev mode).
@@ -265,7 +265,7 @@ func runAppSetup() {
         if choice == "Install Wine", let sh = installer, FileManager.default.fileExists(atPath: sh) {
             _ = osa("tell application \"Terminal\" to do script \"bash '\(sh)'\"")
             _ = osa("tell application \"Terminal\" to activate")
-            alertUser("Installing Wine in Terminal. Watch the progress there. When it says it's done, just reopen SAI Pen Pressure.")
+            alertUser("Installing Wine in Terminal. Watch the progress there. When it says it's done, just reopen Pen.")
         } else {
             alertUser("Download Gcenx 'Wine Staging', put 'Wine Staging.app' in /Applications, then reopen this app.\n\nhttps://github.com/Gcenx/macOS_Wine_builds/releases")
         }
@@ -535,7 +535,7 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
                 let range = t.fullScale.map { "\($0 + 1) levels" } ?? "range not reported"
                 return "\(t.name) [\(t.transport)] \(range)"
               }.joined(separator: ", ")
-        wlog("=== session start · SAI Pen Pressure \(currentVersion()) · macOS \(os) ===")
+        wlog("=== session start · Pen \(currentVersion()) · macOS \(os) ===")
         wlog("prefix \(appPrefix) · sai2.exe present: \(saiInstalledInPrefix())")
         wlog("bridge: our DLL installed: \(bridgeDLLMatchesApp()) · override: \(BridgeCheck.overrideValue(inUserReg: readUserReg() ?? "") ?? "MISSING")")
         wlog("wine: \(wineBin() ?? "NOT FOUND")")

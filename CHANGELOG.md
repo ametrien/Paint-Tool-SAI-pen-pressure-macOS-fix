@@ -8,6 +8,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versioning: [SemVer](ht
 Not in a build yet. Move this under the next version number when it is released,
 and mention it in the release notes.
 
+### Changed
+- **The app is called Pen now,** in the window, the menu bar, dialogs and reports, and the
+  credit line is "Pen by ametrien". A new download is `Pen.app`. A copy that updates itself
+  keeps its file name, `SAI Pen Pressure.app`, and its settings and Input Monitoring
+  permission, because the bundle id stays the same. The Input Monitoring steps name both
+  when they differ.
+- **Advanced** is updated.
+
 ## [0.3.20] — 2026-11-23
 
 ### Changed

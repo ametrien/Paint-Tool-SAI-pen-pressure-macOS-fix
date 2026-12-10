@@ -1,6 +1,6 @@
 #!/bin/bash
 # Download & install Gcenx "Wine Staging" for macOS into /Applications.
-# Used by SAI Pen Pressure.app when Wine is missing, and runnable on its own.
+# Used by Pen.app when Wine is missing, and runnable on its own.
 #
 # The app always says which build to install, through WINE_URL: the newest Wine
 # that has the fix for the Retina drawing lag, or Wine Staging 11.16, which it
@@ -19,7 +19,7 @@ echo "==================================================="
 if [ -x "$DEST/Contents/Resources/wine/bin/wine" ]; then
   echo "✅ Wine Staging is already installed at:"
   echo "   $DEST"
-  echo "You can close this window and reopen SAI Pen Pressure."
+  echo "You can close this window and reopen Pen."
   exit 0
 fi
 
@@ -59,4 +59,4 @@ xattr -dr com.apple.quarantine "$DEST" 2>/dev/null || true   # avoid Gatekeeper 
 
 echo ""
 echo "✅ Done! Wine Staging is installed."
-echo "   Now reopen 'SAI Pen Pressure' — it will find Wine and continue."
+echo "   Now reopen 'Pen' — it will find Wine and continue."

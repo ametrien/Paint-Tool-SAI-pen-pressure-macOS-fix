@@ -26,7 +26,8 @@ import AppKit
 import CoreGraphics
 import Foundation
 
-// OUR OWN app is called "SAI Pen Pressure", which contains "sai" — so every
+// OUR OWN app was called "SAI Pen Pressure" until 0.3.20, and a copy that
+// updated itself still has that file name. It contains "sai" — so every
 // window scan that looks for SAI by owner name was also matching our setup
 // window. It was decided purely by area: Wine's window (1007x554) beat ours
 // (726x760) by about 1%, so resizing our window was enough to make the app

@@ -113,6 +113,9 @@ extension SetupController {
         }
         NSWorkspace.shared.open(URL(fileURLWithPath: p))
     }
+    @objc func openKofi() {
+        if let u = URL(string: kofiURL) { NSWorkspace.shared.open(u) }
+    }
     func openFolder(_ p: String) {
         guard FileManager.default.fileExists(atPath: p) else { alertUser("That folder doesn't exist yet:\n\n\(p)"); return }
         NSWorkspace.shared.open(URL(fileURLWithPath: p))
@@ -146,7 +149,7 @@ extension SetupController {
     }
     func buildHealthReport() -> String {
         let fm = FileManager.default
-        var lines: [String] = ["=== SAI Pen Pressure health check ===",
+        var lines: [String] = ["=== Pen health check ===",
                                "version \(currentVersion())", ""]
         var problems = 0
         func check(_ label: String, _ ok: Bool, _ detail: String = "", fatal: Bool = true) {
@@ -270,7 +273,7 @@ extension SetupController {
             : "\(Int(g_saiWindow.width))x\(Int(g_saiWindow.height)) at (\(Int(g_saiWindow.minX)),\(Int(g_saiWindow.minY)))"
         let pct = Int((Double(recMaxPressure) / Double(PressureCore.maxPressure) * 100).rounded())
         var out = """
-        === SAI Pen Pressure session recording ===
+        === Pen session recording ===
         version   \(currentVersion())      duration  \(String(format: "%.1fs", dur))
         started   \(r.t)
 
@@ -430,7 +433,7 @@ extension SetupController {
         var os = ProcessInfo.processInfo.operatingSystemVersionString
         os = os.replacingOccurrences(of: "Version ", with: "")
         let lines = [
-            "SAI Pen Pressure \(currentVersion())",
+            "Pen \(currentVersion())",
             "macOS: \(os)",
         ] + machineLines() + [
             "Wine path: \(wineBin() ?? "NOT FOUND")",
@@ -456,3 +459,5 @@ extension SetupController {
     }
 }
 
+/// Advanced › Support on Ko-fi.
+let kofiURL = "https://ko-fi.com/ametrien"

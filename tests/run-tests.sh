@@ -349,9 +349,9 @@ echo "== An update we would install, and the ones we would not (real filesystem)
 # become the app holding the Input Monitoring grant. Everything except the
 # download runs here against real bundles on a real disk.
 UPDW="$WORK/update"; mkdir -p "$UPDW"
-mkapp() {  # dir version bundleid -> prints the zip path
-  local d="$1" app
-  app="$d/SAI Pen Pressure.app"
+mkapp() {  # dir version bundleid [name] -> prints the zip path
+  local d="$1" name="${4:-SAI Pen Pressure}" app
+  app="$d/$name.app"
   mkdir -p "$app/Contents/MacOS"
   cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -365,7 +365,7 @@ PLIST
   printf '#!/bin/bash\necho stub\n' > "$app/Contents/MacOS/stub"
   chmod +x "$app/Contents/MacOS/stub"
   codesign -s - --force "$app" >/dev/null 2>&1
-  ( cd "$d" && ditto -c -k --sequesterRsrc --keepParent "SAI Pen Pressure.app" "app.zip" )
+  ( cd "$d" && ditto -c -k --sequesterRsrc --keepParent "$name.app" "app.zip" )
   echo "$d/app.zip"
 }
 ufail=0
@@ -389,6 +389,37 @@ got=$(defaults read "$DEST/Contents/Info.plist" CFBundleShortVersionString 2>/de
 if [ "$got" = "9.9.9" ]; then echo "  ok   update: the app on disk is the new one"
 else echo "  FAIL update: the app on disk is '$got', wanted 9.9.9"; ufail=1; fi
 
+
+# The rename. From 0.3.21 the release zip holds "Pen.app", but everyone on
+# 0.3.20 or older updates with THEIR updater (Updates.swift is unchanged since
+# 0.3.20, so this one), and their app is "SAI Pen Pressure.app". The update must
+# land at the path they already have: same Dock icon, same Input Monitoring row,
+# and no second app appearing beside the first.
+# The real update hands the swap Bundle.main.bundlePath as dest (installUpdate
+# in Updates.swift); this checks that the swap honours dest whatever the app in
+# the zip is called.
+# TRAP: a swap that used the name found in the zip puts Pen.app next to the old
+# app and leaves the old one on the old version. Both checks below fail then
+# (tried 2026-12-10 by making swapAndRelaunch install under newApp's name).
+mkdir -p "$UPDW/renamed"
+RENZIP=$(mkapp "$UPDW/renamed" "9.9.9" "app.saipenpressure.mac" "Pen")
+RDEST="$UPDW/renamed-installed/SAI Pen Pressure.app"; mkdir -p "$RDEST/Contents"
+out=$(SAIPP_CONFIG_DIR="$UPDW/cfg" SAIPP_SELFTEST_UPDATE_ZIP="$RENZIP" \
+      SAIPP_SELFTEST_UPDATE_FROM="0.3.20" SAIPP_SELFTEST_UPDATE_DEST="$RDEST" "$WORK/helper-upd")
+uwant "update: a Pen.app zip unpacks over an old-name install" "$out" "unpack=ok version=9.9.9"
+uwant "update: and its swap is handed off"                     "$out" "swapStarted=true"
+# Done means the new bundle is in place AND the swap has removed its backup
+# beside it, or the folder check below would race the clean-up.
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  [ -f "$RDEST/Contents/Info.plist" ] && [ ! -e "$RDEST.update-previous" ] && break
+  osascript -e 'delay 0.5' >/dev/null 2>&1 || true
+done
+got=$(defaults read "$RDEST/Contents/Info.plist" CFBundleShortVersionString 2>/dev/null)
+if [ "$got" = "9.9.9" ]; then echo "  ok   update: the new version is at the old path, SAI Pen Pressure.app"
+else echo "  FAIL update: SAI Pen Pressure.app is '$got' after the update, wanted 9.9.9"; ufail=1; fi
+left=$(ls "$UPDW/renamed-installed")
+if [ "$left" = "SAI Pen Pressure.app" ]; then echo "  ok   update: no Pen.app appears beside it"
+else echo "  FAIL update: the folder holds: $(echo $left)"; ufail=1; fi
 
 mkdir -p "$UPDW/older"
 OLDZIP=$(mkapp "$UPDW/older" "0.1.0" "app.saipenpressure.mac")

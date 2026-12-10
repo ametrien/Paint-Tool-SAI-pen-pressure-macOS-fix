@@ -1,15 +1,18 @@
 #!/bin/bash
-# Assemble "SAI Pen Pressure.app" — a double-clickable macOS wrapper that sets
+# Assemble "Pen.app" — a double-clickable macOS wrapper that sets
 # up the Wine prefix (asking for your SAI folder on first run) and launches SAI
-# + the pressure engine together. Output: ./dist/SAI Pen Pressure.app
+# + the pressure engine together. Output: ./dist/Pen.app
+# (Called "SAI Pen Pressure.app" up to 0.3.20. The bundle id and the
+# executable keep their old names: changing the id would cost everyone their
+# Input Monitoring grant and their settings.)
 set -e
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
 # A test build sets both of these so macOS treats it as a SEPARATE app. With the
-# release's name and bundle id, Input Monitoring and "open SAI Pen Pressure"
+# release's name and bundle id, Input Monitoring and "open Pen"
 # resolve to whichever copy macOS knows first (usually /Applications), and the
 # test build loops on a permission it can never get.
-APP_NAME="${SAIPP_APP_NAME:-SAI Pen Pressure}"
+APP_NAME="${SAIPP_APP_NAME:-Pen}"
 APP="$REPO/dist/$APP_NAME.app"
 BUNDLE_ID="${SAIPP_BUNDLE_ID:-app.saipenpressure.mac}"
 # One source of truth for the version: the latest git tag (v0.1.0 -> 0.1.0).
@@ -108,7 +111,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>12.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSHumanReadableCopyright</key>
-  <string>SAI Pen Pressure by ametrien. GNU GPL version 3, see NOTICE. https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix Icon: "Pen" by gravisio from Flaticon, https://www.flaticon.com/free-icons/drawing</string>
+  <string>Pen by ametrien. GNU GPL version 3, see NOTICE. https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix Icon: "Pen" by gravisio from Flaticon, https://www.flaticon.com/free-icons/drawing</string>
   <!-- shown in the permission prompts -->
   <key>NSInputMonitoringUsageDescription</key>
   <string>Reads pen pressure from your drawing tablet to send it to SAI.</string>
