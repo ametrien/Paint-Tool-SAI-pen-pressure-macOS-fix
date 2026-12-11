@@ -1,4 +1,4 @@
-# 在 Mac 上使用 PaintTool SAI 2：笔压与延时摄影
+# Pen for macOS：基于 Wine 的应用，在 Mac 上运行 PaintTool SAI 2，支持笔压与延时摄影（不含 SAI 文件）
 
 [English](README.md) · [Русский](README.ru.md) · **中文** · [日本語](README.ja.md)
 

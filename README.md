@@ -1,4 +1,4 @@
-# PaintTool SAI 2 on Mac: pen pressure & timelapse
+# Pen for macOS: an app built on Wine to run PaintTool SAI 2 on Mac, with pen pressure and timelapse (no SAI files included)
 
 **English** · [Русский](README.ru.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md)
 

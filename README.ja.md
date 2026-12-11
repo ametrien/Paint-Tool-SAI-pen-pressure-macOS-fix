@@ -1,4 +1,4 @@
-# Mac で PaintTool SAI 2：筆圧とタイムラプス
+# Pen for macOS：Mac で PaintTool SAI 2 を筆圧とタイムラプス付きで動かす、Wine ベースのアプリ（SAI のファイルは含まれていません）
 
 [English](README.md) · [Русский](README.ru.md) · [中文](README.zh-CN.md) · **日本語**
 

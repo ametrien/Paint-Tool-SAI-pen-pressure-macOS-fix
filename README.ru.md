@@ -1,4 +1,4 @@
-# PaintTool SAI 2 на Mac: нажим пера и таймлапс
+# Pen для macOS: приложение на основе Wine для запуска PaintTool SAI 2 на Mac с нажимом пера и таймлапсом (файлы SAI не прилагаются)
 
 [English](README.md) · **Русский** · [中文](README.zh-CN.md) · [日本語](README.ja.md)
 
