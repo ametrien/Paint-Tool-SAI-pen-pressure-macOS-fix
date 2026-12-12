@@ -2,7 +2,7 @@
 
 Pen runs SAI in Wine. It installs **Wine Staging** from Gcenx's macOS builds
 (https://github.com/Gcenx/macOS_Wine_builds/releases) into `/Applications/Wine Staging.app`.
-This page says which build it picks, and why. Written 2026-12-12, for the release after 0.3.20.
+This page says which build it picks, and why. Written 2026-12-12, for 0.4.0.
 
 ## The rule
 
