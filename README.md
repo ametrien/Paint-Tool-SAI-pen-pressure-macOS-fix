@@ -103,6 +103,8 @@ there yet, because Wine runs through it.
 
 Pen is free.
 
+▶ **[Video tutorial](https://www.youtube.com/watch?v=EZ8P5fz_gmY)** on YouTube, if you'd rather watch the setup.
+
 1. **[Download the latest release](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest)** and drag the app to Applications.
 2. **Right-click it → Open** the first time (macOS asks once, because the app is not notarised).
 3. Follow the setup window. It installs Wine, finds your SAI folder, and checks the one permission it needs.

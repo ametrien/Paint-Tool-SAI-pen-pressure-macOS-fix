@@ -42,6 +42,8 @@ Wine 需要通过它运行。
 
 ## 快速上手
 
+▶ **[视频教程](https://www.youtube.com/watch?v=EZ8P5fz_gmY)**（YouTube），可以直接观看设置的过程。
+
 1. **[下载最新版本](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest)**，
    并将应用拖入“应用程序”文件夹。
 2. 首次打开时，请**右键点按应用 → Open**（由于应用未经 Apple 公证，macOS 只会询问这一次）。

@@ -47,6 +47,8 @@ Wine работает через неё.
 
 ## Быстрый старт
 
+▶ **[Видеоинструкция](https://www.youtube.com/watch?v=EZ8P5fz_gmY)** на YouTube, если удобнее посмотреть настройку.
+
 1. **[Скачайте последний релиз](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest)**
    и перетащите приложение в "Программы".
 2. В первый раз откройте его так: **правый клик → Open** (macOS спросит один раз, потому что

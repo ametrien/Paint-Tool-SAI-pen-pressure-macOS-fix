@@ -60,6 +60,8 @@ Rosetta が必要なため、まだ入っていなければ一緒にインスト
 
 ## はじめかた
 
+▶ **[動画チュートリアル](https://www.youtube.com/watch?v=EZ8P5fz_gmY)**（YouTube）。セットアップの流れを動画で見られます。
+
 1. **[最新版をダウンロード](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest)**
    して、アプリを「アプリケーション」フォルダにドラッグします。
 2. 初めて開くときは、**アプリを右クリック → 開く（Open）** を選んでください（Apple の公証を受けていない
