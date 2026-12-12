@@ -157,11 +157,12 @@ The app does all of this for you. This route exists for people who would rather 
 steps, or who are working on the project itself.
 
 
-1. **Install Wine.** Download `wine-staging-*-osx64.tar.xz` (or the `.app`) from the
+1. **Install Wine.** Download `wine-staging-*-macos-x64.tar.xz` (named `…-osx64.tar.xz` before
+   30 November 2026) from the
    [Gcenx releases](https://github.com/Gcenx/macOS_Wine_builds/releases) and put
    **Wine Staging.app** in `/Applications`. Any build runs SAI. For sharp text on a Retina
-   screen without lag, take **11.16** (the app adds its patch to exactly that build) until a Wine
-   with the fix built in is out, expected to be 11.22.
+   screen without lag, take **11.23** or newer, which has the fix built in, or **11.16**, which
+   the app patches.
 
 2. **Download & unzip SAI Ver.2** from systemax. Note the folder that contains `sai2.exe`.
 

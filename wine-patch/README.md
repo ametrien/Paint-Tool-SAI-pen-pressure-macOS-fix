@@ -22,8 +22,9 @@ from ~55% to ~9% of a core with Retina on.
 `wacom-helper/WinePatch.swift`: before SAI starts, if Retina mode is on and the installed
 `winemac.so` is byte-for-byte the known Gcenx Wine Staging 11.16 original (SHA-256 in
 `WinePatchCore.swift`), the app backs it up as `winemac.so.orig-11.16` and puts this file in its place.
-With Retina off it puts the original back. Any other Wine is never touched. Once Wine ships the fix
-itself (expected in 11.22), none of this applies to it.
+With Retina off it puts the original back. Any other Wine is never touched. Wine 11.22 and newer
+have the fix built in, and none of this applies to them; a new install gets 11.23
+(see `WINE-VERSIONS.md`).
 
 ## Licence
 

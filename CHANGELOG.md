@@ -15,6 +15,17 @@ and mention it in the release notes.
   permission, because the bundle id stays the same. The Input Monitoring steps name both
   when they differ.
 - **Advanced** is updated.
+- **Every tab is cards,** with an ⓘ button beside a setting where the grey explanations used
+  to be. What needs doing (a red step, SAI must restart, a missing Alt key) stays in plain view.
+- **A tab taller than the screen scrolls,** and the window no longer grows past the screen.
+- **While Wine installs or updates,** Setup and Advanced › Wine show which Wine is downloading
+  and how far it is, and then which Wine was installed, read from the new Wine itself.
+
+### Fixed
+- **Install Wine and Update Wine work again.** On 30 November Gcenx renamed its downloads
+  (`…-osx64.tar.xz` became `…-macos-x64.tar.xz`) and the app found none of them. A new install,
+  or Update Wine, now gets **Wine Staging 11.23**, which has the fix for sharp text without lag
+  built in. Which Wine is installed, and why: `WINE-VERSIONS.md`.
 
 ## [0.3.20] — 2026-11-23
 

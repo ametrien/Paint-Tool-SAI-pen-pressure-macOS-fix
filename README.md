@@ -628,7 +628,8 @@ time, not what you drew or in which canvas.
 
 1. **Check that your Wine has the fix** in **Advanced › Wine**. A new install gets one. If yours is older,
    press **Update Wine for sharper, faster drawing** (quit SAI first), or **Add patch** if you have Wine Staging 11.16.
-   Wine **11.22 or newer** has the fix built in, once it is released.
+   Wine **11.22 or newer** has the fix built in; a new install gets Wine Staging 11.23.
+   Which Wine the app installs, and why: [WINE-VERSIONS.md](WINE-VERSIONS.md).
 2. **Advanced › Display › Sharp text on Retina screens.** With the fix in place it is on by default.
 3. **In SAI, set Window › Scaling of User Interface to 200%**, then quit and reopen SAI so its panels land
    where they should. If you turn sharp text off again, set it back to 100% and restart SAI once more.
