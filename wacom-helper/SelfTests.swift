@@ -388,8 +388,9 @@ func runSelfTestIfAsked() {
                 }
                 // For tests/run-tests.sh: the Advanced tab in one line. cards =
                 // cards on the tab, dev = the Developer card (Developer mode),
-                // info = ⓘ buttons, kofi = Ko-fi buttons in the General card,
-                // and the three checkboxes that lost their own titles, as they show.
+                // info = ⓘ buttons, kofi = Ko-fi buttons on the tab, kofilast =
+                // the card holding it is the tab's last one (1) or not (0), and
+                // the three checkboxes that lost their own titles, as they show.
                 // The Wine line asks Wine its version off the main thread; give
                 // it a moment, so the picture shows the answer, not "Checking…".
                 if which == "Advanced" { RunLoop.main.run(until: Date().addingTimeInterval(3)) }
@@ -400,10 +401,10 @@ func runSelfTestIfAsked() {
                         ((v as? NSButton)?.action == #selector(SetupController.openKofi) ? 1 : 0)
                             + v.subviews.reduce(0) { $0 + kofis($1) }
                     }
-                    let general = c.devSection.arrangedSubviews.first { ($0 as? CardView)?.heading.stringValue == "GENERAL" }
+                    let lastCard = c.devSection.arrangedSubviews.last { $0 is CardView }
                     print("advanced cards=\(c.devSection.arrangedSubviews.filter { $0 is CardView }.count) "
                           + "dev=\(c.devCard.isHidden ? "hidden" : "shown") info=\(infos(c.devSection)) "
-                          + "kofi=\(general.map(kofis) ?? -1) "
+                          + "kofi=\(kofis(c.devSection)) kofilast=\(lastCard.map { kofis($0) == 1 ? 1 : 0 } ?? 0) "
                           + "devmode=\(on(c.devCheck)) updates=\(on(c.autoUpdateCheck)) redact=\(on(c.redactCheck))")
                 }
                 if which == "Setup", env["SAIPP_SELFTEST_SETUP_REPORT"] != nil {

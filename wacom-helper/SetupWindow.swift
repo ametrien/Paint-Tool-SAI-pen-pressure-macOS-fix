@@ -277,15 +277,6 @@ extension SetupController {
                 "Opens SAI's settings folder. Copy brush packs into the folders of the same name, "
                 + "with SAI closed.\n\nSettings from a PC go here the same way.")))
         general.addDivider()
-        // Shown without Developer mode, like Brushes: it is for everyone.
-        let kofiBtn = NSButton(title: "Ko-fi ♥", target: self, action: #selector(openKofi))
-        kofiBtn.bezelStyle = .rounded; kofiBtn.controlSize = .small
-        kofiBtn.toolTip = kofiURL
-        kofiBtn.setAccessibilityLabel("Support on Ko-fi")
-        general.addFull(cardRow("Support the app", [kofiBtn],
-            info: InfoButton("Support the app",
-                "This app is free. If it helps you, you can buy me a coffee on Ko-fi.")))
-        general.addDivider()
         devCheck = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggleDevCheck))
         devCheck.setAccessibilityLabel("Developer mode")
         general.addFull(cardRow("Developer mode", [devCheck],
@@ -340,6 +331,18 @@ extension SetupController {
         devReportBtn.bezelStyle = .rounded; devReportBtn.controlSize = .small
         devCard.addFull(cardRow("Tools", [recBtn, hc, devReportBtn]))
         devSection.addArrangedSubview(devCard)
+
+        // Ko-fi, in its own card at the very bottom of the tab, below Developer
+        // when that shows: for everyone, but not among the settings.
+        let supportCard = CardView("Other", width: rowWidth)
+        let kofiBtn = NSButton(title: "Ko-fi ♥", target: self, action: #selector(openKofi))
+        kofiBtn.bezelStyle = .rounded; kofiBtn.controlSize = .small
+        kofiBtn.toolTip = kofiURL
+        kofiBtn.setAccessibilityLabel("Support ametrien on Ko-fi")
+        supportCard.addFull(cardRow("Support ametrien", [kofiBtn],
+            info: InfoButton("Support ametrien",
+                "This app is free. If it helps you, you can buy me a matcha on Ko-fi.")))
+        devSection.addArrangedSubview(supportCard)
 
         // Pen feel, precisely: the dropdown picks five presets, these expose
         // the three knobs of the feel (PressureCore.feel) with a live plot of

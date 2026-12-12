@@ -1830,14 +1830,16 @@ echo "$second" | grep -q '^videos cards=2 live=hidden info=3 bar=shown heading=2
 
 echo ""
 echo "== The Advanced tab: cards and its ⓘ =="
-# Advanced is four cards: General, Display, Wine, and Developer, which shows
-# only in Developer mode. The checkboxes have no title of their own any more,
+# Advanced is five cards: General, Display, Wine, Developer, which shows
+# only in Developer mode, and Other (Ko-fi) at the very bottom. The
+# checkboxes have no title of their own any more,
 # the row's name is beside them, so each setting is written as the app writes
 # it and read back from the tab.
-# Support on Ko-fi is a row of the General card, for everyone: it went missing
-# once when the cards were moved onto the Pen rename, which had put it back.
+# Support ametrien on Ko-fi is its own card, the last on the tab, for everyone:
+# it went missing once when the cards were moved onto the Pen rename, which had
+# put it back.
 # THE TRAP: the Developer card showing without Developer mode, or never; and
-# the Ko-fi button left out of General (kofi=0) or put in twice.
+# the Ko-fi button left out (kofi=0), put in twice, or not at the bottom.
 ADV="$WORK/advtab"; adv_fail=0
 adv_report() {
   SAIPP_CONFIG_DIR="$ADV/cfg" SAIPP_SELFTEST_TAB_PNG=Advanced SAIPP_SELFTEST_ADVANCED_REPORT=1 \
@@ -1845,12 +1847,12 @@ adv_report() {
 }
 rm -rf "$ADV"; mkdir -p "$ADV/cfg"
 out=$(adv_report)
-echo "$out" | grep -q '^advanced cards=4 dev=hidden info=8 kofi=1 devmode=0 updates=0 redact=1$' \
-  && echo "  ok   advanced: defaults, four cards with the Developer card hidden, eight ⓘ, Ko-fi in General" \
+echo "$out" | grep -q '^advanced cards=5 dev=hidden info=8 kofi=1 kofilast=1 devmode=0 updates=0 redact=1$' \
+  && echo "  ok   advanced: defaults, five cards with the Developer card hidden, eight ⓘ, Ko-fi last" \
   || { echo "  FAIL advanced: defaults: $out"; adv_fail=1; }
 echo 1 > "$ADV/cfg/devmode.txt"; echo 1 > "$ADV/cfg/auto-update.txt"; : > "$ADV/cfg/report-redact-off.txt"
 out=$(adv_report)
-echo "$out" | grep -q '^advanced cards=4 dev=shown info=8 kofi=1 devmode=1 updates=1 redact=0$' \
+echo "$out" | grep -q '^advanced cards=5 dev=shown info=8 kofi=1 kofilast=1 devmode=1 updates=1 redact=0$' \
   && echo "  ok   advanced: Developer mode shows its card, and the saved settings read back" \
   || { echo "  FAIL advanced: with everything changed: $out"; adv_fail=1; }
 [ -s "$ADV/adv-light.png" ] && [ -s "$ADV/adv-dark.png" ] \
