@@ -376,33 +376,12 @@ extension SetupController {
         }
     }
     /// Pull the last "NN.N%" out of a curl progress-bar chunk.
-    func percent(in s: String) -> Double? {
-        guard let pctIdx = s.lastIndex(of: "%") else { return nil }
-        var digits = ""
-        var i = pctIdx
-        while i > s.startIndex {
-            i = s.index(before: i)
-            let c = s[i]
-            if c.isNumber || c == "." { digits.insert(c, at: digits.startIndex) } else { break }
-        }
-        return Double(digits)
-    }
+    /// A line from install-wine.sh, shown on Setup's Wine row and in the Wine
+    /// card (what it means: WineStatusCore.installProgress).
     func handleWineLine(_ line: String) {
-        let t = line.trimmingCharacters(in: .whitespaces)
-        guard !t.isEmpty else { return }
         DispatchQueue.main.async {
-            if let p = self.percent(in: t), t.contains("#") || t.hasSuffix("%") {
-                self.wineBar.value = CGFloat(p / 100.0)
-                self.wineLabel.stringValue = String(format: "Downloading Wine… %.1f%%", p)
-            } else if t.contains("Extracting") {
-                self.wineBar.value = 1; self.wineLabel.stringValue = "Extracting…"
-            } else if t.contains("Installing to") {
-                self.wineLabel.stringValue = "Installing to /Applications…"
-            } else if t.contains("Finding the latest") {
-                self.wineLabel.stringValue = "Finding the latest Wine build…"
-            } else if t.contains("Done!") {
-                self.wineLabel.stringValue = "Wine installed."
-            }
+            guard let p = WineStatusCore.installProgress(line: line, name: self.wineInstallName) else { return }
+            self.showWineProgress(p.text, fraction: p.fraction)
         }
     }
     /// Setup's "Install Wine". Picks the build first (wineInstallTarget), then
@@ -414,8 +393,7 @@ extension SetupController {
         wineChoosing = true
         wineRow.isHidden = false
         wineBar.value = 0
-        wineLabel.stringValue = "Finding the right Wine…"
-        applyLayout()
+        showWineProgress("Finding the right Wine…", fraction: nil)
         DispatchQueue.global(qos: .userInitiated).async {
             let t = wineInstallTarget()
             DispatchQueue.main.async {
@@ -427,15 +405,18 @@ extension SetupController {
                     }
                     self?.refreshWineSection()
                 }
-                self.installWineInApp(url: t.url)
+                self.installWineInApp(url: t.url, name: "Wine Staging \(t.version.text)")
             }
         }
     }
 
     /// `url`: the Gcenx build to install. nil leaves the choice to
     /// install-wine.sh, which takes the newest: only for running it by hand.
-    func installWineInApp(url: String?) {
+    /// `name`: what it is, "Wine Staging 11.23", shown while it downloads.
+    func installWineInApp(url: String?, name: String? = nil) {
         guard wineProc == nil else { return }
+        wineInstallName = name
+        wlog("wine install: downloading " + (url.map { ($0 as NSString).lastPathComponent } ?? "the newest build"))
         guard let sh = Bundle.main.resourcePath.map({ "\($0)/install-wine.sh" }),
               FileManager.default.fileExists(atPath: sh) else {
             wineRow.isHidden = true; applyLayout()
@@ -444,8 +425,7 @@ extension SetupController {
         markWineInstalledByUs()
         wineRow.isHidden = false
         wineBar.value = 0
-        wineLabel.stringValue = "Starting…"
-        applyLayout()
+        showWineProgress("Starting…", fraction: 0)
 
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/bash")
@@ -477,6 +457,8 @@ extension SetupController {
                 self.wineProc = nil
                 let ok = wineBin() != nil
                 self.wineLabel.stringValue = ok ? "Wine installed ✅" : "Wine install failed. Try the Terminal fallback."
+                self.wineInstallName = nil
+                if !ok { self.endWineProgress(); self.refreshWineSection() }
                 if ok { self.afterWineInstall?() }
                 self.afterWineInstall = nil
                 self.wineBar.value = ok ? 1 : 0
@@ -484,23 +466,27 @@ extension SetupController {
                 // Installed is not the same as able to start: on an Apple chip
                 // without Rosetta it is not. Find out now, while the person is
                 // looking at this row, rather than at Launch.
+                // The line then names the Wine that was really installed, from
+                // its own `wine --version`, and stays a few seconds to be read.
                 if ok, let w = wineBin() {
                     DispatchQueue.global().async {
+                        let ver = wineVersionString(w)
+                        wlog("wine install: installed " + (ver ?? "a Wine that gives no version"))
                         let r = checkWineStarts(w, reuse: false)
                         wlog("wine install: the new Wine " + (r.problem.map { "DOES NOT START, \($0)" } ?? "starts"))
                         DispatchQueue.main.async {
+                            self.wineLabel.stringValue = WineStatusCore.installedLine(versionOutput: ver) + " ✅"
                             self.refresh()
                             if let p = r.problem { self.offerWineStartFix(p) }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
+                                self.wineRow.isHidden = true; self.applyLayout()
+                            }
                         }
                     }
                 }
                 if !ok {
                     let c = osa("button returned of (display dialog \"The automatic Wine install didn't finish.\n\nRun it in a Terminal window instead so you can see the full output?\" buttons {\"Cancel\", \"Open Terminal\"} default button \"Open Terminal\" with icon caution)")
                     if c == "Open Terminal" { installWineViaTerminal() }
-                } else {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                        self.wineRow.isHidden = true; self.applyLayout()
-                    }
                 }
             }
         }

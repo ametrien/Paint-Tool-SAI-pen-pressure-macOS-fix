@@ -500,6 +500,8 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
     var displayNeedsSAIRestart = false
     // Advanced › Wine (WineUI.swift).
     var wineStatusLabel: NSTextField!
+    /// Advanced › Wine's progress bar, shown while Wine is looked up or installed.
+    var wineCardBar: NSProgressIndicator!
     var wineActionBtn: NSButton!
     /// Run once after an in-app Wine install succeeds (Install Wine, Update Wine).
     var afterWineInstall: (() -> Void)?
@@ -959,6 +961,8 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
 
     var wineProc: Process?
     var wineOutBuf = ""
+    /// The Wine being downloaded, "Wine Staging 11.23", for the progress line.
+    var wineInstallName: String?
 
     // ---- dev mode (issue #15) ----------------------------------------------
     // Off by default. Toggled from the menu-bar item and the right-click Dock

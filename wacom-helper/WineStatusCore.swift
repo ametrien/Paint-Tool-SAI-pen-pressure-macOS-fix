@@ -79,8 +79,70 @@ enum WineStatusCore {
     /// First Wine release expected to contain the fix. Check when 11.22 ships.
     static let firstFixed = WineVersion(major: 11, minor: 22)
     static let patchBase = WineVersion(major: 11, minor: 16)
+    /// Gcenx's Wine Staging 11.16, the build our patch is for. Used when no
+    /// Wine with the fix is out, or the release list cannot be read.
     static let patchBaseURL =
-        "https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.16/wine-staging-11.16-osx64.tar.xz"
+        "https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.16/wine-staging-11.16-macos-x64.tar.xz"
+
+    /// Is `name` the Wine Staging download in Gcenx's release `tag`?
+    ///
+    /// THE TRAP: one exact file name. On 2026-11-30 Gcenx renamed every file,
+    /// wine-staging-<tag>-osx64.tar.xz became wine-staging-<tag>-macos-x64.tar.xz.
+    /// The app asked for the old name only, so it found no release at all, fell
+    /// back to the 11.16 link, which was now a 404, and Install Wine and Update
+    /// Wine stopped working for everyone, with 11.23 (the fix built in) out.
+    /// So both names count, and any other "...x64.tar.xz" Gcenx may move to.
+    /// Not wine-devel or wine-stable, not an arm64 build, and not a release
+    /// candidate's file when the tag is the release (12.0 vs 12.0-rc1).
+    static func isStagingDownload(_ name: String, tag: String) -> Bool {
+        let n = name.lowercased(), head = "wine-staging-" + tag.lowercased() + "-"
+        guard n.hasPrefix(head), n.hasSuffix("x64.tar.xz") else { return false }
+        return !n.dropFirst(head.count).hasPrefix("rc")
+    }
+
+    /// The Wine Staging download among one release's files (name, URL).
+    static func stagingDownload(tag: String, files: [(name: String, url: String)]) -> String? {
+        files.first { isStagingDownload($0.name, tag: tag) }?.url
+    }
+
+    /// The number before the last "%" in a line of curl's progress bar,
+    /// "######    42.0%" -> 42.0. nil if there is none.
+    static func percent(in s: String) -> Double? {
+        guard let pctIdx = s.lastIndex(of: "%") else { return nil }
+        var digits = ""
+        var i = pctIdx
+        while i > s.startIndex {
+            i = s.index(before: i)
+            let c = s[i]
+            if c.isNumber || c == "." { digits.insert(c, at: digits.startIndex) } else { break }
+        }
+        return Double(digits)
+    }
+
+    /// One line of install-wine.sh's output as what to show: the text, and how
+    /// far it is (0...1), or nil for a step that cannot say (a moving bar).
+    /// nil for a line that changes nothing. `name`: "Wine Staging 11.23".
+    static func installProgress(line: String, name: String?) -> (text: String, fraction: Double?)? {
+        let t = line.trimmingCharacters(in: .whitespaces)
+        guard !t.isEmpty else { return nil }
+        if let p = percent(in: t), t.contains("#") || t.hasSuffix("%") {
+            let f = min(max(p / 100, 0), 1)
+            return ("Downloading \(name ?? "Wine")… " + String(format: "%.1f%%", p), f)
+        }
+        if t.contains("Extracting") { return ("Extracting…", nil) }
+        if t.contains("Installing to") { return ("Installing to /Applications…", nil) }
+        if t.contains("Finding the latest") { return ("Finding the latest Wine build…", nil) }
+        if t.contains("Done!") { return ("Wine installed.", 1) }
+        return nil
+    }
+
+    /// What Setup says once Wine is in place, from the new Wine's own
+    /// `wine --version`, so it names what was really installed, not what was
+    /// asked for. "wine-11.23 (Staging)" -> "Wine Staging 11.23 installed".
+    static func installedLine(versionOutput: String?) -> String {
+        guard let out = versionOutput, let v = WineVersion.parse(out) else { return "Wine installed" }
+        return (out.localizedCaseInsensitiveContains("staging") ? "Wine Staging " : "Wine ") + v.text + " installed"
+    }
 
     /// - version: `wine --version` output, nil if no Wine.
     /// - driverSHA: SHA-256 of its lib/wine/x86_64-unix/winemac.so.

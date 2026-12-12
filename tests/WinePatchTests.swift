@@ -132,6 +132,80 @@ struct WinePatchTests {
             expect(ic("/x.sh", bad) == "bash '/x.sh'", "terminal: an unsafe URL is not passed on (\(bad))")
         }
 
+        // Which file in a Gcenx release is the Wine Staging download.
+        // THE TRAP: on 2026-11-30 Gcenx renamed every file from
+        // wine-staging-<tag>-osx64.tar.xz to wine-staging-<tag>-macos-x64.tar.xz.
+        // The app matched the old name exactly, found no release, and its 11.16
+        // link was a 404: Install Wine and Update Wine broke for everyone.
+        let isDL = WineStatusCore.isStagingDownload
+        expect(isDL("wine-staging-11.23-macos-x64.tar.xz", "11.23"), "files: the new name counts (macos-x64)")
+        expect(isDL("wine-staging-11.16-osx64.tar.xz", "11.16"), "files: the old name still counts (osx64)")
+        expect(isDL("Wine-Staging-11.23-macOS-x64.tar.xz", "11.23"), "files: any case")
+        expect(isDL("wine-staging-11.22_1-macos-x64.tar.xz", "11.22_1"), "files: a Gcenx rebuild's tag")
+        expect(isDL("wine-staging-12.0-rc1-macos-x64.tar.xz", "12.0-rc1"), "files: a release candidate's own file")
+        expect(!isDL("wine-devel-11.23-macos-x64.tar.xz", "11.23"), "files: not wine-devel")
+        expect(!isDL("wine-stable-11.0-macos-x64.tar.xz", "11.0"), "files: not wine-stable")
+        expect(!isDL("wine-staging-11.23-macos-arm64.tar.xz", "11.23"), "files: not an arm64 build")
+        expect(!isDL("wine-staging-11.23-macos-x64.pkg", "11.23"), "files: not a .pkg")
+        expect(!isDL("wine-staging-11.16-macos-x64.tar.xz", "11.1"), "files: 11.1 is not 11.16")
+        expect(!isDL("wine-staging-12.0-rc1-macos-x64.tar.xz", "12.0"), "files: 12.0 does not take 12.0-rc1's file")
+        expect(!isDL("wine-staging-11.22-macos-x64.tar.xz", "11.23"), "files: another release's file")
+
+        // Gcenx's 11.23 release as it is on 2026-12-12: devel first, then staging.
+        let files23: [(name: String, url: String)] = [
+            ("wine-devel-11.23-macos-x64.tar.xz", "https://g/11.23/wine-devel-11.23-macos-x64.tar.xz"),
+            ("wine-staging-11.23-macos-x64.tar.xz", "https://g/11.23/wine-staging-11.23-macos-x64.tar.xz")]
+        expect(WineStatusCore.stagingDownload(tag: "11.23", files: files23)
+               == "https://g/11.23/wine-staging-11.23-macos-x64.tar.xz", "files: 11.23's staging file, not devel")
+        expect(WineStatusCore.stagingDownload(tag: "11.23", files: [files23[0]]) == nil,
+               "files: a release with only devel gives nothing")
+        // The whole route on Gcenx's list of 2026-12-12, newest first: 11.23
+        // (the fix built in) is installed, with no patch. With the old exact
+        // name nothing matched and this gave 11.16 plus a dead link.
+        let dec12 = ["11.23", "11.21", "11.20", "11.18", "11.17", "11.16"].compactMap { tag -> (tag: String, url: String)? in
+            let f = [("wine-devel-\(tag)-macos-x64.tar.xz", "https://g/\(tag)/d"),
+                     ("wine-staging-\(tag)-macos-x64.tar.xz", "https://g/\(tag)/s")]
+            return WineStatusCore.stagingDownload(tag: tag, files: f).map { (tag, $0) }
+        }
+        expect(dec12.count == 6, "install: every release on 2026-12-12 has a staging file found")
+        let t10 = WineStatusCore.updateTarget(releases: dec12)
+        expect(t10.version == v("11.23")! && !t10.patch && t10.url == "https://g/11.23/s",
+               "install: on 2026-12-12 a new user gets Wine Staging 11.23, the fix built in")
+        // The 11.16 link for the patch route (and offline) is the name that exists now.
+        expect(WineStatusCore.patchBaseURL.hasSuffix("/11.16/wine-staging-11.16-macos-x64.tar.xz"),
+               "install: the 11.16 link uses Gcenx's current file name")
+        expect(isDL((WineStatusCore.patchBaseURL as NSString).lastPathComponent, "11.16"),
+               "install: and that name is one the release list would find too")
+
+        // What Setup says once Wine is installed, from the new Wine itself.
+        let il = WineStatusCore.installedLine
+        expect(il("wine-11.23 (Staging)") == "Wine Staging 11.23 installed", "installed: names Staging and the version")
+        expect(il("wine-11.23 (Staging)\n") == "Wine Staging 11.23 installed", "installed: a trailing newline is fine")
+        expect(il("wine-12.0-rc1 (Staging)") == "Wine Staging 12.0-rc1 installed", "installed: a release candidate")
+        expect(il("wine-11.16") == "Wine 11.16 installed", "installed: a Wine that is not Staging")
+        expect(il(nil) == "Wine installed", "installed: no answer from Wine, no made-up version")
+        expect(il("command not found") == "Wine installed", "installed: an answer that is not a version")
+
+        // What each line of install-wine.sh shows while Wine installs.
+        let ip = WineStatusCore.installProgress
+        let dl = ip("######################                         42.0%", "Wine Staging 11.23")
+        expect(dl?.text == "Downloading Wine Staging 11.23… 42.0%" && dl?.fraction == 0.42,
+               "progress: curl's bar becomes the named download and its share")
+        expect(ip("####  42.0%", nil)?.text == "Downloading Wine… 42.0%", "progress: no name, just Wine")
+        expect(ip("#################################### 100.0%", "W")?.fraction == 1, "progress: 100% is the end")
+        expect(ip("Extracting…", "W").map { $0.text == "Extracting…" && $0.fraction == nil } == true,
+               "progress: extracting has no amount, so the bar moves")
+        expect(ip("Installing to /Applications/Wine Staging.app …", "W")?.fraction == nil,
+               "progress: installing has no amount either")
+        expect(ip("Finding the latest Wine Staging build for macOS…", nil)?.fraction == nil,
+               "progress: finding the build, a moving bar")
+        expect(ip("✅ Done! Wine Staging is installed: wine-11.23 (Staging)", "W")?.fraction == 1,
+               "progress: done fills the bar")
+        expect(ip("Wine build: wine-staging-11.23-macos-x64.tar.xz", "W") == nil, "progress: other lines change nothing")
+        expect(ip("   ", "W") == nil, "progress: an empty line changes nothing")
+        expect(WineStatusCore.percent(in: "#### 7.5%") == 7.5 && WineStatusCore.percent(in: "no number") == nil,
+               "progress: the percent is read from before the %")
+
         if failures > 0 { print("\(failures) FAILED"); exit(1) }
         print("All WinePatchCore tests passed.")
     }

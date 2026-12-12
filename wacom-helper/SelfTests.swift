@@ -394,6 +394,19 @@ func runSelfTestIfAsked() {
                 // The Wine line asks Wine its version off the main thread; give
                 // it a moment, so the picture shows the answer, not "Checking…".
                 if which == "Advanced" { RunLoop.main.run(until: Date().addingTimeInterval(3)) }
+                // For tests/run-tests.sh: one line of install-wine.sh's output,
+                // fed in as the install would, then what the Wine card shows:
+                // bar = hidden, moving (no amount known) or the percent.
+                if which == "Advanced", let line = env["SAIPP_SELFTEST_WINE_LINE"] {
+                    c.wineInstallName = env["SAIPP_SELFTEST_WINE_NAME"]
+                    c.handleWineLine(line)
+                    RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+                    let bar = c.wineCardBar
+                    let shown = bar == nil || bar!.isHidden ? "hidden"
+                        : bar!.isIndeterminate ? "moving" : String(Int((bar!.doubleValue * 100).rounded()))
+                    print("wineprogress bar=\(shown) button=\(c.wineActionBtn.isEnabled ? "on" : "off") "
+                          + "text=\(c.wineStatusLabel.stringValue)")
+                }
                 if which == "Advanced", env["SAIPP_SELFTEST_ADVANCED_REPORT"] != nil {
                     func infos(_ v: NSView) -> Int { (v is InfoButton ? 1 : 0) + v.subviews.reduce(0) { $0 + infos($1) } }
                     func on(_ b: NSButton) -> Int { b.state == .on ? 1 : 0 }

@@ -35,10 +35,13 @@ func fetchGcenxStagingReleases() -> [(tag: String, url: String)] {
           let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
     return list.compactMap { r in
         guard let tag = r["tag_name"] as? String,
-              let assets = r["assets"] as? [[String: Any]],
-              let a = assets.first(where: { ($0["name"] as? String) == "wine-staging-\(tag)-osx64.tar.xz" }),
-              let u = a["browser_download_url"] as? String else { return nil }
-        return (tag, u)
+              let assets = r["assets"] as? [[String: Any]] else { return nil }
+        let files = assets.compactMap { a -> (name: String, url: String)? in
+            guard let n = a["name"] as? String, let u = a["browser_download_url"] as? String else { return nil }
+            return (n, u)
+        }
+        // Which file is the one is decided in WineStatusCore (Gcenx renamed them once).
+        return WineStatusCore.stagingDownload(tag: tag, files: files).map { (tag, $0) }
     }
 }
 
@@ -65,6 +68,13 @@ extension SetupController {
         wineStatusLabel.lineBreakMode = .byWordWrapping
         wineStatusLabel.usesSingleLineMode = false
         card.body.addArrangedSubview(wineStatusLabel)
+        wineCardBar = NSProgressIndicator()
+        wineCardBar.style = .bar
+        wineCardBar.controlSize = .small
+        wineCardBar.minValue = 0; wineCardBar.maxValue = 1
+        wineCardBar.isHidden = true
+        wineCardBar.widthAnchor.constraint(equalToConstant: card.innerWidth).isActive = true
+        card.body.addArrangedSubview(wineCardBar)
         wineActionBtn = NSButton(title: "", target: self, action: #selector(wineActionTapped))
         wineActionBtn.bezelStyle = .rounded
         wineActionBtn.controlSize = .small
@@ -72,6 +82,35 @@ extension SetupController {
         card.body.addArrangedSubview(wineActionBtn)
         refreshWineSection()
         return card
+    }
+
+    /// Progress of finding or installing Wine, in both places it can be
+    /// watched from: Setup's Wine row and the Wine card here. `fraction` nil:
+    /// busy, amount not known, so the bar moves on its own.
+    ///
+    /// THE TRAP: Update Wine is pressed HERE, but the download's bar was only
+    /// on the Setup tab. This card said "Looking for the newest Wine…" over a
+    /// greyed-out button for the whole download and looked frozen (2026-12-12).
+    func showWineProgress(_ text: String, fraction: Double?) {
+        wineLabel?.stringValue = text
+        if let f = fraction { wineBar?.value = CGFloat(f) }
+        guard wineStatusLabel != nil, wineCardBar != nil else { return }
+        wineStatusLabel.stringValue = text
+        wineCardBar.isHidden = false
+        if let f = fraction {
+            wineCardBar.stopAnimation(nil)
+            wineCardBar.isIndeterminate = false
+            wineCardBar.doubleValue = f
+        } else {
+            wineCardBar.isIndeterminate = true
+            wineCardBar.startAnimation(nil)
+        }
+        wineActionBtn.isEnabled = false
+        applyLayout()
+    }
+    func endWineProgress() {
+        wineCardBar?.stopAnimation(nil)
+        wineCardBar?.isHidden = true
     }
 
     /// `wine --version` takes a moment under Rosetta, so off the main thread.
@@ -84,6 +123,9 @@ extension SetupController {
     }
 
     private func showWineState(_ state: WineFixState, _ ver: String?) {
+        // An install running: its progress stays on screen until it ends.
+        if wineProc != nil { return }
+        endWineProgress()
         let name = ver ?? "Wine"
         var text = "", button: String? = nil
         switch state {
@@ -143,7 +185,7 @@ extension SetupController {
             return
         }
         wineActionBtn.isEnabled = false
-        wineStatusLabel.stringValue = "Looking for the newest Wine…"
+        showWineProgress("Looking for the newest Wine…", fraction: nil)
         DispatchQueue.global(qos: .userInitiated).async {
             let target = wineInstallTarget()
             let current = wineBin().flatMap(wineVersionString).flatMap(WineVersion.parse)
@@ -166,7 +208,7 @@ extension SetupController {
         }
         let a = NSAlert()
         a.messageText = older ? "Install an older Wine with the fix?" : "Update Wine?"
-        a.informativeText = "This installs \(what). It is a download of about 190 MB.\n\n"
+        a.informativeText = "This installs \(what). It is a download of about 230 MB.\n\n"
             + "Your current Wine goes to the Trash, so you can put it back. "
             + "Your SAI, licence, brushes and settings stay as they are."
         a.addButton(withTitle: "Update Wine")
@@ -185,7 +227,7 @@ extension SetupController {
             if t.patch, let wine = wineBin() { syncWineMacDriver(wine, wantPatched: true) }
             self?.refreshWineSection()
         }
-        installWineInApp(url: t.url)
+        installWineInApp(url: t.url, name: "Wine Staging \(t.version.text)")
     }
 }
 

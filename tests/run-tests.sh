@@ -265,6 +265,81 @@ swiftc -o "$WORK/winepatch-tests" "$REPO/wacom-helper/WinePatchCore.swift" "$REP
 "$WORK/winepatch-tests"
 
 echo ""
+echo "== install-wine.sh: finds Gcenx's Wine Staging and says what it installed =="
+# Run for real, with a stand-in curl: one that answers the release list from a
+# file and "downloads" a small tarball holding a Wine that prints its version.
+# THE TRAP: on 2026-11-30 Gcenx renamed wine-staging-<tag>-osx64.tar.xz to
+# ...-macos-x64.tar.xz, the script looked for osx64 only, and found nothing.
+# Also checked: wine-devel, listed first in each release, is never taken.
+IW="$WORK/installwine"; iw_fail=0
+mkdir -p "$IW/bin" "$IW/pkg/Wine Staging.app/Contents/Resources/wine/bin"
+cat > "$IW/bin/curl" <<'FAKECURL'
+#!/bin/bash
+out=""; url=""
+while [ $# -gt 0 ]; do
+  case "$1" in -o) out="$2"; shift 2 ;; -*) shift ;; *) url="$1"; shift ;; esac
+done
+echo "$url" >> "$IW_LOG"
+if [ -n "$out" ]; then cp "$IW_TARBALL" "$out"; else cat "$IW_RELEASES"; fi
+FAKECURL
+chmod +x "$IW/bin/curl"
+printf '#!/bin/sh\necho "wine-11.23 (Staging)"\n' > "$IW/pkg/Wine Staging.app/Contents/Resources/wine/bin/wine"
+chmod +x "$IW/pkg/Wine Staging.app/Contents/Resources/wine/bin/wine"
+( cd "$IW/pkg" && tar -cJf "$IW/wine.tar.xz" "Wine Staging.app" )
+gh_dl="https://github.com/Gcenx/macOS_Wine_builds/releases/download"
+iw_list() {   # one release per tag, devel before staging, as Gcenx lists them; $1 = file suffix
+  local suffix="$1"; shift
+  for t in "$@"; do
+    printf '{"tag_name":"%s","assets":[{"browser_download_url":"%s/%s/wine-devel-%s-%s"},' "$t" "$gh_dl" "$t" "$t" "$suffix"
+    printf '{"browser_download_url":"%s/%s/wine-staging-%s-%s"}]}\n' "$gh_dl" "$t" "$t" "$suffix"
+  done
+}
+iw_run() {    # $1 = case name; the rest is passed to env
+  local c="$1"; shift
+  rm -rf "$IW/$c"; mkdir -p "$IW/$c"; : > "$IW/$c/curl.log"
+  env "$@" IW_LOG="$IW/$c/curl.log" IW_TARBALL="$IW/wine.tar.xz" WINE_DEST="$IW/$c/Wine Staging.app" \
+    PATH="$IW/bin:$PATH" bash "$REPO/install-wine.sh" > "$IW/$c/out.txt" 2>&1
+}
+# Gcenx's list on 2026-12-12: the new names only.
+iw_list macos-x64.tar.xz 11.23 11.21 11.16 > "$IW/dec12.json"
+iw_run newnames IW_RELEASES="$IW/dec12.json" && rc=0 || rc=$?
+[ "$rc" = 0 ] && echo "  ok   install-wine: the new names, the install finishes" \
+  || { echo "  FAIL install-wine: the new names: exit $rc"; sed 's/^/        /' "$IW/newnames/out.txt"; iw_fail=1; }
+grep -q '^Wine build: wine-staging-11.23-macos-x64.tar.xz$' "$IW/newnames/out.txt" \
+  && echo "  ok   install-wine: says which file it downloads (11.23, staging)" \
+  || { echo "  FAIL install-wine: no 'Wine build: wine-staging-11.23-macos-x64.tar.xz' line"; iw_fail=1; }
+grep -q "^$gh_dl/11.23/wine-staging-11.23-macos-x64.tar.xz$" "$IW/newnames/curl.log" \
+  && ! grep -q 'wine-devel' "$IW/newnames/curl.log" \
+  && echo "  ok   install-wine: downloads 11.23's staging file, never devel" \
+  || { echo "  FAIL install-wine: downloaded: $(tr '\n' ' ' < "$IW/newnames/curl.log")"; iw_fail=1; }
+grep -q 'Wine Staging is installed: wine-11.23 (Staging)$' "$IW/newnames/out.txt" \
+  && echo "  ok   install-wine: says what was installed, from the new Wine itself" \
+  || { echo "  FAIL install-wine: no 'installed: wine-11.23 (Staging)' line"; iw_fail=1; }
+[ -x "$IW/newnames/Wine Staging.app/Contents/Resources/wine/bin/wine" ] \
+  && echo "  ok   install-wine: the app is where it was told to go" \
+  || { echo "  FAIL install-wine: no Wine Staging.app in place"; iw_fail=1; }
+# Before the rename: the old names still work.
+iw_list osx64.tar.xz 11.21 11.16 > "$IW/nov.json"
+iw_run oldnames IW_RELEASES="$IW/nov.json" || true
+grep -q '^Wine build: wine-staging-11.21-osx64.tar.xz$' "$IW/oldnames/out.txt" \
+  && echo "  ok   install-wine: the old osx64 names are still found" \
+  || { echo "  FAIL install-wine: the old osx64 names: $(grep 'Wine build' "$IW/oldnames/out.txt")"; iw_fail=1; }
+# The app's choice (WINE_URL) wins, and is named too; the list is not read.
+iw_run chosen IW_RELEASES="$IW/dec12.json" WINE_URL="$gh_dl/11.16/wine-staging-11.16-macos-x64.tar.xz" || true
+grep -q '^Wine build: wine-staging-11.16-macos-x64.tar.xz$' "$IW/chosen/out.txt" \
+  && [ "$(cat "$IW/chosen/curl.log")" = "$gh_dl/11.16/wine-staging-11.16-macos-x64.tar.xz" ] \
+  && echo "  ok   install-wine: WINE_URL is downloaded as given, and named" \
+  || { echo "  FAIL install-wine: WINE_URL: $(tr '\n' ' ' < "$IW/chosen/curl.log")"; iw_fail=1; }
+# A list with no staging file at all: stop and say what to download by hand.
+printf '{"tag_name":"11.23","assets":[{"browser_download_url":"%s/11.23/wine-devel-11.23-macos-x64.tar.xz"}]}\n' "$gh_dl" > "$IW/devel.json"
+iw_run nostaging IW_RELEASES="$IW/devel.json" && rc=0 || rc=$?
+[ "$rc" != 0 ] && grep -q "wine-staging-…-macos-x64.tar.xz" "$IW/nostaging/out.txt" \
+  && [ ! -e "$IW/nostaging/Wine Staging.app" ] \
+  && echo "  ok   install-wine: no staging build, it stops and names the file to get" \
+  || { echo "  FAIL install-wine: with devel only: exit $rc"; iw_fail=1; }
+[ "$iw_fail" = 0 ] || exit 1
+
+echo ""
 echo "== Swift core (EncoderCore.swift) =="
 swiftc -o "$WORK/encoder-tests" "$REPO/timelapse-encoder/EncoderCore.swift" "$REPO/tests/EncoderTests.swift"
 "$WORK/encoder-tests"
@@ -1857,6 +1932,22 @@ echo "$out" | grep -q '^advanced cards=5 dev=shown info=8 kofi=1 kofilast=1 devm
   || { echo "  FAIL advanced: with everything changed: $out"; adv_fail=1; }
 [ -s "$ADV/adv-light.png" ] && [ -s "$ADV/adv-dark.png" ] \
   && echo "  ok   advanced: drawn light and dark" || { echo "  FAIL advanced: the tab was not drawn"; adv_fail=1; }
+# The Wine card shows an install's progress itself, as install-wine.sh prints it.
+# THE TRAP: Update Wine is pressed in this card, the bar was only on Setup, and
+# the card sat on "Looking for the newest Wine…" for the whole download.
+wine_line() {
+  SAIPP_CONFIG_DIR="$ADV/cfg" SAIPP_SELFTEST_TAB_PNG=Advanced SAIPP_SELFTEST_WINE_LINE="$1" \
+    SAIPP_SELFTEST_WINE_NAME="Wine Staging 11.23" SAIPP_SELFTEST_PNG_OUT="$ADV/wine" \
+    "$WORK/helper-lib" 2>/dev/null | grep '^wineprogress ' | head -1
+}
+out=$(wine_line "######################                         42.0%")
+[ "$out" = "wineprogress bar=42 button=off text=Downloading Wine Staging 11.23… 42.0%" ] \
+  && echo "  ok   advanced: the Wine card shows the download, named, with its bar at 42%" \
+  || { echo "  FAIL advanced: Wine card during the download: $out"; adv_fail=1; }
+out=$(wine_line "Extracting…")
+[ "$out" = "wineprogress bar=moving button=off text=Extracting…" ] \
+  && echo "  ok   advanced: while extracting, the bar moves on its own" \
+  || { echo "  FAIL advanced: Wine card while extracting: $out"; adv_fail=1; }
 # Developer mode is taller than a laptop screen. THE TRAP: the window grew
 # past the screen and the log ran off the bottom, out of reach. The window
 # stops at the screen (a 600 pt one stands in here) and the tab scrolls.
