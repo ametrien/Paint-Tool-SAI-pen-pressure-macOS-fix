@@ -229,8 +229,8 @@ both work for pen pressure. For the timelapse, Alpha.2026.07.27 and Alpha.2026.1
 <details>
 <summary><b>SAI stops reacting after I switch apps</b></summary>
 
-That's Wine's macOS driver. The app wakes SAI when you come back (**Auto-wake** on the Setup tab).
-If it still sticks, press **⌃⌥⌘Space** or use the pen icon in the menu bar → *Wake SAI*.
+That's Wine's macOS driver. The app wakes SAI when you come back (**Wake SAI by itself** on the
+Setup tab). If it still sticks, press **⌃⌥⌘Space** or use the pen icon in the menu bar → *Wake SAI*.
 
 </details>
 
@@ -474,16 +474,16 @@ what did not work.
 Seven tabs, one window. Tap a tab's name below for what it does.
 
 <p align="center">
-  <a href="docs/assets/screenshots/all-tabs.png"><img src="docs/assets/screenshots/all-tabs.png" alt="All seven tabs. Top row: Setup, with Launch and Wake SAI; Pen, with pressure levels, pen feel presets, the curve and two more feel sliders, and Test pen; Keys, with what each Option and Command key sends; Recording, with the timelapse switches and save folder. Bottom row: Videos, a grid of drawings with a bar for the selection; Statistics, with the total, days drawn, average day and streak for the month, and a bar for each day; Advanced, with developer mode, automatic updates, sharp text on Retina screens, the Language menu with the font in use, the Wine in use and Brushes & textures." width="100%"></a>
+  <a href="docs/assets/screenshots/all-tabs.png"><img src="docs/assets/screenshots/all-tabs.png" alt="All seven tabs, each made of cards. Top row: Setup, with Launch SAI with Pressure, Wake SAI and Wake SAI by itself; Pen, with pressure levels, the pen feel preset, the Fine tuning sliders with their plot, and Test pen; Keys, with what each Option and Command key sends and the Try a key box; Recording, with the timelapse switches, video quality, what has been recorded and the save folder. Bottom row: Videos, a drawing as a still with the bar for the selection; Statistics, in the Calendar view, with the year's total, days drawn, average day and streak, and every day of 2026 as a coloured square; Advanced, with General, Display, Wine and Other cards." width="100%"></a>
 </p>
 
 <details>
 <summary><b>Setup</b>: start SAI, install, update, problem report</summary>
 
-<p align="center"><a href="docs/assets/screenshots/setup.png"><img src="docs/assets/screenshots/setup.png" alt="The Setup tab: Launch SAI with Pressure, the setup check, Wake SAI, Auto-wake, Show all steps, Copy problem report and More." width="70%"></a></p>
+<p align="center"><a href="docs/assets/screenshots/setup.png"><img src="docs/assets/screenshots/setup.png" alt="The Setup tab: All set, Launch SAI with Pressure, then a While SAI is open card with Wake SAI and Wake SAI by itself, then Show all steps, Copy problem report, More, and the version, up to date." width="70%"></a></p>
 
-- **Launch SAI with Pressure** starts SAI with the bridge in place. **Wake SAI** and **Auto-wake**
-  bring SAI back when it stops reacting after you switch apps.
+- **Launch SAI with Pressure** starts SAI with the bridge in place. **Wake SAI** and
+  **Wake SAI by itself** bring SAI back when it stops reacting after you switch apps.
 - **Show all steps** lists what SAI needs: Wine, your SAI folder, SAI installed into Wine, the
   pressure bridge, your licence (optional) and the Input Monitoring permission. Each has its own
   fix button, and **Set up everything automatically** does them in order.
@@ -499,7 +499,7 @@ It does not download SAI or a licence for you: you point it at a SAI folder you 
 <summary><b>Pen</b>: pressure levels, pen feel, Test pen</summary>
 
 <p align="center">
-  <a href="docs/assets/screenshots/pen.png"><img src="docs/assets/screenshots/pen.png" alt="The Pen tab: pressure levels, the pen feel preset, the pen feel curve with its plot, Ignore light touch, Full width at, and the Test pen button." width="49%"></a>
+  <a href="docs/assets/screenshots/pen.png"><img src="docs/assets/screenshots/pen.png" alt="The Pen tab in three cards: Pressure, with pressure levels and the pen feel preset; Fine tuning, with Curve, Light touch and Full width at beside a plot of the result; and Test, with the Test pen button." width="49%"></a>
   <a href="docs/assets/screenshots/pen-test.png"><img src="docs/assets/screenshots/pen-test.png" alt="The Pen tab during Test pen: a sending bar at 1549 of 4095 and a receiving bar showing packets and the peak that reached SAI." width="49%"></a><br>
   <sub>Left: the Pen tab. Right: the same tab with Test pen running.</sub>
 </p>
@@ -510,7 +510,7 @@ How the pen feels in SAI. Pen feel changes apply instantly, without restarting S
   SAI reads this when it starts, so quit and reopen SAI after changing it.
 - **Pen feel:** presets named by what you are doing (*Normal*, *Light hand*, *Inking*, *Painting*,
   *Heavy hand*), and up to three profiles of your own, saved, renamed and deleted from the same menu.
-- **Pen feel curve**, **Ignore light touch** and **Full width at** fine-tune a preset. The small
+- **Fine tuning:** **Curve**, **Light touch** and **Full width at** adjust a preset. The small
   plot shows the result.
 - **Test pen** shows two bars: what the app sends, and what actually arrives on SAI's side of the
   bridge. If the first moves and the second stays flat, the app tells you what to press.
@@ -536,23 +536,23 @@ SAI reads these when it starts, so a change applies the next time SAI opens.
 <details>
 <summary><b>Recording</b>: the timelapse settings</summary>
 
-<p align="center"><a href="docs/assets/screenshots/recording.png"><img src="docs/assets/screenshots/recording.png" alt="The Recording tab: Record a timelapse while I draw, Record every stroke separately, Video quality set to Standard (1024 px), and the folder videos are saved to." width="70%"></a></p>
+<p align="center"><a href="docs/assets/screenshots/recording.png"><img src="docs/assets/screenshots/recording.png" alt="The Recording tab: Record a timelapse while I draw, Every stroke separately, Video quality set to Standard (1024 px), a Now card saying nothing is recorded yet, and the folder videos are saved to." width="70%"></a></p>
 
 Tick **Record a timelapse while I draw**, choose where videos are saved, and draw. The video is
-made when SAI closes. **Record every stroke separately** gives more detail, at the cost of drawing
+made when SAI closes. **Every stroke separately** gives more detail, at the cost of drawing
 feeling slower. **Video quality** is Standard (1024 px) or High (2048 px): High keeps fine lines
 sharper, and the videos are larger.
 
-A line under the settings names your SAI build and says whether recording works with it. It
-records the canvas, not the screen: no panels, no cursor, no zooming, and no sound. Changes
-apply the next time SAI starts.
+The **Now** card shows what has been recorded, names your SAI build and says whether recording
+works with it. It records the canvas, not the screen: no panels, no cursor, no zooming, and no
+sound. Changes apply the next time SAI starts.
 
 </details>
 
 <details>
 <summary><b>Videos</b>: one video per drawing</summary>
 
-<p align="center"><a href="docs/assets/screenshots/videos.png"><img src="docs/assets/screenshots/videos.png" alt="The Videos tab: a grid of drawings as stills, and the bar under it with Play, Export, Show in Finder and Delete." width="70%"></a></p>
+<p align="center"><a href="docs/assets/screenshots/videos.png"><img src="docs/assets/screenshots/videos.png" alt="The Videos tab: a drawing shown as a still, with its sessions, frames, size and date, and the bar under the grid with Play, Export, Show in Finder and Delete." width="70%"></a></p>
 
 One video per drawing, even when you work on it over several evenings, shown as a grid of stills.
 Hover over a still to play it, double-click to open it.
@@ -591,7 +591,7 @@ How much you draw, counted while SAI is the app in front, whether or not you rec
 <p align="center">
   <a href="docs/assets/screenshots/statistics-hours.png"><img src="docs/assets/screenshots/statistics-hours.png" alt="The Hours view: drawing time by hour of the day over the last 30 days, mostly in the evening and at night, around 22:00." width="32%"></a>
   <a href="docs/assets/screenshots/statistics-weekdays.png"><img src="docs/assets/screenshots/statistics-weekdays.png" alt="The Weekdays view: the average drawing time for each day of the week, highest on Saturday with 4 h 11." width="32%"></a>
-  <a href="docs/assets/screenshots/statistics-calendar.png"><img src="docs/assets/screenshots/statistics-calendar.png" alt="The Calendar view: every day of 2026 as a square, coloured from none to 2 h or more, with hours per month, and the day pointed at shown below: Thursday, 19 November, 12 min, 695 strokes, 1 session, 08:44 to 08:56." width="32%"></a>
+  <a href="docs/assets/screenshots/statistics-calendar.png"><img src="docs/assets/screenshots/statistics-calendar.png" alt="The Calendar view: every day of 2026 as a square, coloured from none to 2 h or more, with hours per month and 572 h this year, and the day pointed at shown below: Saturday, 12 December, 2 h 42 min, 11,617 strokes, 3 sessions, 15:54 to 19:21." width="32%"></a>
 </p>
 
 - **Export CSV…** saves every day as a row for a spreadsheet: strokes, drawing and pen time,
@@ -608,7 +608,7 @@ time, not what you drew or in which canvas.
 <details>
 <summary><b>Advanced</b>: updates, Retina, language, Wine, developer mode</summary>
 
-<p align="center"><a href="docs/assets/screenshots/advanced.png"><img src="docs/assets/screenshots/advanced.png" alt="The Advanced tab: Developer mode, Install updates automatically, Sharp text on Retina screens, the Language menu with the font in use, the Wine in use and Brushes & textures." width="70%"></a></p>
+<p align="center"><a href="docs/assets/screenshots/advanced.png"><img src="docs/assets/screenshots/advanced.png" alt="The Advanced tab in four cards: General, with Install updates automatically, Brushes and textures, and Developer mode; Display, with Sharp text on Retina screens and the Language menu with the font in use; Wine, naming Wine 11.23 with the fix built in; and Other, with a Ko-fi button." width="70%"></a></p>
 
 - **Install updates automatically**, never while SAI is open.
 - **Display › Sharp text on Retina screens:** SAI at your screen's full resolution

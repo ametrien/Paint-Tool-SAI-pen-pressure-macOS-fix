@@ -155,7 +155,7 @@ pkill -f wtprobe.exe
 ## SAI stops responding to clicks after switching apps
 
 A Wine focus bug, not a pressure one. The app wakes SAI by itself when you come back to it
-(*Auto-wake* on the Setup tab). If it still sticks, press **⌃⌥⌘Space**, or use **Wake SAI** in
+(*Wake SAI by itself* on the Setup tab). If it still sticks, press **⌃⌥⌘Space**, or use **Wake SAI** in
 the setup window or the pen icon in the menu bar.
 
 ## Drawing lags with Sharp text on Retina screens

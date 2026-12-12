@@ -116,7 +116,7 @@ How hard you have to press is a matter of taste, and of how the day is going for
 | **Heavy hand** | control for people who press hard |
 
 Each is a starting point. Three sliders adjust it: the **curve** (lower is softer, 0 means no
-pressure at all), **Ignore light touch**, and **Full width at**, for full width without pressing
+pressure at all), **Light touch**, and **Full width at**, for full width without pressing
 all the way. Save the result as one of up to three profiles of your own. Everything applies
 instantly, without restarting SAI, and it works on top of SAI's own brush settings rather than
 replacing them.
@@ -159,7 +159,7 @@ font engine, which does not support these fonts yet.
 </p>
 
 Recording is built in and on by default. It takes a frame **each time the pen rests**, so a long
-session becomes a couple of minutes of video. *Record every stroke separately* takes one right
+session becomes a couple of minutes of video. *Every stroke separately* takes one right
 after every stroke instead, for more detail, at the cost of drawing feeling a little slower.
 
 The difference from screen recording is what it reads. Rather than photographing the window, it

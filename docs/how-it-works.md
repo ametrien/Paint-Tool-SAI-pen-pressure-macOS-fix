@@ -67,7 +67,7 @@ That is possible because of where the bridge already lives. `wintab32.dll` is lo
 debugger, a permission prompt, or a second process. Being the tablet driver also means a finished
 stroke is a fact we are told, not one guessed at from mouse movement. By default a frame is taken
 once the pen has rested for a second, because reading the canvas mid-stroke made SAI fall behind
-the pen; *Record every stroke separately* takes one right after each stroke instead.
+the pen; *Every stroke separately* takes one right after each stroke instead.
 
 SAI stores the canvas as a pyramid of 256×256 tiles, one level per zoom step. The reader walks the
 smallest level still larger than the target size, stitches the tiles into a single image, and hashes
@@ -147,7 +147,7 @@ rounded away becomes visible as stroke width wobbling. It looks like the tool go
 it did.
 
 **Pen feel** is applied on our side, before a sample is sent, so it needs no restart. It is three
-numbers. *Ignore light touch* and *Full width at* cut a window out of the pressure range first,
+numbers. *Light touch* and *Full width at* cut a window out of the pressure range first,
 and that window is stretched back to the full range; then the *curve* bends it. In that order,
 the window means the same thing whatever the curve. The presets and your profiles are just named
 sets of the three, and the plot in the Pen tab is drawn by the same function the pen goes
