@@ -658,6 +658,19 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
                 info: "The macOS permission that lets this app read the tablet's pressure.\n\n"
                     + "Ask again clears this app's own entry in that list, so macOS asks once more. "
                     + "Every build of this app has its own entry, so old ones can pile up there."),
+            // Finder's pictures of .sai2 files (quicklook/). Optional, so ⚪️ and
+            // never ❌: drawing does not need it. The green check comes from a
+            // real test, a thumbnail of a made-up drawing asked for in the
+            // background (FinderPreview.swift); ok only reads the last answer,
+            // because this runs every second.
+            Req(title: "Finder previews", detail: "Checking…", fixTitle: "Repair…",
+                ok: { FinderPreviewStatus.shared.row.ok },
+                fix: { [weak self] in self?.repairFinderPreview() }, required: false,
+                dynamicDetail: { FinderPreviewStatus.shared.row.detail },
+                info: "Your SAI drawings show their pictures in Finder: as the icon of each .sai2 file, "
+                    + "and bigger when you select one and press the space bar.\n\n"
+                    + "The check is real: the app asks macOS for the picture of a small test drawing.\n\n"
+                    + "The picture is the small one SAI saves in each file, so a big preview looks soft."),
         ]
     }
 
@@ -668,6 +681,9 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
         reqs = makeReqs()
         buildWindow()
         refresh()
+        // Finder's .sai2 previews: tested in the background, the row turns
+        // green (or says why not) when the answer is in.
+        FinderPreviewStatus.shared.update(force: true) { [weak self] in self?.refresh() }
         announceUpdateIfJustUpdated()
         // The bridge is asserted when Launch is pressed — but SAI can be started
         // without ever pressing it (a .command launcher, Wine directly), and a
@@ -754,6 +770,9 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
 
     func applicationDidBecomeActive(_ note: Notification) {
         refresh()                                                          // re-check when refocused
+        // Back from System Settings, perhaps, where the previews can be turned
+        // off and on. At most every ten seconds; the next refresh shows it.
+        FinderPreviewStatus.shared.update()
         // Back from installing Rosetta by hand, perhaps: look at Wine again,
         // but only while the last look found it unable to start.
         if let w = wineBin(), g_wineStart.problem(for: w) != nil, !rosettaInstalling {

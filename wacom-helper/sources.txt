@@ -27,6 +27,8 @@ wacom-helper/ReportCore.swift
 wacom-helper/Licence.swift
 wacom-helper/LicenceMask.swift
 wacom-helper/SetupUI.swift
+wacom-helper/FinderPreviewCore.swift
+wacom-helper/FinderPreview.swift
 wacom-helper/SetupWindow.swift
 wacom-helper/PenUI.swift
 wacom-helper/PenViews.swift

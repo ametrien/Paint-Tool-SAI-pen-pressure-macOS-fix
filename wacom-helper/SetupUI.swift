@@ -685,6 +685,13 @@ extension SetupController {
     /// to three times, and the first start in a prefix Wine never ran in builds
     /// the prefix, which takes about a minute: on the main thread that was a
     /// frozen window, with no sign anything was happening.
+    /// The Finder previews row's Repair: register the app's Quick Look
+    /// extensions again and switch them on (FinderPreview.swift).
+    @objc func repairFinderPreview() {
+        FinderPreviewStatus.shared.repair { [weak self] in self?.refresh() }
+        refresh()                                                          // shows "Repairing…"
+    }
+
     @objc func repairBridge() {
         guard let wine = wineBin() else {
             alertUser("Install Wine first. The bridge lives inside the Wine prefix."); return

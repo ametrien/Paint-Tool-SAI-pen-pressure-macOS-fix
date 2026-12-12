@@ -95,6 +95,63 @@ chmod +x "$APP/Contents/Resources/sai-timelapse-encoder"
 # in the repository (Flaticon's licence), so the build does not redraw it.
 cp "$REPO/icon/AppIcon.icns"        "$APP/Contents/Resources/AppIcon.icns"
 
+# Finder's icons and the space bar preview for .sai2 files (quicklook/): two
+# Quick Look extensions in Contents/PlugIns. macOS picks them up from the app
+# itself, so nobody installs anything else. The type they answer for is
+# declared in Info.plist below (SAI2_UTI); the standalone Quick Look app
+# declares the same one, so having both installed is harmless.
+SAI2_UTI="io.github.ametrien.sai2"
+QL_TARGET_ARCHS="$(uname -m)"
+[ "${UNIVERSAL:-1}" = "1" ] && QL_TARGET_ARCHS="x86_64 arm64"
+build_appex() {  # name, source, principal class, extension point, extra attributes
+  local name="$1" X="$APP/Contents/PlugIns/$1.appex/Contents" slices=() arch
+  mkdir -p "$X/MacOS"
+  for arch in $QL_TARGET_ARCHS; do
+    # -e _NSExtensionMain: an extension has no main of its own, Foundation's
+    # NSExtensionMain runs it.
+    swiftc -O -target "$arch-apple-macos12.0" -parse-as-library -application-extension \
+      -module-name "$name" -Xlinker -e -Xlinker _NSExtensionMain \
+      -o "$X/MacOS/.$name-$arch" "$REPO/quicklook/Sai2Thumb.swift" "$REPO/quicklook/$2"
+    slices+=("$X/MacOS/.$name-$arch")
+  done
+  lipo -create -output "$X/MacOS/$name" "${slices[@]}"
+  rm -f "${slices[@]}"
+  cat > "$X/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>$name</string>
+  <key>CFBundleDisplayName</key><string>SAI2 $name</string>
+  <key>CFBundleIdentifier</key><string>$BUNDLE_ID.$name</string>
+  <key>CFBundleVersion</key><string>$VERSION</string>
+  <key>CFBundleShortVersionString</key><string>$VERSION</string>
+  <key>CFBundlePackageType</key><string>XPC!</string>
+  <key>CFBundleExecutable</key><string>$name</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>NSExtension</key>
+  <dict>
+    <key>NSExtensionPointIdentifier</key><string>$4</string>
+    <key>NSExtensionPrincipalClass</key><string>$3</string>
+    <key>NSExtensionAttributes</key>
+    <dict>
+      <key>QLSupportedContentTypes</key><array><string>$SAI2_UTI</string></array>
+      $5
+    </dict>
+  </dict>
+</dict>
+</plist>
+PLIST
+}
+# The Setup row's test drawing: the app asks macOS for its thumbnail to show
+# that the previews work (wacom-helper/FinderPreview.swift). It is the
+# made-up four-colour test file, nobody's drawing.
+cp "$REPO/tests/fixtures/sai2-thumb.sai2" "$APP/Contents/Resources/preview-check.sai2"
+echo "Building the .sai2 Quick Look extensions ($QL_TARGET_ARCHS)..."
+build_appex Thumbnail Thumbnail.swift ThumbnailProvider com.apple.quicklook.thumbnail ""
+build_appex Preview   Preview.swift   PreviewProvider   com.apple.quicklook.preview \
+  "<key>QLIsDataBasedPreview</key><true/>"
+
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -115,6 +172,16 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <!-- shown in the permission prompts -->
   <key>NSInputMonitoringUsageDescription</key>
   <string>Reads pen pressure from your drawing tablet to send it to SAI.</string>
+  <!-- what a .sai2 file is, so the Quick Look extensions can say they read
+       it. Imported, not exported: the format is SAI's, not ours. -->
+  <key>UTImportedTypeDeclarations</key>
+  <array><dict>
+    <key>UTTypeIdentifier</key><string>$SAI2_UTI</string>
+    <key>UTTypeDescription</key><string>PaintTool SAI Ver.2 canvas</string>
+    <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+    <key>UTTypeTagSpecification</key>
+    <dict><key>public.filename-extension</key><array><string>sai2</string></array></dict>
+  </dict></array>
 </dict>
 </plist>
 PLIST
@@ -137,11 +204,20 @@ if [ -z "${SIGN_ID:-}" ]; then
              | awk -F'"' '/^ *[0-9]+\)/ { print $2; exit }')"
   [ -n "$SIGN_ID" ] && echo "Found a signing identity; using it (SIGN_ID=- forces ad-hoc)."
 fi
-if [ -n "${SIGN_ID:-}" ] && [ "$SIGN_ID" != "-" ]; then
-  echo "Signing with identity: $SIGN_ID"
-  codesign --force --deep --sign "$SIGN_ID" "$APP"
+#
+# The Quick Look extensions are signed first, each on its own with the sandbox
+# entitlement, and the app after them WITHOUT --deep. `--deep` re-signs every
+# bundle inside the app with the app's own (empty) entitlements, which takes
+# the sandbox away, and Quick Look then ignores both extensions without a word.
+SIGN_AS="${SIGN_ID:--}"
+for x in "$APP"/Contents/PlugIns/*.appex; do
+  codesign --force --sign "$SIGN_AS" --entitlements "$REPO/quicklook/QuickLook.entitlements" "$x"
+done
+if [ "$SIGN_AS" != "-" ]; then
+  echo "Signing with identity: $SIGN_AS"
+  codesign --force --sign "$SIGN_AS" "$APP"
 else
-  codesign --force --deep --sign - "$APP" 2>/dev/null || true
+  codesign --force --sign - "$APP" 2>/dev/null || true
   echo "Signed ad-hoc — macOS will NOT prompt for Input Monitoring; add the app by hand."
 fi
 

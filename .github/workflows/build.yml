@@ -66,6 +66,22 @@ jobs:
           test -f "$APP/Contents/Resources/AppIcon.icns"
           /usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP/Contents/Info.plist" | grep -qx "SAIPenPressure"
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist"
+          # Finder's .sai2 icons and preview: both Quick Look extensions, for
+          # both kinds of Mac, each with the sandbox entitlement. Quick Look
+          # skips an extension without it and says nothing, so a signing
+          # change that drops it (codesign --deep does) would only show as
+          # blank icons on someone's Mac.
+          for x in Thumbnail Preview; do
+            X="$APP/Contents/PlugIns/$x.appex"
+            ARCHS="$(lipo -archs "$X/Contents/MacOS/$x")"
+            echo "$x: $ARCHS"
+            echo "$ARCHS" | grep -qw x86_64
+            echo "$ARCHS" | grep -qw arm64
+            codesign -d --entitlements - "$X" 2>/dev/null | grep -q com.apple.security.app-sandbox
+            /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$X/Contents/Info.plist" | grep -qx "app.saipenpressure.mac.$x"
+          done
+          test -f "$APP/Contents/Resources/preview-check.sai2"   # the Setup row tests with it
+          /usr/libexec/PlistBuddy -c "Print :UTImportedTypeDeclarations:0:UTTypeIdentifier" "$APP/Contents/Info.plist" | grep -qx "io.github.ametrien.sai2"
 
       # The self-update replaces this app with a download, and the only thing
       # standing between "arrived whole" and "arrived tampered with" is
@@ -93,6 +109,15 @@ jobs:
             exit 1
           fi
           echo "ok   a modified resource breaks the seal, as the updater relies on"
+          # 3. the same for the Quick Look extensions: they are signed on their
+          #    own (make-app.sh), so check the app's seal still covers them
+          rm -rf "$T"; cp -R "$APP" "$TAMPER/"
+          printf 'TAMPERED' >> "$T/Contents/PlugIns/Thumbnail.appex/Contents/MacOS/Thumbnail"
+          if codesign --verify --strict "$T" 2>/dev/null; then
+            echo "FAIL the signature still verifies after a Quick Look extension was modified"
+            exit 1
+          fi
+          echo "ok   a modified Quick Look extension breaks the seal too"
 
       - name: Lint shell scripts (shellcheck)
         run: shellcheck -S error install.sh install-wine.sh make-app.sh tests/run-tests.sh

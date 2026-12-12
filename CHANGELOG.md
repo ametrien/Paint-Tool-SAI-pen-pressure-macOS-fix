@@ -8,6 +8,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versioning: [SemVer](ht
 Not in a build yet. Move this under the next version number when it is released,
 and mention it in the release notes.
 
+## [0.4.1] — 2026-12-12
+
+### Added
+- **Your drawings in Finder.** A `.sai2` file shows its picture as its icon, and the space
+  bar shows it larger, without opening SAI. It comes with the app and works once Pen has
+  been opened. The picture is the small one SAI saves in the file, so a large preview looks
+  soft. A user suggested it. Pen for Android already reads these pictures, and Java and
+  Swift are alike enough that bringing it over was not difficult.
+- **Setup has a Finder previews row.** It turns green when macOS really makes the picture of
+  a test drawing, and offers Repair when it doesn't.
+
 ## [0.4.0] — 2026-12-12
 
 ### Changed

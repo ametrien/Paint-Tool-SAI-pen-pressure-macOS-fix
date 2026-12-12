@@ -258,6 +258,20 @@ swiftc -o "$WORK/fontlink-tests" "$REPO/wacom-helper/FontLinkCore.swift" "$REPO/
 "$WORK/fontlink-tests"
 
 echo ""
+echo "== Swift core (quicklook/Sai2Thumb.swift) =="
+# The picture inside a .sai2 file, for Finder's icons and the space bar
+# preview. Decoded by the Mac's own JPEG reader, the one Quick Look uses.
+swiftc -o "$WORK/sai2thumb-tests" "$REPO/quicklook/Sai2Thumb.swift" "$REPO/tests/Sai2ThumbTests.swift"
+"$WORK/sai2thumb-tests" "$REPO/tests/fixtures/sai2-thumb.sai2"
+
+echo ""
+echo "== Swift core (FinderPreviewCore.swift) =="
+# The Setup row for those previews: green only on a real picture, and what to
+# say when there is none (not set up, turned off, or on and still nothing).
+swiftc -o "$WORK/finderpreview-tests" "$REPO/wacom-helper/FinderPreviewCore.swift" "$REPO/tests/FinderPreviewTests.swift"
+"$WORK/finderpreview-tests"
+
+echo ""
 echo "== Swift core (WinePatchCore.swift) =="
 # Swapping Wine's Mac driver (issue #39). The backup must only ever hold the
 # original, and no Wine but the exact known build may be touched.
