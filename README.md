@@ -109,6 +109,12 @@ Pen is free.
 2. **Right-click it → Open** the first time (macOS asks once, because the app is not notarised).
 3. Follow the setup window. It installs Wine, finds your SAI folder, and checks the one permission it needs.
 
+**Why Input Monitoring?** Pen reads the tablet while SAI is the app in front, to pass the pressure on
+to SAI. Reading input meant for another app is what Input Monitoring allows, which is why macOS
+words it as "receive keystrokes from any application". Pen uses it only for the pen, pinch to zoom
+and waking SAI (a click on it, or ⌃⌥⌘Space). Keys reach SAI without it, Keys tab included, and Pen
+does not keep or send what you type.
+
 **Check it in a minute:** the Pen tab's **Test pen** shows the pressure the app sends and the
 pressure that arrives on SAI's side. Both bars move when it works.
 
