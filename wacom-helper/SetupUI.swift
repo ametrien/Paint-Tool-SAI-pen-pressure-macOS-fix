@@ -92,6 +92,13 @@ extension SetupController {
                 }
             }
         }
+        if found.isEmpty {
+            // No SAI anywhere: say where it comes from before the picker
+            // (SetupAdvice.noSAIFound). "Cancel" ends it, as before.
+            let c = osa(SetupAdvice.noSAIDialogScript)
+            if c == "Open official site" { openOfficialSAISite(); return }
+            guard c == "Choose folder…" else { return }
+        }
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true; panel.canChooseFiles = false
         // Open the picker somewhere useful rather than at the last-used folder.
@@ -420,7 +427,8 @@ extension SetupController {
         guard let sh = Bundle.main.resourcePath.map({ "\($0)/install-wine.sh" }),
               FileManager.default.fileExists(atPath: sh) else {
             wineRow.isHidden = true; applyLayout()
-            installWineViaTerminal(); return
+            _ = putBackTrashedWine()
+            installWineViaTerminal(); finishWineInstall(false); return
         }
         markWineInstalledByUs()
         wineRow.isHidden = false
@@ -458,7 +466,13 @@ extension SetupController {
                 guard let self = self else { return }
                 self.wineProc = nil
                 let ok = wineBin() != nil
-                self.wineLabel.stringValue = ok ? "Wine installed ✅" : "Wine install failed. See the message for what to do."
+                // Update Wine moved the old Wine to the Trash first: put it back
+                // when the new one did not arrive (WineUI.confirmAndInstall).
+                // Decided after `ok`, which is about the NEW Wine.
+                let restored = ok ? self.forgetTrashedWine() : self.putBackTrashedWine()
+                self.wineLabel.stringValue = ok ? "Wine installed ✅"
+                    : restored ? "Wine update failed. Your previous Wine is back."
+                    : "Wine install failed. See the message for what to do."
                 self.wineInstallName = nil
                 if !ok { self.endWineProgress(); self.refreshWineSection() }
                 if ok { self.afterWineInstall?() }
@@ -495,22 +509,36 @@ extension SetupController {
                     let out = self.wineInstallOutput
                     let kind = WineStatusCore.installFailureKind(output: out)
                     wlog("wine install: FAILED (\(kind)) \(url ?? "the newest build")")
-                    let text = WineStatusCore.installFailureText(url: url, output: out)
-                    let dflt = kind == .gone ? "Open releases page" : "Try in Terminal"
+                    let text = WineStatusCore.installFailureText(url: url, output: out,
+                                                                 previousWineRestored: restored)
                     NSApp.activate(ignoringOtherApps: true)
-                    let c = osa("button returned of (display dialog \(osaQuote(text)) "
-                        + "default answer \(osaQuote(WineStatusCore.unquarantineCommand)) "
-                        + "buttons {\"Close\", \"Try in Terminal\", \"Open releases page\"} "
-                        + "default button \(osaQuote(dflt)) with title \"Couldn't install Wine\" with icon caution)")
+                    let c = osa(WineStatusCore.failureDialogScript(text: text, gone: kind == .gone))
                     if c == "Open releases page" { NSWorkspace.shared.open(URL(string: WineStatusCore.releasesPage)!) }
                     if c == "Try in Terminal" { installWineViaTerminal() }
                 }
+                // Last, after the dialog: automatic setup carries on or stops here.
+                self.finishWineInstall(ok)
             }
         }
         do { try p.run(); wineProc = p } catch {
-            wineRow.isHidden = true; installWineViaTerminal()
+            _ = putBackTrashedWine()
+            wineRow.isHidden = true; installWineViaTerminal(); finishWineInstall(false)
         }
     }
+
+    /// Update Wine moved the old Wine to the Trash before the download
+    /// (WineUI.confirmAndInstall says why). The new one did not arrive: put
+    /// the old one back, unless a Wine is there after all. On EVERY way an
+    /// install can end without Wine, not only when the script ran and failed.
+    func putBackTrashedWine() -> Bool {
+        defer { wineTrashedCopy = nil }
+        guard let old = wineTrashedCopy else { return false }
+        let back = WineTrash.putBack(old, to: "/Applications/Wine Staging.app")
+        wlog("wine install: previous Wine put back from the Trash: \(back)")
+        return back
+    }
+    /// The new Wine is there: the old one stays in the Trash.
+    func forgetTrashedWine() -> Bool { wineTrashedCopy = nil; return false }
     // ---- automatic setup ----------------------------------------------------
     // Walks every required step in order and does each one itself, pausing only
     // where macOS or a licence genuinely needs a human. Replaces "read five rows,
@@ -537,18 +565,27 @@ extension SetupController {
         // 1 — Wine
         if wineBin() == nil {
             step(1, "installing Wine…")
-            let go = onMain { osa("button returned of (display dialog \"Automatic setup will now install Wine.\n\nIt's about a 300 MB download and runs in a Terminal window so you can watch the progress. I'll wait for it and carry on by myself when it's done.\" buttons {\"Cancel\", \"Install Wine\"} default button \"Install Wine\" with icon note)") }
+            let go = onMain { osa("button returned of (display dialog \"Automatic setup will now install Wine.\n\nIt's a download of about 250 MB. Its progress shows on the Wine row, and setup carries on by itself when it's done.\" buttons {\"Cancel\", \"Install Wine\"} default button \"Install Wine\" with icon note)") }
             guard go == "Install Wine" else { return }
-            onMain { self.markWineInstalledByUs() }
-            installWineViaTerminal()
-            // wait for Wine to appear (up to 20 min — it's a big download)
-            var waited = 0
-            while wineBin() == nil && waited < 1200 {
-                Thread.sleep(forTimeInterval: 2); waited += 2
-                if waited % 20 == 0 { step(1, "waiting for Wine to finish installing… (\(waited)s)") }
+            // THE TRAP: this used to start install-wine.sh in Terminal and then
+            // look for Wine every 2 s for up to 20 minutes. When the download
+            // failed in seconds (Gcenx renamed its files on 2026-11-30), or
+            // Terminal never opened, the window still said "waiting for Wine to
+            // finish installing" for 20 minutes. Now it is the same in-app
+            // install as Setup's button: it reports back when it ends, and a
+            // failure stops here at once, after its own dialog has said why and
+            // how to install Wine by hand. A stalled download ends too: curl
+            // gives up after 60 s at under 1 KB/s (install-wine.sh).
+            let done = DispatchSemaphore(value: 0)
+            var installed = false
+            onMain {
+                self.wineInstallDone = { ok in installed = ok; done.signal() }
+                self.installWineInApp()
             }
-            guard wineBin() != nil else {
-                onMain { alertUser("Wine still isn't in /Applications, so automatic setup stopped here.\n\nFinish the Wine install in the Terminal window, then press 'Set up everything automatically' again. It picks up from this step.") }
+            done.wait()
+            guard installed, wineBin() != nil else {
+                wlog("auto setup: stopped, Wine did not install")
+                step(1, "stopped: Wine is not installed")
                 return
             }
         }
@@ -581,8 +618,12 @@ extension SetupController {
         // 3 — build the prefix
         if !saiInstalledInPrefix() || prefixIsStale() {
             step(3, "building the Wine prefix and copying SAI… (about a minute)")
+            // performSetup has already said why, in its own words (the folder is
+            // gone, no sai2.exe, Wine does not start, no disk space). A second
+            // dialog saying "check the SAI folder" was wrong for most of those.
             guard performSetup(src, wine, mode: .ensure, quiet: true) else {
-                onMain { alertUser("Automatic setup couldn't build the Wine prefix. Check the SAI folder and try again.") }
+                wlog("auto setup: stopped, the Wine prefix was not built")
+                step(3, "stopped: see the message for why")
                 return
             }
         }
@@ -705,7 +746,13 @@ extension SetupController {
     /// The Finder previews row's Repair: register the app's Quick Look
     /// extensions again and switch them on (FinderPreview.swift).
     @objc func repairFinderPreview() {
-        FinderPreviewStatus.shared.repair { [weak self] in self?.refresh() }
+        FinderPreviewStatus.shared.repair { [weak self] in
+            DispatchQueue.main.async {
+                self?.refresh()
+                // Still not green after Repair: what else to try by hand.
+                if let m = FinderPreviewCore.afterRepair(FinderPreviewStatus.shared.row) { alertUser(m) }
+            }
+        }
         refresh()                                                          // shows "Repairing…"
     }
 

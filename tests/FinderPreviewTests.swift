@@ -78,6 +78,19 @@ enum FinderPreviewTests {
         // the picture makes it green.
         expect(!FP.row(check: .noPicture, thumbnail: .on).ok,
                "registered and on, but no picture: not green")
+        // After Repair, still red: steps to try by hand. Only then.
+        let ar = FP.afterRepair
+        expect(ar(works) == nil, "after Repair: works, nothing to say")
+        expect(ar(FP.row(check: nil, thumbnail: .on)) == nil, "after Repair: still checking, nothing yet")
+        expect(ar(FP.row(check: .works, thumbnail: .on, repairing: true)) == nil, "after Repair: still repairing, nothing yet")
+        for r in [onButNothing, off, notSetUp] {
+            let m = ar(r)
+            expect(m?.contains("Applications") == true && m?.contains("Quick Look") == true
+                   && m?.contains(FP.quickLookResetCommand) == true,
+                   "after Repair: \(r.detail) gives the steps, Quick Look in Settings and the command")
+            expect(m.map { !$0.contains("\u{2014}") } == true, "after Repair: no em dash")
+        }
+
         // UI text: no em dashes (they read as a pause the sentence did not need).
         for r in [works, notSetUp, off, onButNothing] {
             expect(!r.detail.contains("\u{2014}"), "no em dash in: \(r.detail)")

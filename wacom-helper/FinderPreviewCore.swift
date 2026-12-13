@@ -28,6 +28,30 @@ enum FinderPreviewCore {
         return .missing
     }
 
+    /// After Repair, when the row is still not green: what else can be done
+    /// by hand. nil when it works (or is still checking).
+    ///
+    /// THE TRAP: Repair was the end of the road. When it did not help, the row
+    /// said "On, but macOS made no picture" and nothing else, and with Pen
+    /// paused nobody answers questions. These are steps to try, not a known
+    /// cause: opening the app from Applications registers the extensions
+    /// (FinderPreview.repair), and qlmanage makes Quick Look start over.
+    static func afterRepair(_ row: Row) -> String? {
+        guard !row.ok, row.detail != "Checking…", row.detail != "Repairing…" else { return nil }
+        return """
+            Finder previews still don't work after Repair.
+
+            Things to try by hand:
+            1. Put Pen in your Applications folder and open it from there once.
+            2. In System Settings, turn Pen on for Quick Look: General › Login Items & Extensions on macOS 15 and later, Privacy & Security › Extensions on older macOS.
+            3. Paste this into Terminal and press Return, so Quick Look starts over:
+                \(quickLookResetCommand)
+
+            Then press Repair again.
+            """
+    }
+    static let quickLookResetCommand = "qlmanage -r && qlmanage -r cache"
+
     /// The row. `check` is nil until the first test is back. Only the picture
     /// decides green. What pluginkit says is used only to word the reason
     /// when there is no picture: on macOS 26 an extension pluginkit listed as

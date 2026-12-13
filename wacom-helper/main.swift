@@ -252,35 +252,6 @@ var g_liveEncoder: Process?
 
 var g_wine = ""   // resolved during setup; used to launch SAI after the tap is granted
 
-// SETUP ONLY (runs before the pressure tap): resolve Wine, pick the SAI folder,
-// build the prefix + install the bridge. Does NOT launch SAI — that happens
-// only after the tap is created, so a first run without permissions doesn't
-// leave an orphaned SAI window behind (you'd otherwise have to restart).
-func runAppSetup() {
-    guard let wine = wineBin() else {
-        // Wine missing — offer to install it automatically in a visible Terminal
-        // (real download progress; the user sees exactly what's happening).
-        let installer = Bundle.main.resourcePath.map { "\($0)/install-wine.sh" }
-        let choice = osa("button returned of (display dialog \"Wine isn't installed. SAI needs it to run.\n\nInstall it automatically now? (~300 MB download; you'll see progress in a Terminal window, then reopen this app.)\" buttons {\"Do it manually\", \"Install Wine\"} default button \"Install Wine\" with icon note)")
-        if choice == "Install Wine", let sh = installer, FileManager.default.fileExists(atPath: sh) {
-            _ = osa("tell application \"Terminal\" to do script \"bash '\(sh)'\"")
-            _ = osa("tell application \"Terminal\" to activate")
-            alertUser("Installing Wine in Terminal. Watch the progress there. When it says it's done, just reopen Pen.")
-        } else {
-            alertUser(WineStatusCore.manualSteps(commandBelow: false))
-        }
-        exit(0)
-    }
-    g_wine = wine
-    var sai = savedSAIPath()
-    if sai == nil {
-        sai = osa("POSIX path of (choose folder with prompt \"Select your SAI Ver.2 folder (the one that contains sai2.exe)\")")
-        if let s = sai { saveSAIPath(s) }
-    }
-    guard let saiSrc = sai else { exit(0) }                 // user cancelled the picker
-    guard ensureSetup(saiSrc, wine) else { exit(1) }
-}
-
 // The pen path itself (the tap, the samples, the keepalive) is PenEngine.swift.
 
 // virtual-desktop bounds now + on every display change (monitor plug/unplug)
@@ -296,7 +267,8 @@ func requestInputMonitoring() {
 }
 func installWineViaTerminal() {
     guard let sh = Bundle.main.resourcePath.map({ "\($0)/install-wine.sh" }), FileManager.default.fileExists(atPath: sh) else {
-        NSWorkspace.shared.open(URL(string: "https://github.com/Gcenx/macOS_Wine_builds/releases")!); return
+        wlog("wine install: no install-wine.sh in the app")
+        showManualWineInstall(WineStatusCore.noInstallerText); return
     }
     // The same build the in-app install picks, not "the newest" (see
     // WineStatusCore.updateTarget). Reuses the choice the in-app install just
@@ -304,8 +276,23 @@ func installWineViaTerminal() {
     // wait on the network again on the main thread.
     let url = g_wineInstallURL ?? wineInstallTarget().url
     let cmd = WineStatusCore.installCommand(script: sh, url: url)
-    _ = osa("tell application \"Terminal\" to do script \"\(cmd)\"")
+    // THE TRAP: this result was ignored. When Terminal did not open (macOS can
+    // keep an app from controlling Terminal), nothing appeared at all: no
+    // window, no message, and automatic setup waited 20 minutes for a Wine
+    // nobody was installing. `do script` answers with the new tab; nothing
+    // back means it did not run.
+    guard osa("tell application \"Terminal\" to do script \"\(cmd)\"") != nil else {
+        wlog("wine install: Terminal did not open")
+        showManualWineInstall(WineStatusCore.noTerminalText(url: url)); return
+    }
     _ = osa("tell application \"Terminal\" to activate")
+}
+/// When Pen cannot install Wine itself: why, the steps by hand, and the
+/// Terminal command in a field it can be copied from.
+func showManualWineInstall(_ text: String) {
+    NSApp.activate(ignoringOtherApps: true)
+    let c = osa(WineStatusCore.manualInstallDialogScript(text: text))
+    if c == "Open releases page" { NSWorkspace.shared.open(URL(string: WineStatusCore.releasesPage)!) }
 }
 func saiReady() -> Bool { savedSAIPath() != nil }
 
@@ -986,6 +973,17 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
     var wineInstallOutput = ""
     /// The Wine being downloaded, "Wine Staging 11.23", for the progress line.
     var wineInstallName: String?
+    /// Where Update Wine put the old Wine in the Trash, so a failed install
+    /// can put it back (WineUI.confirmAndInstall says why).
+    var wineTrashedCopy: URL?
+    /// Called once when an in-app Wine install ends, with whether Wine is
+    /// there now. Automatic setup waits on it (SetupUI.autoSteps).
+    var wineInstallDone: ((Bool) -> Void)?
+    func finishWineInstall(_ ok: Bool) {
+        let done = wineInstallDone
+        wineInstallDone = nil
+        done?(ok)
+    }
 
     // ---- dev mode (issue #15) ----------------------------------------------
     // Off by default. Toggled from the menu-bar item and the right-click Dock
@@ -1052,7 +1050,8 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
             }
             let ok = prep == .ready
             DispatchQueue.main.async {
-                guard ok else { self.subtitle.stringValue = "Setup failed. Re-check the SAI folder."; self.refresh(); return }
+                // performSetup has said why in its own dialog; the folder is only one of the reasons.
+                guard ok else { self.subtitle.stringValue = "Setup stopped. The message said why."; self.refresh(); return }
                 if startPressureEngineOnce() {
                     self.running = true
                     if launchSAIApp() {

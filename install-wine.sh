@@ -63,8 +63,10 @@ trap 'rm -rf "$TMP"' EXIT
 # -f: a missing file (404) is an error here, not GitHub's "Not Found" page
 # saved as the download and then failing at "Extracting". The two ERROR lines
 # are read by the app (WineStatusCore.installFailureKind): keep their wording.
+# -Y/-y: give up when under 1 KB/s for 60 s. A stalled download otherwise
+# never ends, and the app (and automatic setup) would wait for it forever.
 rc=0
-code=$(curl -fL --progress-bar -w '%{http_code}' "$URL" -o "$TMP/wine.tar.xz") || rc=$?
+code=$(curl -fL -Y 1000 -y 60 --progress-bar -w '%{http_code}' "$URL" -o "$TMP/wine.tar.xz") || rc=$?
 if [ "$rc" != 0 ]; then
   echo ""
   if [ "$code" = 404 ]; then
@@ -72,7 +74,9 @@ if [ "$rc" != 0 ]; then
     echo "  $URL"
     echo "Gcenx has probably renamed its files again. Please install manually:"
   else
-    if [ "${code:-000}" = 000 ]; then what="curl error $rc"; else what="HTTP $code"; fi
+    # An HTTP code only when the server answered with an error: a download that
+    # stalled or broke off after "200" is curl's doing (28: too slow, 56: cut off).
+    case "$code" in 4*|5*) what="HTTP $code" ;; *) what="curl error $rc" ;; esac
     echo "ERROR: the download stopped ($what):"
     echo "  $URL"
     echo "Check the internet connection and try again, or install manually:"

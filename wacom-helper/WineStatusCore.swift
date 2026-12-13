@@ -7,7 +7,8 @@
 // Until then, Wine Staging 11.16 can get it from our patched driver
 // (WinePatchCore.swift, wine-patch/).
 //
-// No AppKit, no network, no files: the tests compile this file on its own.
+// No AppKit, no network, no files: the tests compile this file on its own
+// (with OsaQuote.swift, for the dialogs' AppleScript).
 
 import Foundation
 
@@ -134,8 +135,51 @@ enum WineStatusCore {
     /// The dialog after a failed Wine install: what Pen tried to download,
     /// why it failed as far as it can tell, and how to do it by hand.
     /// `url`: the file the app asked for, nil if install-wine.sh chose.
-    static func installFailureText(url: String?, output: String) -> String {
+    /// `previousWineRestored`: Update Wine had moved the old Wine to the Trash
+    /// before the download, and it has been put back (installWineInApp).
+    static func installFailureText(url: String?, output: String,
+                                   previousWineRestored: Bool = false) -> String {
         let file = url.map { ($0 as NSString).lastPathComponent } ?? "Wine"
+        let back = previousWineRestored
+            ? "\n\nYour previous Wine is back in place, so SAI works as it did. You can try Update Wine again later."
+            : ""
+        return installFailureReason(file: file, output: output) + back + "\n\n" + manualSteps(commandBelow: true)
+    }
+
+    /// Terminal did not open for the Terminal route (installWineViaTerminal):
+    /// the AppleScript that asks Terminal to run install-wine.sh failed.
+    static func noTerminalText(url: String?) -> String {
+        let file = url.map { ($0 as NSString).lastPathComponent } ?? "Wine"
+        return "Pen couldn't open Terminal to install \(file). macOS may be keeping Pen from controlling "
+            + "Terminal: System Settings › Privacy & Security › Automation is where that is allowed."
+            + "\n\n" + manualSteps(commandBelow: true)
+    }
+
+    /// The "Couldn't install Wine" dialog: the text, the Terminal command in a
+    /// field it can be copied from, and three buttons. `gone`: a 404, where
+    /// the same download in Terminal would fail the same way, so the releases
+    /// page is the default button there.
+    static func failureDialogScript(text: String, gone: Bool) -> String {
+        let dflt = gone ? "Open releases page" : "Try in Terminal"
+        return "button returned of (display dialog \(osaQuote(text)) "
+            + "default answer \(osaQuote(unquarantineCommand)) "
+            + "buttons {\"Close\", \"Try in Terminal\", \"Open releases page\"} "
+            + "default button \(osaQuote(dflt)) with title \"Couldn't install Wine\" with icon caution)"
+    }
+
+    /// When Pen cannot install Wine itself at all (no Terminal, no installer).
+    static func manualInstallDialogScript(text: String) -> String {
+        "button returned of (display dialog \(osaQuote(text)) "
+            + "default answer \(osaQuote(unquarantineCommand)) "
+            + "buttons {\"Close\", \"Open releases page\"} default button \"Open releases page\" "
+            + "with title \"Install Wine by hand\" with icon caution)"
+    }
+
+    /// The app has no install-wine.sh in its Resources (a broken copy).
+    static let noInstallerText = "This copy of Pen is missing its Wine installer, so it can't install Wine "
+        + "by itself.\n\n" + manualSteps(commandBelow: true)
+
+    private static func installFailureReason(file: String, output: String) -> String {
         let why: String
         switch installFailureKind(output: output) {
         case .gone:
@@ -150,7 +194,7 @@ enum WineStatusCore {
                 .last { $0.hasPrefix("ERROR:") }
             why = "Installing \(file) didn't finish." + (said.map { "\n\nThe installer said: \($0)" } ?? "")
         }
-        return why + "\n\n" + manualSteps(commandBelow: true)
+        return why
     }
 
     /// Is `name` the Wine Staging download in Gcenx's release `tag`?

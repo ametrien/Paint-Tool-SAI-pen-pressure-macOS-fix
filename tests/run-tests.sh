@@ -215,7 +215,7 @@ echo "== Swift core (WineStartCore.swift): does Wine start, and what the user is
 # An Intel Wine on an Apple chip without Rosetta is a file that cannot run, and
 # the Wine row was green for it. Stand-in binaries fail to start each way.
 swiftc -o "$WORK/winestart-tests" "$REPO/wacom-helper/WineStartCore.swift" \
-  "$REPO/wacom-helper/OsaQuote.swift" "$REPO/tests/WineStartTests.swift"
+  "$REPO/wacom-helper/OsaQuote.swift" "$REPO/wacom-helper/SetupAdvice.swift" "$REPO/tests/WineStartTests.swift"
 "$WORK/winestart-tests"
 
 echo ""
@@ -275,7 +275,8 @@ echo ""
 echo "== Swift core (WinePatchCore.swift) =="
 # Swapping Wine's Mac driver (issue #39). The backup must only ever hold the
 # original, and no Wine but the exact known build may be touched.
-swiftc -o "$WORK/winepatch-tests" "$REPO/wacom-helper/WinePatchCore.swift" "$REPO/wacom-helper/WineStatusCore.swift" "$REPO/tests/WinePatchTests.swift"
+swiftc -o "$WORK/winepatch-tests" "$REPO/wacom-helper/WinePatchCore.swift" "$REPO/wacom-helper/WineStatusCore.swift" \
+  "$REPO/wacom-helper/OsaQuote.swift" "$REPO/wacom-helper/WineTrash.swift" "$REPO/tests/WinePatchTests.swift"
 "$WORK/winepatch-tests"
 
 echo ""
@@ -289,11 +290,13 @@ IW="$WORK/installwine"; iw_fail=0
 mkdir -p "$IW/bin" "$IW/pkg/Wine Staging.app/Contents/Resources/wine/bin"
 cat > "$IW/bin/curl" <<'FAKECURL'
 #!/bin/bash
-out=""; url=""; fail=""; wfmt=""
+out=""; url=""; fail=""; wfmt=""; slow=""; slowfor=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -o) out="$2"; shift 2 ;;
     -w) wfmt="$2"; shift 2 ;;
+    -Y) slow="$2"; shift 2 ;;      # --speed-limit: bytes a second...
+    -y) slowfor="$2"; shift 2 ;;   # --speed-time: ...for this many seconds, then give up
     --fail) fail=1; shift ;;
     --*) shift ;;
     -*) case "$1" in *f*) fail=1 ;; esac; shift ;;
@@ -308,6 +311,10 @@ if [ -n "$out" ]; then
     404) code 404; [ -n "$fail" ] && exit 22; echo "Not Found" > "$out"; exit 0 ;;
     # No connection: nothing from the server at all.
     net) code 000; exit 6 ;;
+    # GitHub answers 200, then the data stops coming. Real curl with -Y/-y
+    # gives up (28, "too slow"); without them it waits forever, which is
+    # stood in for here by a cut-off file and success, so the script carries on.
+    stall) code 200; [ -n "$slow" ] && [ -n "$slowfor" ] && exit 28; head -c 100 "$IW_TARBALL" > "$out"; exit 0 ;;
   esac
   cp "$IW_TARBALL" "$out"; code 200
 else cat "$IW_RELEASES"; fi
@@ -397,6 +404,15 @@ iw_run nonet IW_RELEASES="$IW/dec12.json" IW_DL_FAIL=net && rc=0 || rc=$?
   && ! grep -q '(404)' "$IW/nonet/out.txt" && grep -q 'internet connection' "$IW/nonet/out.txt" \
   && echo "  ok   install-wine: no connection is not called a rename" \
   || { echo "  FAIL install-wine: with no connection: exit $rc"; sed 's/^/        /' "$IW/nonet/out.txt"; iw_fail=1; }
+# THE TRAP: a download that stalls after GitHub said 200 never ended, and the
+# app (and automatic setup, which waits for the install) waited with it. curl
+# now gives up at under 1 KB/s for 60 s, and that is "curl error 28", not
+# "HTTP 200": the server answered fine, the data stopped coming.
+iw_run stall IW_RELEASES="$IW/dec12.json" IW_DL_FAIL=stall && rc=0 || rc=$?
+[ "$rc" != 0 ] && grep -q 'ERROR: the download stopped (curl error 28)' "$IW/stall/out.txt" \
+  && ! grep -q 'Extracting' "$IW/stall/out.txt" \
+  && echo "  ok   install-wine: a stalled download ends with its own error, not a wait forever" \
+  || { echo "  FAIL install-wine: on a stalled download: exit $rc"; sed 's/^/        /' "$IW/stall/out.txt"; iw_fail=1; }
 [ "$iw_fail" = 0 ] || exit 1
 
 echo ""

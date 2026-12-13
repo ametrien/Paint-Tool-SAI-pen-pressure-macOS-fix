@@ -181,7 +181,7 @@ so this project does not rely on it.
 |---|---|
 | The app itself | not affected: it is a universal binary, native on Apple Silicon |
 | `wintab32.dll`, the timelapse reader, SAI | Windows code running *inside* Wine; Rosetta never sees it, so it lives or dies with Wine |
-| Wine | **stops starting on macOS 28.** Gcenx publishes only `osx64` builds so far (checked 2026-11-11, up to 11.21) |
+| Wine | **stops starting on macOS 28.** Gcenx publishes only x86_64 builds so far (named `osx64`, `macos-x64` since 2026-11-30; checked 2026-12-13, up to 11.23) |
 | Intel Macs | not affected, but cannot install macOS 27 or later anyway |
 
 **The way out: an Apple Silicon Wine with FEX.** Wine built for Apple Silicon, with the FEX
@@ -197,11 +197,16 @@ build this app can install for everyone.
 2. **Test the bridge under it** before switching anyone: pressure (both bars of *Test pen*), the
    wake, the timelapse reading SAI's memory, the pen-port retry, and above all drawing speed,
    since SAI itself would run through FEX rather than Rosetta.
-3. **Switch Setup over.** *Install Wine* and *Update Wine* pick `osx64` builds today
-   (`install-wine.sh`, `WineUI.swift`, `WineStatusCore.swift`); they would pick the Apple Silicon
-   build instead, and Advanced › Wine would say which one is in use.
+3. **Switch Setup over.** *Install Wine* and *Update Wine* pick x86_64 builds today (a name with
+   "staging" and "x64" or "x86_64": `install-wine.sh`, `WineStatusCore.isStagingDownload`); they
+   would pick the Apple Silicon build instead, and Advanced › Wine would say which one is in use.
 4. **If it is not ready in time:** staying on macOS 27 keeps everything working. Running the
    bridge inside CrossOver 27 is another possible route, untested.
+
+Until then, from 0.4.2 on, the app says it on macOS 28 and later: when Wine cannot start for lack
+of Rosetta, the message adds that Apple may no longer run Intel apps like Wine at all there, and
+that macOS 27 or earlier keeps working (`WineStartCore.rosettaEnding`). Worded as "may": nobody has
+run it on a real macOS 28 yet.
 
 *Copy problem report* already prints the Wine binary's architecture next to the Mac's chip
 (`Wine: wine-11.16 (Staging) [x86_64]`), so a report shows at a glance which Wine is in use.

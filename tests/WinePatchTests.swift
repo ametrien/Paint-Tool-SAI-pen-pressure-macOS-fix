@@ -8,6 +8,16 @@ func expect(_ cond: Bool, _ name: String, file: StaticString = #file, line: UInt
     else { print("  FAIL \(name)  (\(file):\(line))"); failures += 1 }
 }
 
+/// Does this AppleScript compile? Wrapped in `if false`, so nothing is shown.
+func compiles(_ script: String) -> Bool {
+    let p = Process()
+    p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+    p.arguments = ["-e", "if false then", "-e", script, "-e", "end if"]
+    p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
+    try! p.run(); p.waitUntilExit()
+    return p.terminationStatus == 0
+}
+
 @main
 struct WinePatchTests {
     static func main() {
@@ -228,7 +238,8 @@ struct WinePatchTests {
         expect(t13.url == WineStatusCore.patchBaseURL && t13.patch, "brake: offline, 11.16 plus patch")
 
         // A failed install says what was tried, why, and how to do it by hand.
-        let fk = WineStatusCore.installFailureKind, ft = WineStatusCore.installFailureText
+        let fk = WineStatusCore.installFailureKind
+        let ft = { (u: String?, o: String) in WineStatusCore.installFailureText(url: u, output: o) }
         let u23 = WineStatusCore.fallbackFixedURL
         let gone = "Wine build: wine-staging-11.23-macos-x64.tar.xz\n\nERROR: GitHub says this file is not there (404):\n  \(u23)\n"
         expect(fk(gone) == .gone, "failure: a 404 is read as gone")
@@ -249,7 +260,39 @@ struct WinePatchTests {
         let manual = WineStatusCore.manualSteps(commandBelow: false)
         expect(manual.contains(WineStatusCore.unquarantineCommand) && !manual.contains("the line below"),
                "manual: without the field, the command is in the steps")
-        for t in [gt, ft(u23, net), ft(nil, tarFail), manual] {
+        // Update Wine put the old Wine back (SetupUI.installWineInApp): the
+        // dialog says so, because "SAI no longer starts" is what someone with
+        // no Wine left would otherwise fear. And only then.
+        let back = WineStatusCore.installFailureText(url: u23, output: gone, previousWineRestored: true)
+        expect(back.contains("previous Wine is back") && back.contains("renamed") && back.contains(WineStatusCore.releasesPage),
+               "update failed: the old Wine is back, said along with why and the steps")
+        expect(!gt.contains("previous Wine"), "install failed: no word of a previous Wine that was never there")
+
+        // Pen cannot install Wine itself at all: no Terminal, no installer.
+        let nt = WineStatusCore.noTerminalText(url: u23)
+        expect(nt.contains("couldn't open Terminal") && nt.contains("wine-staging-11.23-macos-x64.tar.xz")
+               && nt.contains("Automation") && nt.contains(WineStatusCore.releasesPage),
+               "no Terminal: says so, names the file and where macOS allows it, and the steps")
+        expect(WineStatusCore.noInstallerText.contains("missing its Wine installer")
+               && WineStatusCore.noInstallerText.contains(WineStatusCore.releasesPage),
+               "no installer: says so, and the steps")
+
+        // The dialogs. A dialog whose AppleScript does not compile is never
+        // seen at all (OsaQuote.swift), so each is compiled here.
+        for gone in [true, false] {
+            let d = WineStatusCore.failureDialogScript(text: back, gone: gone)
+            expect(compiles(d), "failure dialog (gone: \(gone)): compiles, so it is seen")
+            expect(d.contains(osaQuote(WineStatusCore.unquarantineCommand)), "failure dialog: the command in its field")
+            expect(d.contains("default button \"\(gone ? "Open releases page" : "Try in Terminal")\""),
+                   "failure dialog: a 404 defaults to the releases page, the same download would fail again")
+        }
+        for t in [nt, WineStatusCore.noInstallerText] {
+            let d = WineStatusCore.manualInstallDialogScript(text: t)
+            expect(compiles(d) && d.contains("\"Open releases page\"") && d.contains(osaQuote(WineStatusCore.unquarantineCommand)),
+                   "by-hand dialog: compiles, the releases page button and the command")
+        }
+
+        for t in [gt, ft(u23, net), ft(nil, tarFail), manual, back, nt, WineStatusCore.noInstallerText] {
             expect(!t.contains("\u{2014}"), "failure: no em dash in what the dialog shows")
         }
 
@@ -281,6 +324,34 @@ struct WinePatchTests {
         expect(ip("   ", "W") == nil, "progress: an empty line changes nothing")
         expect(WineStatusCore.percent(in: "#### 7.5%") == 7.5 && WineStatusCore.percent(in: "no number") == nil,
                "progress: the percent is read from before the %")
+
+        // Update Wine's safety net (WineTrash.swift), on real folders.
+        let tdir = NSTemporaryDirectory() + "winetrash-\(UUID().uuidString)"
+        let fm = FileManager.default
+        let trashed = URL(fileURLWithPath: tdir + "/Trash/Wine Staging.app")
+        let apps = tdir + "/Applications/Wine Staging.app"
+        func makeWine(_ path: String, _ mark: String) {
+            try! fm.createDirectory(atPath: path, withIntermediateDirectories: true)
+            try! mark.write(toFile: path + "/mark", atomically: true, encoding: .utf8)
+        }
+        func mark(_ path: String) -> String? { try? String(contentsOfFile: path + "/mark", encoding: .utf8) }
+        try! fm.createDirectory(atPath: tdir + "/Applications", withIntermediateDirectories: true)
+        makeWine(trashed.path, "old")
+        expect(WineTrash.putBack(trashed, to: apps) && mark(apps) == "old" && !fm.fileExists(atPath: trashed.path),
+               "put back: the install failed, the old Wine is in Applications again")
+        // A Wine is there (the new one did arrive, or the person put one
+        // there): it is never replaced by the old one.
+        try? fm.removeItem(at: trashed); makeWine(trashed.path, "old")
+        try? fm.removeItem(atPath: apps); makeWine(apps, "new")
+        expect(!WineTrash.putBack(trashed, to: apps) && mark(apps) == "new" && mark(trashed.path) == "old",
+               "put back: never over a Wine that is there, and the old one stays in the Trash")
+        try? fm.removeItem(atPath: apps)
+        expect(!WineTrash.putBack(nil, to: apps) && !fm.fileExists(atPath: apps),
+               "put back: no previous Wine (a first install), nothing to put back")
+        try? fm.removeItem(at: trashed)
+        expect(!WineTrash.putBack(trashed, to: apps) && !fm.fileExists(atPath: apps),
+               "put back: emptied from the Trash meanwhile, false and nothing made up")
+        try? fm.removeItem(atPath: tdir)
 
         if failures > 0 { print("\(failures) FAILED"); exit(1) }
         print("All WinePatchCore tests passed.")

@@ -31,6 +31,27 @@ and mention it in the release notes.
   command that lets macOS start it in a field it can be copied from. It used to say only that the
   install didn't finish. `install-wine.sh` prints the same, instead of failing later at
   "Extracting".
+- **A failed Update Wine no longer leaves you without Wine.** The old Wine went to the Trash
+  before the download, so when the download failed SAI could not start at all. The app now puts
+  the old Wine back and says so.
+- **Set up everything automatically stops at once when Wine does not install**, after the dialog
+  that says why. It used to install Wine in a Terminal window and wait up to 20 minutes for it,
+  even when the download had failed in the first seconds. It now installs in the app, with the
+  progress on the Wine row. A download that stalls ends after a minute with an error, instead of
+  never.
+- **When Terminal does not open** for "Try in Terminal", or the app is missing its Wine installer,
+  the app says so and shows the steps by hand. It used to show nothing, or only open a web page.
+- **Rosetta still missing** after "Install Rosetta…": the message now also gives Apple's Terminal
+  command to install it by hand. On macOS 28 and later it adds that Apple may no longer run Intel
+  apps like Wine at all there (Apple said macOS 27 is the last with Rosetta; see KNOWN_ISSUES.md).
+- **No SAI on this Mac**: before the folder picker, the app says it found none, which folder to
+  pick, and where SAI comes from, with a button to SYSTEMAX's site.
+- **Finder previews still off after Repair**: the app lists what else to try by hand (open Pen
+  from Applications, turn it on for Quick Look in System Settings, a Terminal command that makes
+  Quick Look start over).
+- Automatic setup showed a second dialog, "check the SAI folder", after the one that already said
+  why the Wine prefix could not be built, which was usually not the folder. The second one is gone,
+  and so is the same line under Launch.
 - The CI check for the Wine download still looked for `osx64`, so it had found nothing since the
   rename and said so only in its log. It uses the same rule now, checks the two links written into the
   app too, and shows a warning on the run when either fails.

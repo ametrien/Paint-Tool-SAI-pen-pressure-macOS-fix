@@ -219,6 +219,35 @@ struct WineStartTests {
                "after Rosetta: finished does NOT claim Wine starts")
         expect(core.afterRosettaMessage(.stillMissing)?.contains("isn't installed yet") == true,
                "after Rosetta: still missing says so and how to retry")
+        // TRAP: the button runs softwareupdate through macOS's password window,
+        // which can fail or be cancelled without a word. Pressing it again was
+        // the only way out; now the same command is there to paste.
+        expect(core.afterRosettaMessage(.stillMissing, macOSMajor: 26)?.contains(core.rosettaTerminalCommand) == true
+               && core.rosettaTerminalCommand.contains("softwareupdate --install-rosetta --agree-to-license"),
+               "after Rosetta: still missing gives Apple's command to install it by hand")
+        expect(core.afterRosettaMessage(.works, macOSMajor: 26)?.contains("softwareupdate") == false,
+               "after Rosetta: once it works, no command")
+        // macOS 28: Apple said 27 is the last to run Intel apps (KNOWN_ISSUES.md 4).
+        expect(core.rosettaEnding(macOSMajor: 27) == "" && core.rosettaEnding(macOSMajor: 26) == "",
+               "macOS 28 note: not on 27 or older, where Rosetta still runs Wine")
+        expect(core.rosettaEnding(macOSMajor: 28).contains("macOS 28") && core.rosettaEnding(macOSMajor: 29) != "",
+               "macOS 28 note: from 28 on, it says Apple may not run Wine at all")
+        expect(core.afterRosettaMessage(.stillMissing, macOSMajor: 28)?.contains("macOS 28") == true
+               && core.advice(.needsRosetta, button: true, macOSMajor: 28).contains("macOS 28")
+               && !core.advice(.needsRosetta, button: true, macOSMajor: 27).contains("macOS 28"),
+               "macOS 28 note: in the Rosetta advice and the still-missing message, only from 28 on")
+        for m in [core.afterRosettaMessage(.stillMissing, macOSMajor: 28)!, core.advice(.needsRosetta, button: false, macOSMajor: 28)] {
+            expect(compiles(alertScript(m)) && !m.contains("—"), "macOS 28 note: compiles, no em dash")
+        }
+
+        // No SAI found (SetupAdvice): where SAI comes from, before the picker.
+        let ns = SetupAdvice.noSAIFound
+        expect(ns.contains("didn't find SAI") && ns.contains("sai2.exe") && ns.contains("SYSTEMAX"),
+               "no SAI: says so, what folder to pick, and where SAI comes from")
+        expect(compiles(SetupAdvice.noSAIDialogScript) && !ns.contains("—"), "no SAI: its dialog compiles, no em dash")
+        for b in ["Open official site", "Choose folder…", "Cancel"] {
+            expect(SetupAdvice.noSAIDialogScript.contains("\"\(b)\""), "no SAI: has the \(b) button chooseSAI waits for")
+        }
         expect(core.afterRosettaMessage(.otherProblem(.failed(status: 3))) == nil,
                "after Rosetta: another problem gets its fix dialog, not a plain message")
         for a: WineStartCore.AfterRosetta in [.works, .finished, .stillMissing] {

@@ -102,11 +102,19 @@ fallback is 11.23, this route is only taken with the brake pulled.
 
 ## Other ways Wine gets installed
 
-- **First start with no Wine** (the dialog before the setup window): `install-wine.sh` runs in
-  Terminal with no build chosen, and takes the newest Wine Staging in Gcenx's list. That is 11.23
-  today. It does not apply the rule above, but every release since 11.22 has the fix.
+- **Set up everything automatically**: the same in-app install as the Wine row's button, so the
+  same choice as above. Setup waits for it, and stops at once when it fails, after the failure
+  dialog. It used to run `install-wine.sh` in Terminal with no build chosen and wait up to 20
+  minutes for Wine to appear, even when the download had already failed.
+- **Try in Terminal** (in the failure dialog): the same script in a Terminal window. When Terminal
+  does not open (macOS can keep Pen from controlling it), Pen says so and shows the steps by hand.
 - **`install-wine.sh` by hand**: the newest Wine Staging, or the one given as
-  `WINE_URL="https://…/wine-staging-…-macos-x64.tar.xz"`.
+  `WINE_URL="https://…/wine-staging-…-macos-x64.tar.xz"`. curl gives up when the download stays
+  under 1 KB/s for 60 s, so a stalled download ends with an error instead of never.
+
+**Update Wine** moves the old Wine to the Trash before the download (the script does not replace a
+Wine that is there). When the new one does not arrive, the app puts the old one back from the Trash
+and says so in the failure dialog, so a failed update does not leave SAI without Wine.
 
 ## Sharp text on Retina screens
 

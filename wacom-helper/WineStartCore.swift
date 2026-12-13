@@ -104,7 +104,9 @@ enum WineStartCore {
 
     /// The dialog. button: the dialog itself has the button that fixes it;
     /// otherwise it is a plain OK and the fix is on the Wine row.
-    static func advice(_ p: WineStartProblem, button: Bool) -> String {
+    /// `macOSMajor`: the running macOS (26 for macOS 26), for rosettaEnding.
+    static func advice(_ p: WineStartProblem, button: Bool,
+                       macOSMajor: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion) -> String {
         let reinstall = button ? "Press Reinstall Wine. The old copy goes to the Trash."
                                : "Press Reinstall Wine… on the Wine row of the Setup tab."
         switch p {
@@ -114,6 +116,7 @@ enum WineStartCore {
                 + "a free add-on from Apple, and Rosetta isn't installed on this Mac yet.\n\n"
                 + (button ? "Press Install Rosetta. Your Mac asks for your password, and it takes a minute or two."
                           : "Press Install Rosetta… on the Wine row of the Setup tab. It takes a minute or two.")
+                + rosettaEnding(macOSMajor: macOSMajor)
         case .cannotStart(let code):
             return "Wine is installed, but macOS won't start it (error \(code): \(String(cString: strerror(code)))).\n\n"
                 + reinstall
@@ -164,14 +167,36 @@ enum WineStartCore {
 
     /// The message for each outcome. otherProblem has none: its dialog is
     /// fixDialog, with the button that fixes it.
-    static func afterRosettaMessage(_ a: AfterRosetta) -> String? {
+    /// Apple's own command for Rosetta, for installing it by hand.
+    static let rosettaTerminalCommand = "sudo softwareupdate --install-rosetta --agree-to-license"
+
+    /// THE TRAP, ahead of time: Apple said macOS 27 is the last to run Intel
+    /// apps through Rosetta (KNOWN_ISSUES.md, section 4), and Gcenx's Wine is
+    /// an Intel app. From macOS 28 on, "Install Rosetta" may do nothing for
+    /// Wine, and the person would press it again and again. So from 28 on the
+    /// message says that plainly. Not seen on a real macOS 28 yet: worded as
+    /// "may", and it only adds, the button stays.
+    static func rosettaEnding(macOSMajor: Int) -> String {
+        guard macOSMajor >= 28 else { return "" }
+        return "\n\nOn macOS 28 and later, Apple may no longer run Intel apps like Wine at all. "
+            + "If Wine still can't start after Rosetta, Pen can't run SAI on this macOS until there is "
+            + "a Wine built for Apple chips. macOS 27 or earlier keeps working."
+    }
+
+    static func afterRosettaMessage(_ a: AfterRosetta,
+                                    macOSMajor: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion) -> String? {
         switch a {
         case .works:
             return "Rosetta is installed, and Wine starts now.\n\nPress Launch. SAI and the pressure bridge are set up on the way."
         case .finished:
             return "Rosetta's installer has finished.\n\nPress Launch. If Wine still can't start, the Wine row on the Setup tab says why."
         case .stillMissing:
-            return "Rosetta isn't installed yet.\n\nPress Install Rosetta… on the Wine row to try again."
+            // By hand too: the button runs this same command through macOS's
+            // password window, which can fail or be cancelled without a word.
+            return "Rosetta isn't installed yet.\n\nPress Install Rosetta… on the Wine row to try again. "
+                + "Or install it by hand: paste this into Terminal, press Return and type your password:\n\n"
+                + "    " + rosettaTerminalCommand
+                + rosettaEnding(macOSMajor: macOSMajor)
         case .otherProblem:
             return nil
         }

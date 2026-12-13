@@ -219,8 +219,17 @@ extension SetupController {
         if let wine = wineBin() { stopWineForPrefix(wine) }
         let app = "/Applications/Wine Staging.app"
         if FileManager.default.fileExists(atPath: app) {
-            do { try FileManager.default.trashItem(at: URL(fileURLWithPath: app), resultingItemURL: nil) }
+            // THE TRAP: the old Wine goes to the Trash BEFORE the download,
+            // because install-wine.sh will not replace a Wine that is there.
+            // When the download then failed (Gcenx renamed its files on
+            // 2026-11-30), the person was left with no Wine at all, SAI could
+            // not start, and the failure dialog only said how to download one.
+            // So where it went is kept, and a failed install puts it back
+            // (WineTrash.swift, SetupController.putBackTrashedWine).
+            var trashed: NSURL?
+            do { try FileManager.default.trashItem(at: URL(fileURLWithPath: app), resultingItemURL: &trashed) }
             catch { alertUser("Couldn't move the current Wine to the Trash:\n\n\(error.localizedDescription)"); refreshWineSection(); return }
+            wineTrashedCopy = trashed as URL?
         }
         setWinePatchWanted(true)
         afterWineInstall = { [weak self] in
