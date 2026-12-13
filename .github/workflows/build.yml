@@ -136,8 +136,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Same rule as install-wine.sh and WineStatusCore.isStagingDownload:
+          # a .tar.* whose file name says "staging" and "x64" (or "x86_64").
           URL=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
                   "https://api.github.com/repos/Gcenx/macOS_Wine_builds/releases?per_page=30" \
-                | grep -oiE 'https://[^"]+staging[^"]+osx64[^"]*\.tar\.xz' | head -1 || true)
+                | grep -oiE 'https://[^"]+\.tar\.[a-z0-9]+' \
+                | grep -iE '/[^/]*staging[^/]*$' | grep -iE '/[^/]*(x64|x86_64)[^/]*$' | head -1 || true)
           echo "resolved: ${URL:-<none>}"
-          test -n "$URL"
+          ok=1
+          [ -n "$URL" ] || { echo "::warning::No Wine Staging download found in Gcenx's releases. Renamed again? See WINE-VERSIONS.md."; ok=0; }
+          # The links written into the app: 11.23 (fallbackFixedURL), used when
+          # nothing in the list fits, and 11.16 (patchBaseURL), for the brake.
+          for link in $(grep -oE 'https://github\.com/Gcenx/[^"]+/releases/download/[^"]+' wacom-helper/WineStatusCore.swift); do
+            echo "link in the app: $link"
+            curl -fsIL -o /dev/null "$link" || { echo "::warning::A Wine link written into the app no longer works: $link"; ok=0; }
+          done
+          [ "$ok" = 1 ]

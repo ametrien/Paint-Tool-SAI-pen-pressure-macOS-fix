@@ -438,11 +438,13 @@ extension SetupController {
         let pipe = Pipe()
         p.standardOutput = pipe; p.standardError = pipe
         wineOutBuf = ""
+        wineInstallOutput = ""
         pipe.fileHandleForReading.readabilityHandler = { [weak self] h in
             guard let self = self else { return }
             let d = h.availableData
             guard !d.isEmpty, let s = String(data: d, encoding: .utf8) else { return }
             self.wineOutBuf += s
+            self.wineInstallOutput = String((self.wineInstallOutput + s).suffix(20_000))
             // curl redraws its bar with \r, so split on BOTH terminators and treat
             // the trailing partial chunk as a live progress line.
             let parts = self.wineOutBuf.components(separatedBy: CharacterSet(charactersIn: "\r\n"))
@@ -456,7 +458,7 @@ extension SetupController {
                 guard let self = self else { return }
                 self.wineProc = nil
                 let ok = wineBin() != nil
-                self.wineLabel.stringValue = ok ? "Wine installed ✅" : "Wine install failed. Try the Terminal fallback."
+                self.wineLabel.stringValue = ok ? "Wine installed ✅" : "Wine install failed. See the message for what to do."
                 self.wineInstallName = nil
                 if !ok { self.endWineProgress(); self.refreshWineSection() }
                 if ok { self.afterWineInstall?() }
@@ -485,8 +487,23 @@ extension SetupController {
                     }
                 }
                 if !ok {
-                    let c = osa("button returned of (display dialog \"The automatic Wine install didn't finish.\n\nRun it in a Terminal window instead so you can see the full output?\" buttons {\"Cancel\", \"Open Terminal\"} default button \"Open Terminal\" with icon caution)")
-                    if c == "Open Terminal" { installWineViaTerminal() }
+                    // Say what was tried and why it failed, and how to install by
+                    // hand, with the Terminal command in a field it can be copied
+                    // from. On a 404 (Gcenx renamed its files again) running the
+                    // same download in Terminal would only fail the same way, so
+                    // the releases page is the default there.
+                    let out = self.wineInstallOutput
+                    let kind = WineStatusCore.installFailureKind(output: out)
+                    wlog("wine install: FAILED (\(kind)) \(url ?? "the newest build")")
+                    let text = WineStatusCore.installFailureText(url: url, output: out)
+                    let dflt = kind == .gone ? "Open releases page" : "Try in Terminal"
+                    NSApp.activate(ignoringOtherApps: true)
+                    let c = osa("button returned of (display dialog \(osaQuote(text)) "
+                        + "default answer \(osaQuote(WineStatusCore.unquarantineCommand)) "
+                        + "buttons {\"Close\", \"Try in Terminal\", \"Open releases page\"} "
+                        + "default button \(osaQuote(dflt)) with title \"Couldn't install Wine\" with icon caution)")
+                    if c == "Open releases page" { NSWorkspace.shared.open(URL(string: WineStatusCore.releasesPage)!) }
+                    if c == "Try in Terminal" { installWineViaTerminal() }
                 }
             }
         }

@@ -8,6 +8,26 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versioning: [SemVer](ht
 Not in a build yet. Move this under the next version number when it is released,
 and mention it in the release notes.
 
+## [0.4.2] — 2026-12-13
+
+### Fixed
+- **Install Wine and Update Wine survive Gcenx renaming its files again.** On 2026-11-30 every
+  file was renamed (`osx64` became `macos-x64`) and installing Wine failed for everyone until 0.4.0.
+  The app now takes any file whose name says "staging" and "x64" (or "x86_64") in a `.tar.*`
+  archive, so the next rename should not stop it.
+- **When nothing in Gcenx's list fits, or it cannot be read, the app installs Wine Staging 11.23**
+  (the fix built in) instead of 11.16 plus our patch. Its link uses Gcenx's current file name.
+  The 11.16 link the app had was the one that broke on 2026-11-30.
+- **A failed Wine install says what happened and what to do.** The dialog names the file it tried
+  to download, says whether GitHub had no such file (then Gcenx has probably renamed its files
+  again) or the download broke off, and lists the steps to install Wine by hand, with the Terminal
+  command that lets macOS start it in a field it can be copied from. It used to say only that the
+  install didn't finish. `install-wine.sh` prints the same, instead of failing later at
+  "Extracting".
+- The CI check for the Wine download still looked for `osx64`, so it had found nothing since the
+  rename and said so only in its log. It uses the same rule now, checks the two links written into the
+  app too, and shows a warning on the run when either fails.
+
 ## [0.4.1] — 2026-12-12
 
 ### Added

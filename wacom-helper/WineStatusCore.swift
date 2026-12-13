@@ -79,10 +79,79 @@ enum WineStatusCore {
     /// First Wine release expected to contain the fix. Check when 11.22 ships.
     static let firstFixed = WineVersion(major: 11, minor: 22)
     static let patchBase = WineVersion(major: 11, minor: 16)
-    /// Gcenx's Wine Staging 11.16, the build our patch is for. Used when no
-    /// Wine with the fix is out, or the release list cannot be read.
+    /// Gcenx's Wine Staging 11.16, the build our patch is for. Used only with
+    /// the brake pulled (see updateTarget), and when the release list cannot
+    /// be read or has no 11.16 (otherwise the list's own 11.16 link is used).
     static let patchBaseURL =
         "https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.16/wine-staging-11.16-macos-x64.tar.xz"
+    /// Gcenx's Wine Staging 11.23: the first release with the fix built in
+    /// (11.22 was skipped). Installed and started on 2026-12-12, see
+    /// WINE-VERSIONS.md. What is installed when nothing in the release list
+    /// fits: the list cannot be read, or Gcenx renamed its files past our rule.
+    static let fallbackFixed = WineVersion(major: 11, minor: 23)
+    static let fallbackFixedURL =
+        "https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.23/wine-staging-11.23-macos-x64.tar.xz"
+
+    /// Where to get Wine by hand.
+    static let releasesPage = "https://github.com/Gcenx/macOS_Wine_builds/releases"
+    /// After Wine was downloaded by hand: macOS will not start a browser
+    /// download until this flag is gone. install-wine.sh does the same.
+    static let unquarantineCommand = "xattr -dr com.apple.quarantine \"/Applications/Wine Staging.app\""
+
+    /// How to install Wine by hand. `commandBelow`: the dialog shows
+    /// unquarantineCommand in a field of its own under the text, where it can
+    /// be copied; otherwise the command is written into the steps.
+    static func manualSteps(commandBelow: Bool) -> String {
+        let example = (fallbackFixedURL as NSString).lastPathComponent
+        let last = commandBelow
+            ? "4. Copy the line below into Terminal and press Return, so macOS lets that Wine start. Then reopen Pen."
+            : "4. Paste this into Terminal and press Return, so macOS lets that Wine start:\n"
+              + "    " + unquarantineCommand + "\n5. Reopen Pen."
+        return """
+            To install it by hand:
+            1. Open \(releasesPage)
+            2. Under the newest release, download the file whose name has "staging" and "x64" (for example \(example)).
+            3. Double-click it in Downloads, then move "Wine Staging.app" into Applications.
+            """ + "\n" + last
+    }
+
+    enum InstallFailure: Equatable {
+        /// GitHub says the file is not there (404): most likely renamed.
+        case gone
+        /// The download broke off: no connection, or GitHub not answering.
+        case stopped
+        /// Anything else (unpacking, no .app inside, the script missing).
+        case other
+    }
+
+    /// What went wrong, from what install-wine.sh printed.
+    static func installFailureKind(output: String) -> InstallFailure {
+        if output.contains("ERROR: GitHub says this file is not there (404)") { return .gone }
+        if output.contains("ERROR: the download stopped") { return .stopped }
+        return .other
+    }
+
+    /// The dialog after a failed Wine install: what Pen tried to download,
+    /// why it failed as far as it can tell, and how to do it by hand.
+    /// `url`: the file the app asked for, nil if install-wine.sh chose.
+    static func installFailureText(url: String?, output: String) -> String {
+        let file = url.map { ($0 as NSString).lastPathComponent } ?? "Wine"
+        let why: String
+        switch installFailureKind(output: output) {
+        case .gone:
+            why = "Pen tried to download \(file) from Gcenx's Wine builds, but GitHub says that file is "
+                + "not there (404). Gcenx has probably renamed its files again, so this Pen asks for "
+                + "a name that no longer exists."
+        case .stopped:
+            why = "The download of \(file) stopped before it finished. Check the internet connection "
+                + "and try again."
+        case .other:
+            let said = output.components(separatedBy: CharacterSet(charactersIn: "\r\n"))
+                .last { $0.hasPrefix("ERROR:") }
+            why = "Installing \(file) didn't finish." + (said.map { "\n\nThe installer said: \($0)" } ?? "")
+        }
+        return why + "\n\n" + manualSteps(commandBelow: true)
+    }
 
     /// Is `name` the Wine Staging download in Gcenx's release `tag`?
     ///
@@ -91,18 +160,49 @@ enum WineStatusCore {
     /// The app asked for the old name only, so it found no release at all, fell
     /// back to the 11.16 link, which was now a 404, and Install Wine and Update
     /// Wine stopped working for everyone, with 11.23 (the fix built in) out.
-    /// So both names count, and any other "...x64.tar.xz" Gcenx may move to.
-    /// Not wine-devel or wine-stable, not an arm64 build, and not a release
-    /// candidate's file when the tag is the release (12.0 vs 12.0-rc1).
+    ///
+    /// So the rule is loose on purpose, to survive the next rename too: the
+    /// name says "staging" and "x64" (or "x86_64"), anywhere and in any order,
+    /// and it is a tar archive (.tar.xz, .tar.gz, .tar.zst ...: install-wine.sh
+    /// unpacks any of them). Still never taken: wine-devel and wine-stable (no
+    /// "staging"), an arm64 build (no "x64"), a .pkg, .dmg or .zip, and a file
+    /// whose name carries versions none of which is the release's own (11.1 vs
+    /// 11.16, 12.0 vs 12.0-rc1). A name with no version in it counts: the
+    /// release it sits in says which Wine it is.
     static func isStagingDownload(_ name: String, tag: String) -> Bool {
-        let n = name.lowercased(), head = "wine-staging-" + tag.lowercased() + "-"
-        guard n.hasPrefix(head), n.hasSuffix("x64.tar.xz") else { return false }
-        return !n.dropFirst(head.count).hasPrefix("rc")
+        let n = name.lowercased()
+        guard n.contains("staging"), n.contains("x64") || n.contains("x86_64"),
+              n.contains(".tar.") else { return false }
+        let named = versions(in: n)
+        return named.isEmpty || named.contains(withoutRebuild(tag.lowercased()))
     }
 
-    /// The Wine Staging download among one release's files (name, URL).
+    /// The Wine versions written in a file name, each without a rebuild
+    /// suffix: "wine-staging-12.0-rc1-macos-10.15-x64.tar.xz" -> ["12.0-rc1",
+    /// "10.15"]. A version has a dot, so "x64" and "x86_64" are not versions.
+    static func versions(in name: String) -> [String] {
+        let re = try! NSRegularExpression(
+            pattern: "(?<![0-9.])([0-9]+\\.[0-9]+(?:-rc[0-9]+)?)(?:_[0-9]+)?(?![0-9])")
+        let ns = name as NSString
+        return re.matches(in: name, range: NSRange(location: 0, length: ns.length))
+            .map { ns.substring(with: $0.range(at: 1)) }
+    }
+
+    /// "11.22_1" -> "11.22": a Gcenx rebuild is the same Wine, and its file
+    /// may or may not carry the "_1".
+    static func withoutRebuild(_ tag: String) -> String {
+        guard let i = tag.lastIndex(of: "_"),
+              !tag[tag.index(after: i)...].isEmpty,
+              tag[tag.index(after: i)...].allSatisfy({ $0.isASCII && $0.isNumber }) else { return tag }
+        return String(tag[..<i])
+    }
+
+    /// The Wine Staging download among one release's files (name, URL). When
+    /// more than one fits, the shortest name: the plain build, not a debug or
+    /// symbols archive Gcenx might put next to it.
     static func stagingDownload(tag: String, files: [(name: String, url: String)]) -> String? {
-        files.first { isStagingDownload($0.name, tag: tag) }?.url
+        files.filter { isStagingDownload($0.name, tag: tag) }
+            .min { $0.name.count < $1.name.count }?.url
     }
 
     /// The number before the last "%" in a line of curl's progress bar,
@@ -160,22 +260,40 @@ enum WineStatusCore {
     }
 
     /// What Setup's "Install Wine" and Advanced's "Update Wine" install: the
-    /// newest Gcenx Wine Staging release that has the fix, if any is out;
-    /// otherwise 11.16, to be patched.
+    /// newest Gcenx Wine Staging release that has the fix. If nothing in the
+    /// list fits, 11.23 from the link written into the app.
+    ///
+    /// The brake: if a fixed Wine turns out bad, raise firstFixed past it.
+    /// With firstFixed above 11.23 the fallback is 11.16 plus our patch again
+    /// (the `firstFixed` parameter is for the tests to pull it).
     ///
     /// THE TRAP: Setup must use this too, never "the newest build". The newest
     /// one can be a Wine without the fix that our patch does not fit (11.17 to
     /// 11.21), and then a new user starts with drawing that lags with sharp
     /// text, and is told to install an older Wine a minute after installing.
-    /// An empty list (offline, GitHub not answering) gives 11.16 plus patch.
+    /// An empty list (offline, GitHub not answering) gives 11.23.
+    ///
+    /// THE TRAP: the fallback was 11.16 plus our patch, from a link written
+    /// into the app. Gcenx renames the files of old releases too, so on
+    /// 2026-11-30 that link became a 404 and nobody could install Wine. 11.23
+    /// is out and checked, has the fix without a patch, and its link is the
+    /// name Gcenx uses now. If that goes stale too, the failed install says
+    /// what it tried and how to install by hand (installFailureText).
     /// - releases: (tag, staging .tar.xz download URL) from Gcenx's GitHub.
-    static func updateTarget(releases: [(tag: String, url: String)]) -> (version: WineVersion, url: String, patch: Bool) {
+    static func updateTarget(releases: [(tag: String, url: String)],
+                             firstFixed: WineVersion = WineStatusCore.firstFixed)
+        -> (version: WineVersion, url: String, patch: Bool) {
         let fixed = releases.compactMap { r -> (WineVersion, String)? in
             guard let v = WineVersion.parse(r.tag), v >= firstFixed else { return nil }
             return (v, r.url)
         }.max { $0.0 < $1.0 }
         if let f = fixed { return (f.0, f.1, false) }
-        return (patchBase, patchBaseURL, true)
+        if fallbackFixed >= firstFixed { return (fallbackFixed, fallbackFixedURL, false) }
+        // The brake is pulled: 11.16 plus our patch. Its link from the list
+        // when it is there (same rule as every release), and exactly "11.16":
+        // a rebuild ("11.16_1") may carry another winemac.so our patch does not fit.
+        let base = releases.first { $0.tag == patchBase.text }?.url ?? patchBaseURL
+        return (patchBase, base, true)
     }
 
     /// The shell command that runs install-wine.sh for one chosen build, for

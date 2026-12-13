@@ -11,8 +11,9 @@
 # Pick a specific build:  WINE_URL="https://…/wine-staging-…-macos-x64.tar.xz" ./install-wine.sh
 #
 # Gcenx's file names: wine-staging-<tag>-osx64.tar.xz until 2026-11-30, then
-# wine-staging-<tag>-macos-x64.tar.xz. Both are found ("…x64.tar.xz"): looking
-# for osx64 only found nothing after the rename.
+# wine-staging-<tag>-macos-x64.tar.xz. Looking for osx64 only found nothing after
+# that rename. So any .tar.* whose file name says "staging" and "x64" (or
+# "x86_64") is taken, the same rule as WineStatusCore.isStagingDownload.
 set -euo pipefail
 
 # WINE_DEST is for tests/run-tests.sh only, so it can install into a scratch folder.
@@ -32,14 +33,22 @@ URL="${WINE_URL:-}"
 if [ -z "$URL" ]; then
   echo "Finding the latest Wine Staging build for macOS…"
   URL=$(curl -fsSL "https://api.github.com/repos/Gcenx/macOS_Wine_builds/releases?per_page=30" \
-        | grep -oiE 'https://[^"]+/wine-staging-[^"/]+x64\.tar\.xz' | head -1 || true)
+        | grep -oiE 'https://[^"]+\.tar\.[a-z0-9]+' \
+        | grep -iE '/[^/]*staging[^/]*$' | grep -iE '/[^/]*(x64|x86_64)[^/]*$' | head -1 || true)
 fi
+# The same steps as WineStatusCore.manualSteps, which the app shows.
+by_hand() {
+  echo "  1. Open https://github.com/Gcenx/macOS_Wine_builds/releases"
+  echo "  2. Download a 'wine-staging-…-macos-x64.tar.xz' (the name may differ a little:"
+  echo "     it has 'staging' and 'x64' in it)"
+  echo "  3. Double-click it, then move 'Wine Staging.app' into /Applications"
+  echo "  4. Run this, so macOS lets that Wine start:"
+  echo "     xattr -dr com.apple.quarantine \"/Applications/Wine Staging.app\""
+}
 if [ -z "$URL" ]; then
   echo ""
   echo "Couldn't find a download automatically. Please install manually:"
-  echo "  1. Open https://github.com/Gcenx/macOS_Wine_builds/releases"
-  echo "  2. Download a 'wine-staging-…-macos-x64.tar.xz'"
-  echo "  3. Extract it and put 'Wine Staging.app' in /Applications"
+  by_hand
   exit 1
 fi
 
@@ -51,7 +60,26 @@ echo "  $URL"
 echo ""
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-curl -L --progress-bar "$URL" -o "$TMP/wine.tar.xz"
+# -f: a missing file (404) is an error here, not GitHub's "Not Found" page
+# saved as the download and then failing at "Extracting". The two ERROR lines
+# are read by the app (WineStatusCore.installFailureKind): keep their wording.
+rc=0
+code=$(curl -fL --progress-bar -w '%{http_code}' "$URL" -o "$TMP/wine.tar.xz") || rc=$?
+if [ "$rc" != 0 ]; then
+  echo ""
+  if [ "$code" = 404 ]; then
+    echo "ERROR: GitHub says this file is not there (404):"
+    echo "  $URL"
+    echo "Gcenx has probably renamed its files again. Please install manually:"
+  else
+    if [ "${code:-000}" = 000 ]; then what="curl error $rc"; else what="HTTP $code"; fi
+    echo "ERROR: the download stopped ($what):"
+    echo "  $URL"
+    echo "Check the internet connection and try again, or install manually:"
+  fi
+  by_hand
+  exit 1
+fi
 
 echo ""
 echo "Extracting…"

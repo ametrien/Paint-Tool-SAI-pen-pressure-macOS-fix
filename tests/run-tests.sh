@@ -289,12 +289,28 @@ IW="$WORK/installwine"; iw_fail=0
 mkdir -p "$IW/bin" "$IW/pkg/Wine Staging.app/Contents/Resources/wine/bin"
 cat > "$IW/bin/curl" <<'FAKECURL'
 #!/bin/bash
-out=""; url=""
+out=""; url=""; fail=""; wfmt=""
 while [ $# -gt 0 ]; do
-  case "$1" in -o) out="$2"; shift 2 ;; -*) shift ;; *) url="$1"; shift ;; esac
+  case "$1" in
+    -o) out="$2"; shift 2 ;;
+    -w) wfmt="$2"; shift 2 ;;
+    --fail) fail=1; shift ;;
+    --*) shift ;;
+    -*) case "$1" in *f*) fail=1 ;; esac; shift ;;
+    *) url="$1"; shift ;;
+  esac
 done
 echo "$url" >> "$IW_LOG"
-if [ -n "$out" ]; then cp "$IW_TARBALL" "$out"; else cat "$IW_RELEASES"; fi
+code() { [ -n "$wfmt" ] && printf '%s' "$1"; return 0; }   # -w '%{http_code}'
+if [ -n "$out" ]; then
+  case "${IW_DL_FAIL:-}" in
+    # A 404 as real curl does it: with -f an error, without it GitHub's page saved as the file.
+    404) code 404; [ -n "$fail" ] && exit 22; echo "Not Found" > "$out"; exit 0 ;;
+    # No connection: nothing from the server at all.
+    net) code 000; exit 6 ;;
+  esac
+  cp "$IW_TARBALL" "$out"; code 200
+else cat "$IW_RELEASES"; fi
 FAKECURL
 chmod +x "$IW/bin/curl"
 printf '#!/bin/sh\necho "wine-11.23 (Staging)"\n' > "$IW/pkg/Wine Staging.app/Contents/Resources/wine/bin/wine"
@@ -351,6 +367,36 @@ iw_run nostaging IW_RELEASES="$IW/devel.json" && rc=0 || rc=$?
   && [ ! -e "$IW/nostaging/Wine Staging.app" ] \
   && echo "  ok   install-wine: no staging build, it stops and names the file to get" \
   || { echo "  FAIL install-wine: with devel only: exit $rc"; iw_fail=1; }
+# THE TRAP, again: the next rename. A name Gcenx might move to (x86_64, another
+# tar compression) is still found; looking for "x64.tar.xz" found nothing.
+iw_list macos-x86_64.tar.zst 11.24 11.23 > "$IW/next.json"
+iw_run nextnames IW_RELEASES="$IW/next.json" || true
+grep -q '^Wine build: wine-staging-11.24-macos-x86_64.tar.zst$' "$IW/nextnames/out.txt" \
+  && ! grep -q 'wine-devel' "$IW/nextnames/curl.log" \
+  && echo "  ok   install-wine: a future name (x86_64, .tar.zst) is found, still never devel" \
+  || { echo "  FAIL install-wine: future name: $(grep 'Wine build' "$IW/nextnames/out.txt")"; iw_fail=1; }
+# An arm64 build is not taken: this Wine is for Intel (it runs under Rosetta).
+iw_list macos-arm64.tar.xz 11.24 > "$IW/arm.json"
+iw_run arm64 IW_RELEASES="$IW/arm.json" && rc=0 || rc=$?
+[ "$rc" != 0 ] && [ ! -e "$IW/arm64/Wine Staging.app" ] \
+  && echo "  ok   install-wine: an arm64 build is not taken" \
+  || { echo "  FAIL install-wine: arm64 only: exit $rc, $(grep 'Wine build' "$IW/arm64/out.txt")"; iw_fail=1; }
+# The chosen file is gone (404): stop, say so and what to get by hand, instead
+# of saving GitHub's "Not Found" page and failing at "Extracting".
+# The app reads these ERROR lines (WineStatusCore.installFailureKind): the
+# greps below are its exact strings.
+iw_run gone IW_RELEASES="$IW/dec12.json" IW_DL_FAIL=404 && rc=0 || rc=$?
+[ "$rc" != 0 ] && grep -q 'ERROR: GitHub says this file is not there (404)' "$IW/gone/out.txt" \
+  && grep -q 'renamed' "$IW/gone/out.txt" && ! grep -q 'Extracting' "$IW/gone/out.txt" \
+  && grep -q 'xattr -dr com.apple.quarantine' "$IW/gone/out.txt" \
+  && [ ! -e "$IW/gone/Wine Staging.app" ] \
+  && echo "  ok   install-wine: a 404 stops, says the file was probably renamed and how to install by hand" \
+  || { echo "  FAIL install-wine: on a 404: exit $rc"; sed 's/^/        /' "$IW/gone/out.txt"; iw_fail=1; }
+iw_run nonet IW_RELEASES="$IW/dec12.json" IW_DL_FAIL=net && rc=0 || rc=$?
+[ "$rc" != 0 ] && grep -q 'ERROR: the download stopped (curl error 6)' "$IW/nonet/out.txt" \
+  && ! grep -q '(404)' "$IW/nonet/out.txt" && grep -q 'internet connection' "$IW/nonet/out.txt" \
+  && echo "  ok   install-wine: no connection is not called a rename" \
+  || { echo "  FAIL install-wine: with no connection: exit $rc"; sed 's/^/        /' "$IW/nonet/out.txt"; iw_fail=1; }
 [ "$iw_fail" = 0 ] || exit 1
 
 echo ""

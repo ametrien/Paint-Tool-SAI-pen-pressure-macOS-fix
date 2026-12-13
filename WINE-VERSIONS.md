@@ -11,8 +11,10 @@ the fix for the Retina drawing lag built in: Wine commit `b77a5f9b60`, "winemac:
 update native window layers instead of CGImage" (background: `RETINA-LAG-FINDINGS.md`). They are
 installed as they are, with no patch.
 
-If there is none, or the list cannot be read (offline, GitHub not answering), it installs
-**Wine Staging 11.16 and adds our patched display driver** (`wine-patch/`): the same fix, backported.
+If nothing in the list fits, or the list cannot be read (offline, GitHub not answering), it installs
+**Wine Staging 11.23** from a link written into the app (`fallbackFixedURL`). Until 0.4.1 that
+fallback was **Wine Staging 11.16 plus our patched display driver** (`wine-patch/`), and it still is
+when the brake is pulled: `firstFixed` raised above 11.23 because a fixed Wine turned out bad.
 
 It never takes a build just because it is the newest. 11.17 to 11.21 have no fix, and our patch does
 not fit them.
@@ -35,15 +37,38 @@ Code: `WineStatusCore.updateTarget`, `WineStatusCore.isStagingDownload` and `fir
 
 ### Which file
 
-In each release, the file `wine-staging-<tag>-…x64.tar.xz`. On 2026-11-30 Gcenx renamed every file:
-`wine-staging-<tag>-osx64.tar.xz` became `wine-staging-<tag>-macos-x64.tar.xz`. Both names are
-accepted. Never taken: `wine-devel-…` and `wine-stable-…` files, arm64 builds, and a release
-candidate's file under the release's own tag.
+In each release, the file whose name says **`staging`** and **`x64`** (or `x86_64`), anywhere and
+in any order, and that is a tar archive (`.tar.xz`, `.tar.gz`, `.tar.zst`, ...). Today that is
+`wine-staging-<tag>-macos-x64.tar.xz`. Never taken: `wine-devel-…` and `wine-stable-…` files, arm64
+builds, a `.pkg`, `.dmg` or `.zip`, and a file whose name carries versions none of which is the
+release's own (11.1 vs 11.16, 12.0 vs 12.0-rc1). A name with no version in it is taken: the release
+it sits in says which Wine it is. If two files fit, the shorter name wins (the plain build, not a
+symbols archive). `install-wine.sh` and the CI check use the same rule.
 
-Up to 0.3.20 the app asked for the old name only. After the rename it found no release at all, fell
-back to the 11.16 link, which had become a 404, and **Install Wine and Update Wine failed for
+The rule is loose on purpose. On 2026-11-30 Gcenx renamed every file, old releases included:
+`wine-staging-<tag>-osx64.tar.xz` became `wine-staging-<tag>-macos-x64.tar.xz`. Up to 0.3.20 the app
+asked for the old name only. After the rename it found no release at all, fell back to the 11.16 link
+written into the app, which had become a 404, and **Install Wine and Update Wine failed for
 everyone**. `install-wine.sh` looked for `osx64` only too, and stopped with "Couldn't find a download
-automatically".
+automatically". 0.4.0 accepted both, but only names that start `wine-staging-<tag>-` and end `x64.tar.xz`.
+
+The link written into the app is now 11.23's, under today's name, and it is only used when nothing
+in the list fits. (With the brake pulled, 11.16's link is taken from the list too, by the same rule;
+`patchBaseURL` only when the list has no 11.16.)
+
+When the download fails anyway, `install-wine.sh` tells a missing file from a broken connection:
+`ERROR: GitHub says this file is not there (404)` or `ERROR: the download stopped (...)`. The app
+reads those two lines (`installFailureKind`) and shows a dialog, *Couldn't install Wine*: which file
+it tried, why it failed ("Gcenx has probably renamed its files again" for a 404), and the steps to
+install by hand, with `xattr -dr com.apple.quarantine "/Applications/Wine Staging.app"` in a field it
+can be copied from. Buttons: Close, Try in Terminal, Open releases page (the default after a 404,
+where trying again would fail the same way). The steps are `manualSteps` in
+`WineStatusCore.swift`, and `install-wine.sh` prints the same ones.
+
+**If it happens again** (Setup's Install Wine fails, or the CI step "Sanity-check the Wine download
+URL" warns): look at the file names on Gcenx's releases page, add the new name to the "rename:"
+tests in `tests/WinePatchTests.swift`, and change `isStagingDownload` and the grep in
+`install-wine.sh` and `.github/workflows/build.yml` together.
 
 ## Today (2026-12-12)
 
@@ -72,8 +97,8 @@ short recording.
 
 Not checked: Gcenx re-uploaded 11.16 on 2026-11-30 under the new name. The app patches 11.16 only
 when its display driver is byte for byte the original (SHA-256 in `WinePatchCore.swift`). If the
-re-upload changed that file, the 11.16 route installs a Wine the app leaves unpatched. While 11.23 is
-out this route is not taken, except offline.
+re-upload changed that file, the 11.16 route installs a Wine the app leaves unpatched. Since the
+fallback is 11.23, this route is only taken with the brake pulled.
 
 ## Other ways Wine gets installed
 

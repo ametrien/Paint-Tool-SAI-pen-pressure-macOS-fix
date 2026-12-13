@@ -267,7 +267,7 @@ func runAppSetup() {
             _ = osa("tell application \"Terminal\" to activate")
             alertUser("Installing Wine in Terminal. Watch the progress there. When it says it's done, just reopen Pen.")
         } else {
-            alertUser("Download Gcenx 'Wine Staging', put 'Wine Staging.app' in /Applications, then reopen this app.\n\nhttps://github.com/Gcenx/macOS_Wine_builds/releases")
+            alertUser(WineStatusCore.manualSteps(commandBelow: false))
         }
         exit(0)
     }
@@ -980,6 +980,9 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
 
     var wineProc: Process?
     var wineOutBuf = ""
+    /// Everything install-wine.sh printed (the last 20,000 characters), so a
+    /// failed install can say what went wrong (WineStatusCore.installFailureText).
+    var wineInstallOutput = ""
     /// The Wine being downloaded, "Wine Staging 11.23", for the progress line.
     var wineInstallName: String?
 

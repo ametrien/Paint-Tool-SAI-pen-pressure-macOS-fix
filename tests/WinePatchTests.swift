@@ -89,13 +89,14 @@ struct WinePatchTests {
 
         let none: [(tag: String, url: String)] = [("11.20", "u20"), ("11.21", "u21")]
         let t1 = WineStatusCore.updateTarget(releases: none)
-        expect(t1.version == v("11.16")! && t1.patch && t1.url == WineStatusCore.patchBaseURL,
-               "update: no fixed release yet -> 11.16 plus our patch")
+        expect(t1.version == v("11.23")! && !t1.patch && t1.url == WineStatusCore.fallbackFixedURL,
+               "update: no fixed release in the list -> 11.23 from the link in the app, no patch")
         let t2 = WineStatusCore.updateTarget(releases: none + [("11.23", "u23"), ("11.22", "u22")])
         expect(t2.version == v("11.23")! && !t2.patch && t2.url == "u23",
                "update: the newest fixed release wins, no patch")
         let t3 = WineStatusCore.updateTarget(releases: [("11.22-rc1", "x"), ("nonsense", "y")])
-        expect(t3.patch, "update: tags that are not versions, or are before the fix, are ignored")
+        expect(!t3.patch && t3.url == WineStatusCore.fallbackFixedURL,
+               "update: tags that are not versions, or are before the fix, are ignored")
 
         // THE TRAP: what Setup installs for a new user. On 2026-11-10 Gcenx's
         // list looked like this, newest first, and "take the newest" gave
@@ -103,12 +104,12 @@ struct WinePatchTests {
         let today: [(tag: String, url: String)] = [("11.21", "u21"), ("11.20", "u20"), ("11.18", "u18"),
             ("11.17", "u17"), ("11.16", "u16"), ("11.6_1", "u6"), ("11.0_1", "u0")]
         let t4 = WineStatusCore.updateTarget(releases: today)
-        expect(t4.url == WineStatusCore.patchBaseURL && t4.patch && t4.version == v("11.16")!,
-               "install: with no fixed Wine out, a new user gets 11.16 plus our patch, not the newest")
+        expect(t4.url == WineStatusCore.fallbackFixedURL && !t4.patch && t4.version == v("11.23")!,
+               "install: with no fixed Wine in the list, a new user gets 11.23, not the newest listed")
         expect(t4.url != "u21", "install: never the newest build just because it is the newest")
         let t5 = WineStatusCore.updateTarget(releases: [])
-        expect(t5.url == WineStatusCore.patchBaseURL && t5.patch,
-               "install: offline (no release list) still gives 11.16 plus our patch")
+        expect(t5.url == WineStatusCore.fallbackFixedURL && !t5.patch && t5.version == v("11.23")!,
+               "install: offline (no release list) gives 11.23, whose link is in the app")
         // December: the first release candidate is the newest build.
         let t6 = WineStatusCore.updateTarget(releases: [("12.0-rc1", "urc1")] + today)
         expect(t6.url == "urc1" && !t6.patch && t6.version == v("12.0-rc1")!,
@@ -150,6 +151,34 @@ struct WinePatchTests {
         expect(!isDL("wine-staging-11.16-macos-x64.tar.xz", "11.1"), "files: 11.1 is not 11.16")
         expect(!isDL("wine-staging-12.0-rc1-macos-x64.tar.xz", "12.0"), "files: 12.0 does not take 12.0-rc1's file")
         expect(!isDL("wine-staging-11.22-macos-x64.tar.xz", "11.23"), "files: another release's file")
+        // THE TRAP, again: the next rename. Prefix plus "x64.tar.xz" caught
+        // osx64 -> macos-x64 but not much else. The rule now is "staging" and
+        // "x64" anywhere in a tar archive's name. Putting the prefix rule back
+        // fails all of these but the macOS-version one.
+        expect(isDL("wine-staging-11.24-macos-x86_64.tar.xz", "11.24"), "rename: x86_64 instead of x64")
+        expect(isDL("wine-staging-11.24-macos-x64.tar.zst", "11.24"), "rename: another tar compression")
+        expect(isDL("wine-11.24-staging-macos-x64.tar.xz", "11.24"), "rename: the words in another order")
+        expect(isDL("wine-staging-macos-x64.tar.xz", "11.24"), "rename: no version in the name, the release says it")
+        expect(isDL("wine-staging-11.24-macos-10.15-x64.tar.xz", "11.24"), "rename: a macOS version next to Wine's")
+        expect(isDL("wine-staging-11.22-macos-x64.tar.xz", "11.22_1"), "rename: a rebuild's file without the _1")
+        expect(isDL("wine-staging-osx64.tar.xz", "11.24"), "rename: osx64 still counts as x64")
+        // ...and the loose rule still refuses what is not the download.
+        expect(!isDL("wine-staging-11.24-macos-x64.dmg", "11.24"), "rename: not a .dmg")
+        expect(!isDL("wine-staging-11.24-macos-x64.zip", "11.24"), "rename: not a .zip")
+        expect(!isDL("wine-staging-11.24-macos-arm64.tar.xz", "11.24"), "rename: not arm64, wherever the words sit")
+        expect(!isDL("wine-devel-11.24-macos-x86_64.tar.xz", "11.24"), "rename: not wine-devel with x86_64")
+        expect(!isDL("wine-staging-11.24-macos-10.15-x64.tar.xz", "11.2"), "rename: 11.2 is not 11.24 or 10.15")
+        expect(!isDL("wine-staging-12.0-rc1-x86_64.tar.zst", "12.0"), "rename: 12.0 still does not take rc1's file")
+        let vs = WineStatusCore.versions(in:)
+        expect(vs("wine-staging-12.0-rc1_2-macos-10.15-x64.tar.xz") == ["12.0-rc1", "10.15"],
+               "versions: a candidate with a rebuild, and a macOS version")
+        expect(vs("wine-staging-macos-x86_64.tar.xz").isEmpty, "versions: x64 and x86_64 are not versions")
+        // Two files fit: the plain build, not a symbols archive next to it.
+        let twoFit: [(name: String, url: String)] = [
+            ("wine-staging-11.24-macos-x64-dsym.tar.xz", "https://g/11.24/dsym"),
+            ("wine-staging-11.24-macos-x64.tar.xz", "https://g/11.24/plain")]
+        expect(WineStatusCore.stagingDownload(tag: "11.24", files: twoFit) == "https://g/11.24/plain",
+               "files: when two fit, the shortest name")
 
         // Gcenx's 11.23 release as it is on 2026-12-12: devel first, then staging.
         let files23: [(name: String, url: String)] = [
@@ -176,6 +205,53 @@ struct WinePatchTests {
                "install: the 11.16 link uses Gcenx's current file name")
         expect(isDL((WineStatusCore.patchBaseURL as NSString).lastPathComponent, "11.16"),
                "install: and that name is one the release list would find too")
+        // THE TRAP: the fallback was 11.16 plus our patch, from a link in the
+        // app that went dead when Gcenx renamed old releases' files too. It is
+        // 11.23 now: out, checked, the fix built in, and today's file name.
+        expect(WineStatusCore.fallbackFixedURL.hasSuffix("/11.23/wine-staging-11.23-macos-x64.tar.xz"),
+               "fallback: the 11.23 link uses Gcenx's current file name")
+        expect(isDL((WineStatusCore.fallbackFixedURL as NSString).lastPathComponent, "11.23"),
+               "fallback: and that name is one the release list would find too")
+        expect(WineStatusCore.fallbackFixed >= WineStatusCore.firstFixed,
+               "fallback: 11.23 has the fix, so it needs no patch")
+        // The brake (a fixed Wine found bad, firstFixed raised past it): back to
+        // 11.16 plus our patch, with 11.16's link from the list when it is there.
+        let brake = v("11.24")!
+        let renamed = [("11.23", "https://g/11.23/new-name"), ("11.16", "https://g/11.16/new-name")]
+        let t11 = WineStatusCore.updateTarget(releases: renamed, firstFixed: brake)
+        expect(t11.url == "https://g/11.16/new-name" && t11.patch && t11.version == v("11.16")!,
+               "brake: 11.23 does not count, 11.16 plus patch, its link from the list")
+        let t12 = WineStatusCore.updateTarget(releases: [("11.16_1", "https://g/11.16_1/x")], firstFixed: brake)
+        expect(t12.url == WineStatusCore.patchBaseURL && t12.patch,
+               "brake: a rebuild of 11.16 is not the build our patch fits, the link in the app is used")
+        let t13 = WineStatusCore.updateTarget(releases: [], firstFixed: brake)
+        expect(t13.url == WineStatusCore.patchBaseURL && t13.patch, "brake: offline, 11.16 plus patch")
+
+        // A failed install says what was tried, why, and how to do it by hand.
+        let fk = WineStatusCore.installFailureKind, ft = WineStatusCore.installFailureText
+        let u23 = WineStatusCore.fallbackFixedURL
+        let gone = "Wine build: wine-staging-11.23-macos-x64.tar.xz\n\nERROR: GitHub says this file is not there (404):\n  \(u23)\n"
+        expect(fk(gone) == .gone, "failure: a 404 is read as gone")
+        let gt = ft(u23, gone)
+        expect(gt.contains("wine-staging-11.23-macos-x64.tar.xz") && gt.contains("renamed") && gt.contains("404"),
+               "failure: gone names the file it tried and says it was probably renamed")
+        expect(gt.contains(WineStatusCore.releasesPage) && gt.contains("\"staging\" and \"x64\"")
+               && gt.contains("the line below"),
+               "failure: and how to install by hand, the command in the field below")
+        let net = "ERROR: the download stopped (curl error 6):\n  \(u23)\n"
+        expect(fk(net) == .stopped && ft(u23, net).contains("internet connection"),
+               "failure: a broken download says to check the connection")
+        let tarFail = "Extracting…\nERROR: no .app found inside the download.\n"
+        expect(fk(tarFail) == .other && ft(nil, tarFail).contains("The installer said: ERROR: no .app found"),
+               "failure: anything else quotes the installer's own ERROR line")
+        expect(fk("") == .other && ft(nil, "").hasPrefix("Installing Wine didn't finish."),
+               "failure: no output, no URL: still a message and the steps")
+        let manual = WineStatusCore.manualSteps(commandBelow: false)
+        expect(manual.contains(WineStatusCore.unquarantineCommand) && !manual.contains("the line below"),
+               "manual: without the field, the command is in the steps")
+        for t in [gt, ft(u23, net), ft(nil, tarFail), manual] {
+            expect(!t.contains("\u{2014}"), "failure: no em dash in what the dialog shows")
+        }
 
         // What Setup says once Wine is installed, from the new Wine itself.
         let il = WineStatusCore.installedLine
