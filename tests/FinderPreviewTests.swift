@@ -83,6 +83,19 @@ enum FinderPreviewTests {
             expect(!r.detail.contains("\u{2014}"), "no em dash in: \(r.detail)")
         }
 
+        // Telling people, once, that Finder shows their drawings.
+        // THE TRAP: 0.4.1 told nobody in the app; and a new user, mid-setup,
+        // must not get one more dialog.
+        let tell = FinderPreviewCore.shouldAnnounce
+        expect(tell(true, false), "announce: someone who uses Pen and was not told is told")
+        expect(!tell(true, true), "announce: only once")
+        expect(!tell(false, false), "announce: not a new user who has not chosen a SAI folder yet")
+        let a = FinderPreviewCore.announcement
+        expect(a.contains(".sai2") && a.contains("Finder") && a.contains("space bar"),
+               "announce: says what it is and how to see it bigger")
+        expect(a.contains("Repair") && a.contains("Finder previews"), "announce: and what to do if no pictures show")
+        expect(!a.contains("\u{2014}"), "announce: no em dash")
+
         print(failures == 0 ? "All FinderPreviewCore tests passed." : "\(failures) FinderPreviewCore test(s) FAILED.")
         exit(failures == 0 ? 0 : 1)
     }

@@ -128,3 +128,15 @@ final class FinderPreviewStatus {
         return String(decoding: data, as: UTF8.self)
     }
 }
+
+/// At launch: tell someone who already uses Pen, once, that Finder shows their
+/// drawings (FinderPreviewCore.shouldAnnounce says who, and why).
+func announceFinderPreviewsOnce() {
+    let marker = appSupport() + "/told-finder-previews.txt"
+    guard FinderPreviewCore.shouldAnnounce(setUp: saiReady(),
+                                           told: FileManager.default.fileExists(atPath: marker)) else { return }
+    // Marked before it shows: told is told, whichever way the dialog closes.
+    try? "told \(Date())\n".write(toFile: marker, atomically: true, encoding: .utf8)
+    wlog("finder previews: told the person once that Finder shows their drawings")
+    alertUser(FinderPreviewCore.announcement)
+}

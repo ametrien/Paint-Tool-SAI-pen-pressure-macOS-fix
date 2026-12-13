@@ -10,6 +10,13 @@ and mention it in the release notes.
 
 ## [0.4.2] — 2026-12-13
 
+### Added
+- **Pen says once that Finder shows your drawings.** 0.4.1 brought the `.sai2` pictures in
+  Finder but told nobody in the app: the update notice names only the version. Someone who
+  already uses Pen now gets one short dialog about it, with what to press if no pictures
+  show. A new user, still setting up, does not get it (the Finder previews row is in Setup).
+  The README says it too, in all four languages.
+
 ### Fixed
 - **Install Wine and Update Wine survive Gcenx renaming its files again.** On 2026-11-30 every
   file was renamed (`osx64` became `macos-x64`) and installing Wine failed for everyone until 0.4.0.

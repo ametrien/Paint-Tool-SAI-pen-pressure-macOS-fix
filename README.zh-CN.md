@@ -12,7 +12,7 @@
 > 请[购买正版授权](https://www.systemax.jp/en/sai/purchase/purchase.php)，支持 SYSTEMAX。
 
 **PaintTool SAI Ver.2** macOS 版：一款适用于连接数位板的 Mac 的应用，可将**真实的笔压**传递给 SAI，
-并能在您绘画时录制**画布延时摄影**。免费、开源。
+并能在您绘画时录制**画布延时摄影**；在访达（Finder）中，您的 **`.sai2` 作品会直接显示画面**。免费、开源。
 
 <p align="center">
   <img src="docs/assets/screenshots/sai-on-mac.png" alt="在 MacBook 上运行的 PaintTool SAI Ver.2，旁边是 Pen，画布上有一笔带压感的笔触" width="88%">
@@ -94,6 +94,8 @@ Wine 需要通过它运行。
 - **鼠标和触控板照常可用**，无需断开任何设备。数位板通过 USB 或蓝牙连接均可，也支持多台显示器。
 - **画布延时摄影**，在您绘画时同步生成：只录制画作本身，不含面板和光标，缩放时画面也不会跳动。视频保存在
   `~/Movies/SAI Timelapses`。
+- **在访达中查看作品：** `.sai2` 文件的图标就是画作本身，选中后按空格键即可放大预览，无需打开 SAI。
+  无需额外安装，只要打开过一次 Pen 即可使用。如果没有显示画面，请点 **Setup › Finder previews › Repair**。
 - **绘画统计：** 按日、按小时、按星期及全年日历查看用时和笔画数，并可导出 CSV。
 - **中文、日文和韩文文字正常显示**，不再是方框，使用的是 Mac 自带的字体；SAI 的菜单也可切换为日文。
 - **一个应用，无需终端：** Wine 自动安装，SAI 和本应用都可以直接原地更新。

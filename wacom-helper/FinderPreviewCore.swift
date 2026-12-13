@@ -45,4 +45,23 @@ enum FinderPreviewCore {
         case .on:      return Row(ok: false, detail: "On, but macOS made no picture of a test drawing.")
         }
     }
+
+    /// Tell this person, once, that Finder shows their drawings? Only someone
+    /// who already uses Pen (`setUp`: a SAI folder is chosen), and only once.
+    ///
+    /// THE TRAP: 0.4.1 brought the previews and told nobody in the app. The
+    /// update notice names only the version, so everyone who updated had to
+    /// find the Finder previews row in Setup by chance. A new user is in the
+    /// middle of setting up (Wine, permissions) and sees that row anyway, so a
+    /// dialog then would only be one more to click away.
+    static func shouldAnnounce(setUp: Bool, told: Bool) -> Bool { setUp && !told }
+
+    /// The one-time dialog.
+    static let announcement = """
+        New in Pen: your drawings show in Finder.
+
+        A .sai2 file now shows its picture as its icon. Select it and press the space bar to see it bigger, without opening SAI. It comes with Pen, there is nothing to install.
+
+        No pictures? Press Repair on the Finder previews row in Setup.
+        """
 }

@@ -28,7 +28,7 @@
 > have a licence yet, please support SYSTEMAX and [buy one](https://www.systemax.jp/en/sai/purchase/purchase.php).
 
 Run **PaintTool SAI Ver.2** on a Mac with **real pen pressure**, and record a **timelapse of your
-canvas** while you draw. Free and open source.
+canvas** while you draw. In Finder, your **`.sai2` drawings show their pictures**. Free and open source.
 
 On an Android? The same, also by me:
 **[Pen for Android](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-Android)**.
@@ -368,6 +368,7 @@ clipboard, with your user name hidden by default.
 - **It behaves like a Mac app:** ⌘ shortcuts, pinch to zoom and two-finger scroll on the trackpad,
   sharp SAI on Retina screens, Chinese, Japanese and Korean text
 - **A canvas timelapse**, made while you draw
+- **Your drawings in Finder:** a `.sai2` file shows its picture as its icon, and the space bar shows it bigger, without opening SAI
 - **Drawing statistics:** time and strokes by day, hour, weekday and a calendar of the year
 - **One app, no terminal:** Wine is installed for you, and SAI and the app update in place
 
@@ -403,6 +404,13 @@ clipboard, with your user name hidden by default.
 - **By day, by hour, by weekday, and a calendar** of the whole year
 - Counted from the pen itself, so it works with recording off, and stays on your Mac
 - **Export CSV…** with every day and every hour, for your own charts
+
+**Your drawings in Finder** *(v0.4.1+)*
+
+- A `.sai2` file shows **its picture as its icon**, in every Finder view
+- Select one and press the **space bar** to see it bigger, without opening SAI
+- Nothing to install: it comes with Pen and works once Pen has been opened. No pictures? **Setup › Finder previews › Repair**
+- The picture is the small one SAI saves in each file, so a big preview looks soft
 
 **Setup and upkeep**
 

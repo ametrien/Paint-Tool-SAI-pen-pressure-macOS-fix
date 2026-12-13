@@ -685,6 +685,7 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
         // green (or says why not) when the answer is in.
         FinderPreviewStatus.shared.update(force: true) { [weak self] in self?.refresh() }
         announceUpdateIfJustUpdated()
+        announceFinderPreviewsOnce()
         // The bridge is asserted when Launch is pressed — but SAI can be started
         // without ever pressing it (a .command launcher, Wine directly), and a
         // repair that only happens on one path is the one-shot that #29 was made
