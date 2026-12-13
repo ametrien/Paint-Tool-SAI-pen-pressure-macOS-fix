@@ -279,9 +279,10 @@ func installWineViaTerminal() {
     // THE TRAP: this result was ignored. When Terminal did not open (macOS can
     // keep an app from controlling Terminal), nothing appeared at all: no
     // window, no message, and automatic setup waited 20 minutes for a Wine
-    // nobody was installing. `do script` answers with the new tab; nothing
-    // back means it did not run.
-    guard osa("tell application \"Terminal\" to do script \"\(cmd)\"") != nil else {
+    // nobody was installing. osa() is nil when the script failed (macOS said
+    // no, -1743) and also when it printed nothing, so the script says "ok"
+    // itself once `do script` has run, whatever `do script` gives back.
+    guard osa("tell application \"Terminal\" to do script \"\(cmd)\"\nreturn \"ok\"") == "ok" else {
         wlog("wine install: Terminal did not open")
         showManualWineInstall(WineStatusCore.noTerminalText(url: url)); return
     }
