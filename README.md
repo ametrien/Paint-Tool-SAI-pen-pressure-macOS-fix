@@ -6,6 +6,7 @@
 [![release](https://img.shields.io/github/v/release/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix?include_prereleases&sort=semver)](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest)
 [![downloads](https://img.shields.io/github/downloads/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/total)](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases)
 [![license](https://img.shields.io/github/license/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/ametrien)
 
 > [!NOTE]
 > <details>
@@ -29,6 +30,12 @@
 
 Run **PaintTool SAI Ver.2** on a Mac with **real pen pressure**, and record a **timelapse of your
 canvas** while you draw. In Finder, your **`.sai2` drawings show their pictures**. Free and open source.
+
+> [!TIP]
+> ☕ **Like Pen? You can support it on [Ko-fi](https://ko-fi.com/ametrien).** It's free, and one
+> person makes it in their free time, so every coffee really helps. Thank you!
+>
+> [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ametrien)
 
 On an Android? The same, also by me:
 **[Pen for Android](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-Android)**.

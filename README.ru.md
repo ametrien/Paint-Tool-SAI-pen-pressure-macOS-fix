@@ -4,6 +4,7 @@
 
 [![release](https://img.shields.io/github/v/release/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix?include_prereleases&sort=semver)](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest)
 [![license](https://img.shields.io/github/license/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/ametrien)
 
 > [!IMPORTANT]
 > **Pen (ранее SAI Pen) — скромный неофициальный порт PaintTool SAI на macOS. Он не содержит ни
@@ -14,6 +15,12 @@
 **PaintTool SAI Ver.2** на macOS - приложение для Mac с графическим планшетом, передающее в SAI
 **настоящий нажим пера**. Также записывает **таймлапс холста**, пока вы рисуете, а в Finder ваши
 **рисунки `.sai2` видны картинками**. Бесплатно, с открытым исходным кодом.
+
+> [!TIP]
+> ☕ **Нравится Pen? Поддержать проект можно на [Ko-fi](https://ko-fi.com/ametrien).** Он бесплатный,
+> его делает один человек в свободное время, так что каждая чашка кофе очень помогает. Спасибо!
+>
+> [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ametrien)
 
 <p align="center">
   <img src="docs/assets/screenshots/sai-on-mac.png" alt="PaintTool SAI Ver.2 на MacBook рядом с Pen, на холсте штрих с нажимом пера" width="88%">
