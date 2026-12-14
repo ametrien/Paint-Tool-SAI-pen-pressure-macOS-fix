@@ -8,6 +8,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versioning: [SemVer](ht
 Not in a build yet. Move this under the next version number when it is released,
 and mention it in the release notes.
 
+## [0.4.2] — 2026-12-14
+
 ### Added
 - **Pen in Japanese.** Every window, menu and dialog of the app is in Japanese when the Mac's
   languages list Japanese before English, and in English otherwise. The words are the ones Pen for
@@ -16,10 +18,6 @@ and mention it in the release notes.
   unless SAI is open. Problem reports and logs stay in English, and SAI's own menu names are
   written as SAI shows them. A check in the tests fails on any text without its Japanese, and
   on a button answer compared with its English, which a Japanese window would never match.
-
-## [0.4.2] — 2026-12-13
-
-### Added
 - **Pen says once that Finder shows your drawings.** 0.4.1 brought the `.sai2` pictures in
   Finder but told nobody in the app: the update notice names only the version. Someone who
   already uses Pen now gets one short dialog about it, with what to press if no pictures
