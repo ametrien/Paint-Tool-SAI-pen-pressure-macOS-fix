@@ -4,6 +4,7 @@
 
 [![release](https://img.shields.io/github/v/release/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix?include_prereleases&sort=semver)](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix/releases/latest)
 [![license](https://img.shields.io/github/license/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support%20me-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/ametrien)
 
 > [!IMPORTANT]
 > **Pen（原名 SAI Pen）是一个小小的、非官方的 PaintTool SAI macOS 移植版，不包含 PaintTool SAI 本体和 SAI 授权**，
@@ -13,6 +14,12 @@
 
 **PaintTool SAI Ver.2** macOS 版：一款适用于连接数位板的 Mac 的应用，可将**真实的笔压**传递给 SAI，
 并能在您绘画时录制**画布延时摄影**。免费、开源。
+
+> [!TIP]
+> ☕ **喜欢 Pen 吗？欢迎在 [Ko-fi](https://ko-fi.com/ametrien) 上支持这个项目。** 它是免费的，由一个人
+> 利用业余时间制作，每一杯咖啡都是很大的鼓励。谢谢！
+>
+> [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ametrien)
 
 <p align="center">
   <img src="docs/assets/screenshots/sai-on-mac.png" alt="在 MacBook 上运行的 PaintTool SAI Ver.2，旁边是 Pen，画布上有一笔带压感的笔触" width="88%">
