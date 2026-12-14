@@ -1,0 +1,2 @@
+/* The permission prompt and the app's name in Finder. */
+"NSInputMonitoringUsageDescription" = "タブレットの筆圧を読み取って SAI に送るために使います。";

@@ -42,9 +42,9 @@ enum DisplayCore {
     /// wrote is damage, not a choice.
     static let validDPI = 96...480
 
-    static let macDriverKey = "HKCU\\Software\\Wine\\Mac Driver"
-    static let userDPIKey   = "HKCU\\Control Panel\\Desktop"
-    static let configDPIKey = "HKEY_CURRENT_CONFIG\\Software\\Fonts"
+    static let macDriverKey = "HKCU\\Software\\Wine\\Mac Driver"   // en-only
+    static let userDPIKey   = "HKCU\\Control Panel\\Desktop"   // en-only
+    static let configDPIKey = "HKEY_CURRENT_CONFIG\\Software\\Fonts"   // en-only
 
     // MARK: - reading Wine's registry files
 
@@ -78,7 +78,7 @@ enum DisplayCore {
     }
 
     static func retinaModeOn(userReg: String) -> Bool {
-        isWineTrue(regValue(userReg, key: "Software\\Wine\\Mac Driver", name: "RetinaMode"))
+        isWineTrue(regValue(userReg, key: "Software\\Wine\\Mac Driver", name: "RetinaMode"))   // en-only
     }
 
     /// `dword:000000c0` -> 192.
@@ -89,10 +89,10 @@ enum DisplayCore {
 
     /// The DPI Wine uses: the user's value if there is one, else the machine's.
     static func currentDPI(userReg: String, systemReg: String) -> Int? {
-        dword(regValue(userReg, key: "Control Panel\\Desktop", name: "LogPixels"))
-            ?? dword(regValue(systemReg, key: "System\\CurrentControlSet\\Hardware Profiles\\Current\\Software\\Fonts",
+        dword(regValue(userReg, key: "Control Panel\\Desktop", name: "LogPixels"))   // en-only
+            ?? dword(regValue(systemReg, key: "System\\CurrentControlSet\\Hardware Profiles\\Current\\Software\\Fonts",   // en-only
                               name: "LogPixels"))
-            ?? dword(regValue(systemReg, key: "System\\ControlSet001\\Hardware Profiles\\Current\\Software\\Fonts",
+            ?? dword(regValue(systemReg, key: "System\\ControlSet001\\Hardware Profiles\\Current\\Software\\Fonts",   // en-only
                               name: "LogPixels"))
     }
 
@@ -181,7 +181,7 @@ enum SAILanguage: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .en: return "English"
+        case .en: return "English"   // en-only: its own name
         case .ja: return "日本語"
         }
     }

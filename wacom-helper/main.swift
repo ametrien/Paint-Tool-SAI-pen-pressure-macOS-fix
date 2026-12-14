@@ -194,7 +194,7 @@ func readSAIBuildDate() -> String? {
     return nil
 }
 
-func saiBuildLabel() -> String? { saiBuildDate().map { "SAI build \($0)" } }
+func saiBuildLabel() -> String? { saiBuildDate().map { L("SAI build %@", $0) } }
 
 /// How a setup step reports itself to the UI (issue #28).
 ///
@@ -228,7 +228,7 @@ func applyWineShortcutRemap(_ wine: String) {
     // All four, "N" included: a key switched back off must be turned off in
     // Wine too, not just left as it was.
     for (name, value) in storedKeyMapping().wineValues {
-        runProc(wine, ["reg", "add", "HKCU\\Software\\Wine\\Mac Driver",
+        runProc(wine, ["reg", "add", "HKCU\\Software\\Wine\\Mac Driver",   // en-only
                        "/v", name, "/t", "REG_SZ", "/d", value, "/f"], env: env)
     }
 }
@@ -293,7 +293,7 @@ func installWineViaTerminal() {
 func showManualWineInstall(_ text: String) {
     NSApp.activate(ignoringOtherApps: true)
     let c = osa(WineStatusCore.manualInstallDialogScript(text: text))
-    if c == "Open releases page" { NSWorkspace.shared.open(URL(string: WineStatusCore.releasesPage)!) }
+    if c == L("Open releases page") { NSWorkspace.shared.open(URL(string: WineStatusCore.releasesPage)!) }
 }
 func saiReady() -> Bool { savedSAIPath() != nil }
 
@@ -318,7 +318,7 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
         let ok: () -> Bool; let fix: () -> Void; let required: Bool
         var dynamicDetail: (() -> String)? = nil   // recomputed each refresh (e.g. show the chosen path)
         var keepButton: Bool = false               // keep the button visible even when satisfied (e.g. "Change…")
-        var keepButtonTitle: String = "Change…"    // button label when satisfied (e.g. "Uninstall…" for Wine)
+        var keepButtonTitle: String = L("Change…")    // button label when satisfied (e.g. "Uninstall…" for Wine)
         // Order matters: our bridge is installed INTO the Wine prefix, so the
         // prefix step is meaningless until Wine exists and a source is chosen.
         // Steps that can't be done yet are greyed out with a reason instead of
@@ -529,9 +529,9 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
         var os = ProcessInfo.processInfo.operatingSystemVersionString
         os = os.replacingOccurrences(of: "Version ", with: "")
         let tablets = detectTablets()
-        let tabletLine = tablets.isEmpty ? "none detected"
+        let tabletLine = tablets.isEmpty ? "none detected"   // en-only: the log
             : tablets.map { t in
-                let range = t.fullScale.map { "\($0 + 1) levels" } ?? "range not reported"
+                let range = t.fullScale.map { "\($0 + 1) levels" } ?? "range not reported"   // en-only: the log
                 return "\(t.name) [\(t.transport)] \(range)"
               }.joined(separator: ", ")
         wlog("=== session start · Pen \(currentVersion()) · macOS \(os) ===")
@@ -551,7 +551,7 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
             // enough, and an Intel Wine on an Apple chip without Rosetta is a
             // file that cannot run: this row was green while nothing below it
             // could work (WineStartCore.swift).
-            Req(title: "Wine", detail: WineStartCore.installedLine, fixTitle: "Install Wine…",
+            Req(title: L("Wine"), detail: WineStartCore.installedLine, fixTitle: L("Install Wine…"),
                 ok: { wineRowState().ok },
                 fix: { [weak self] in
                     // In-app install with a live progress bar (markWineInstalledByUs
@@ -562,37 +562,37 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
                     else { self?.uninstallWine() }
                 }, required: true,
                 dynamicDetail: { [weak self] in
-                    (self?.rosettaInstalling ?? false) ? "Installing Rosetta…" : wineRowState().detail
+                    (self?.rosettaInstalling ?? false) ? L("Installing Rosetta…") : wineRowState().detail
                 },
-                keepButton: true, keepButtonTitle: "Uninstall…",
+                keepButton: true, keepButtonTitle: L("Uninstall…"),
                 dynamicFixTitle: { wineRowState().fixTitle },
-                info: "Wine runs SAI, a Windows app, on the Mac."),
+                info: L("Wine runs SAI, a Windows app, on the Mac.")),
             // SOURCE vs INSTALLED are two separate rows on purpose (issue #18).
             // SAI is COPIED out of the folder you pick; it then runs from the
             // Wine prefix. Showing only "Using: <your folder>" made people edit
             // that folder (e.g. drop the .slc in) and wonder why nothing changed.
-            Req(title: "SAI folder", detail: "No folder chosen yet. Click Choose.", fixTitle: "Choose…",
+            Req(title: L("SAI folder"), detail: L("No folder chosen yet. Click Choose."), fixTitle: L("Choose…"),
                 ok: { saiReady() }, fix: { [weak self] in self?.chooseSAI() }, required: true,
-                dynamicDetail: { savedSAIPath().map { "Copied from: \(($0 as NSString).abbreviatingWithTildeInPath)" }
-                                 ?? "No folder chosen yet. Click Choose." },
+                dynamicDetail: { savedSAIPath().map { L("Copied from: %@", ($0 as NSString).abbreviatingWithTildeInPath) }
+                                 ?? L("No folder chosen yet. Click Choose.") },
                 keepButton: true,
-                info: "The PaintTool SAI folder you downloaded. SAI is copied out of it into Wine, "
-                    + "so changes to this folder count only after Reinstall."),
-            Req(title: "SAI in Wine", detail: "Not installed yet.", fixTitle: "Install…",
+                info: L("The PaintTool SAI folder you downloaded. SAI is copied out of it into Wine, "
+                    + "so changes to this folder count only after Reinstall.")),
+            Req(title: L("SAI in Wine"), detail: L("Not installed yet."), fixTitle: L("Install…"),
                 ok: { saiInstalledInPrefix() && !prefixIsStale() },
                 fix: { [weak self] in self?.reinstallMenu() }, required: true,
                 dynamicDetail: {
                     let where_ = (prefixSAIDir as NSString).abbreviatingWithTildeInPath
-                    if !saiInstalledInPrefix() { return "Not installed yet. Created on Launch." }
-                    if prefixIsStale() { return "OUT OF DATE. Source folder changed, reinstall to apply." }
+                    if !saiInstalledInPrefix() { return L("Not installed yet. Created on Launch.") }
+                    if prefixIsStale() { return L("OUT OF DATE. Source folder changed, reinstall to apply.") }
                     // Read from SAI's own history.txt, so it survives renamed folders.
                     return saiBuildLabel().map { "\(where_)  ·  \($0)" } ?? where_
                 },
-                keepButton: true, keepButtonTitle: "Reinstall…",
+                keepButton: true, keepButtonTitle: L("Reinstall…"),
                 enabledIf: { wineUsable() && saiReady() },
-                blockedHint: "Needs Wine and a SAI folder first.",
-                extraTitle: "Show ▸", extraAction: { [weak self] in self?.openSAIInWine() },
-                info: "The copy of SAI that actually runs, inside Wine. Show opens its folder."),
+                blockedHint: L("Needs Wine and a SAI folder first."),
+                extraTitle: L("Show ▸"), extraAction: { [weak self] in self?.openSAIInWine() },
+                info: L("The copy of SAI that actually runs, inside Wine. Show opens its folder.")),
             // THE BRIDGE ITSELF — a file in the prefix and a Wine setting that
             // decides whether that file is ever loaded. Both used to be assumed
             // rather than shown, and #29 was a machine where the assumption was
@@ -601,64 +601,64 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
             // a check of our own files and becomes what the DLL reports from
             // INSIDE SAI: whether SAI opened a tablet, whether our samples
             // arrive, and whether SAI reads the packets we post.
-            Req(title: "Pressure bridge",
-                detail: "our wintab32.dll, plus the Wine setting that makes SAI load it",
-                fixTitle: "Repair…",
+            Req(title: L("Pressure bridge"),
+                detail: L("our wintab32.dll, plus the Wine setting that makes SAI load it"),
+                fixTitle: L("Repair…"),
                 ok: { bridgeInstalledOK() },
                 fix: { [weak self] in self?.repairBridge() }, required: true,
                 dynamicDetail: { [weak self] in
-                    (self?.bridgeRepairing ?? false) ? "Repairing…" : bridgeDetailLine()
+                    (self?.bridgeRepairing ?? false) ? L("Repairing…") : bridgeDetailLine()
                 },
-                keepButton: true, keepButtonTitle: "Repair…",
+                keepButton: true, keepButtonTitle: L("Repair…"),
                 // A Wine that cannot start cannot write the setting either, so
                 // Repair waits for the Wine row rather than fail in silence.
                 enabledIf: { wineUsable() },
-                blockedHint: "Needs Wine first.",
-                info: "Carries the pen's pressure into SAI: this app's wintab32.dll, "
-                    + "and the Wine setting that makes SAI load it."),
+                blockedHint: L("Needs Wine first."),
+                info: L("Carries the pen's pressure into SAI: this app's wintab32.dll, "
+                    + "and the Wine setting that makes SAI load it.")),
             // Optional (⚪️ not ❌): SAI launches without a licence, you just
             // can't save. Lives next to the INSTALLED row because that's the
             // folder it has to land in.
             // OPTIONAL, and deliberately not a blocker: SAI installs, launches and
             // draws without a licence — it just can't save. Marked ⚪️, never ❌.
-            Req(title: "SAI license, optional", detail: "Your own license from SYSTEMAX. Only needed to save.", fixTitle: "Install…",
+            Req(title: L("SAI license, optional"), detail: L("Your own license from SYSTEMAX. Only needed to save."), fixTitle: L("Install…"),
                 ok: { installedLicenseName() != nil },
                 fix: { [weak self] in self?.chooseLicense() }, required: false,
                 dynamicDetail: {
                     if let n = installedLicenseName() { return "\(maskedLicenseName(n)) · \(licenseLocationSummary())" }
                     if !slcFiles(in: licenseStashDir()).isEmpty {
-                        return "Saved copy will be restored when SAI is installed."
+                        return L("Saved copy will be restored when SAI is installed.")
                     }
-                    return "Not installed. SAI runs and draws, but can't save."
+                    return L("Not installed. SAI runs and draws, but can't save.")
                 },
                 keepButton: true,
-                extraTitle: "Show ▸", extraAction: { [weak self] in self?.revealLicense() },
-                info: "Your own .slc license from SYSTEMAX. SAI draws without it, but cannot save."),
-            Req(title: "Input Monitoring", detail: "reads the tablet's pressure", fixTitle: "Grant…",
+                extraTitle: L("Show ▸"), extraAction: { [weak self] in self?.revealLicense() },
+                info: L("Your own .slc license from SYSTEMAX. SAI draws without it, but cannot save.")),
+            Req(title: L("Input Monitoring"), detail: L("reads the tablet's pressure"), fixTitle: L("Grant…"),
                 ok: { inputMonitoringGranted() }, fix: { [weak self] in self?.grantInputMonitoring() }, required: true,
                 // The button stays after the permission is granted, because the
                 // list is still worth visiting: every build of this app is a
                 // separate entry in it, so old ones pile up and sit there dead.
                 // With no button at all, a green row was a dead end.
-                keepButton: true, keepButtonTitle: "Show…",
-                extraTitle: "Ask again", extraAction: { [weak self] in self?.resetOwnPermission() },
+                keepButton: true, keepButtonTitle: L("Show…"),
+                extraTitle: L("Ask again"), extraAction: { [weak self] in self?.resetOwnPermission() },
                 extraWhenSatisfied: false,
-                info: "The macOS permission that lets this app read the tablet's pressure.\n\n"
+                info: L("The macOS permission that lets this app read the tablet's pressure.\n\n"
                     + "Ask again clears this app's own entry in that list, so macOS asks once more. "
-                    + "Every build of this app has its own entry, so old ones can pile up there."),
+                    + "Every build of this app has its own entry, so old ones can pile up there.")),
             // Finder's pictures of .sai2 files (quicklook/). Optional, so ⚪️ and
             // never ❌: drawing does not need it. The green check comes from a
             // real test, a thumbnail of a made-up drawing asked for in the
             // background (FinderPreview.swift); ok only reads the last answer,
             // because this runs every second.
-            Req(title: "Finder previews", detail: "Checking…", fixTitle: "Repair…",
+            Req(title: L("Finder previews"), detail: L("Checking…"), fixTitle: L("Repair…"),
                 ok: { FinderPreviewStatus.shared.row.ok },
                 fix: { [weak self] in self?.repairFinderPreview() }, required: false,
                 dynamicDetail: { FinderPreviewStatus.shared.row.detail },
-                info: "Your SAI drawings show their pictures in Finder: as the icon of each .sai2 file, "
+                info: L("Your SAI drawings show their pictures in Finder: as the icon of each .sai2 file, "
                     + "and bigger when you select one and press the space bar.\n\n"
                     + "The check is real: the app asks macOS for the picture of a small test drawing.\n\n"
-                    + "The picture is the small one SAI saves in each file, so a big preview looks soft."),
+                    + "The picture is the small one SAI saves in each file, so a big preview looks soft.")),
         ]
     }
 
@@ -688,7 +688,7 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
             if let w = wineBin() {
                 let r = checkWineStarts(w, reuse: false)
                 wlog("wine: " + (r.problem.map { "DOES NOT START, \($0)" }
-                                 ?? "starts (\(r.version ?? "no answer within the time allowed"))"))
+                                 ?? "starts (\(r.version ?? "no answer within the time allowed"))"))   // en-only: the log
                 if r.problem != nil { return }
             }
             ensureBridgeOverride(wineBin())
@@ -778,6 +778,7 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
     var updateBtn: NSButton!
     var notesBtn: NSButton!
     var autoUpdateCheck: NSButton!
+    var languagePopup: NSPopUpButton!   // Advanced › General › Language
     var redactCheck: NSButton!
     var latestTag: String?
     var latestNotes: String = ""
@@ -785,7 +786,7 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
     var autoUpdateTried = false      // once per launch, whatever the answer
     var updateChecking = false       // a check is on its way
     var updateCheckFailed = false    // the last check got no answer: the row offers "Check again"
-    let repoSlug = "ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix"
+    let repoSlug = "ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix"   // en-only
 
     // Clicking our Dock icon should bring SAI forward — people think of this as
     // "the app I run SAI with", so focusing our (usually minimized) setup window
@@ -939,11 +940,11 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
         let canLaunch = wineUsable() && saiReady()
         launchBtn.isEnabled = canLaunch
         if !canLaunch {
-            subtitle.stringValue = "Add the missing items below, then Launch."
+            subtitle.stringValue = L("Add the missing items below, then Launch.")
         } else if !inputMonitoringGranted() {
-            subtitle.stringValue = "Ready. Grant Input Monitoring so pressure works, then Launch."
+            subtitle.stringValue = L("Ready. Grant Input Monitoring so pressure works, then Launch.")
         } else {
-            subtitle.stringValue = "All set. Click Launch."
+            subtitle.stringValue = L("All set. Click Launch.")
         }
     }
 
@@ -1036,7 +1037,7 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
         stopTest()                          // tidy up the live test UI if it was open
         g_wine = wine
         launchBtn.isEnabled = false
-        subtitle.stringValue = "Setting up… (first time can take a minute)"
+        subtitle.stringValue = L("Setting up… (first time can take a minute)")
         DispatchQueue.global().async {
             let prep = launchPrepare(sai, wine)
             if case .wineCannotStart(let p) = prep {
@@ -1052,11 +1053,11 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
             let ok = prep == .ready
             DispatchQueue.main.async {
                 // performSetup has said why in its own dialog; the folder is only one of the reasons.
-                guard ok else { self.subtitle.stringValue = "Setup stopped. The message said why."; self.refresh(); return }
+                guard ok else { self.subtitle.stringValue = L("Setup stopped. The message said why."); self.refresh(); return }
                 if startPressureEngineOnce() {
                     self.running = true
                     if launchSAIApp() {
-                        self.subtitle.stringValue = "Running. Pressure is active, close SAI to quit."
+                        self.subtitle.stringValue = L("Running. Pressure is active, close SAI to quit.")
                         self.window.miniaturize(nil)
                     } else {
                         // Wine would not start after all (launchSAIApp logged
@@ -1064,7 +1065,7 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
                         // SAI had opened.
                         self.running = false
                         self.refresh()
-                        self.subtitle.stringValue = "SAI didn't start: Wine could not be run."
+                        self.subtitle.stringValue = L("SAI didn't start: Wine could not be run.")
                         if let p = g_wineStart.problem(for: wine) { self.offerWineStartFix(p) }
                     }
                 } else {

@@ -19,7 +19,7 @@ enum ChildCleanup {
     static func psListing() -> String {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/ps")
-        p.arguments = ["-x", "-ww", "-o", "pid=,command="]
+        p.arguments = ["-x", "-ww", "-o", "pid=,command="]   // en-only
         let out = Pipe(); p.standardOutput = out; p.standardError = FileHandle.nullDevice
         guard (try? p.run()) != nil else { return "" }
         let data = out.fileHandleForReading.readDataToEndOfFile()   // drain before waiting

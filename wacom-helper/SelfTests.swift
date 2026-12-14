@@ -334,6 +334,12 @@ func runSelfTestIfAsked() {
         _ = NSApplication.shared
         loadStats()
         let env = ProcessInfo.processInfo.environment
+        // SAIPP_SELFTEST_STRINGS: a .strings table to draw the tab with, as
+        // the app bundle does in that language (ja.lproj: the tab in Japanese).
+        if let t = env["SAIPP_SELFTEST_STRINGS"] {
+            guard let table = Localize.load(stringsFile: t) else { print("no table at \(t)"); exit(1) }
+            Localize.override = table
+        }
         func save(_ v: NSView, _ name: String) {
             guard let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { exit(1) }
             v.cacheDisplay(in: v.bounds, to: rep)
@@ -389,8 +395,9 @@ func runSelfTestIfAsked() {
                 // For tests/run-tests.sh: the Advanced tab in one line. cards =
                 // cards on the tab, dev = the Developer card (Developer mode),
                 // info = ⓘ buttons, kofi = Ko-fi buttons on the tab, kofilast =
-                // the card holding it is the tab's last one (1) or not (0), and
-                // the three checkboxes that lost their own titles, as they show.
+                // the card holding it is the tab's last one (1) or not (0),
+                // the three checkboxes that lost their own titles, as they show,
+                // and Pen's language: the one selected, and the menu's items.
                 // The Wine line asks Wine its version off the main thread; give
                 // it a moment, so the picture shows the answer, not "Checking…".
                 if which == "Advanced" { RunLoop.main.run(until: Date().addingTimeInterval(3)) }
@@ -418,7 +425,9 @@ func runSelfTestIfAsked() {
                     print("advanced cards=\(c.devSection.arrangedSubviews.filter { $0 is CardView }.count) "
                           + "dev=\(c.devCard.isHidden ? "hidden" : "shown") info=\(infos(c.devSection)) "
                           + "kofi=\(kofis(c.devSection)) kofilast=\(lastCard.map { kofis($0) == 1 ? 1 : 0 } ?? 0) "
-                          + "devmode=\(on(c.devCheck)) updates=\(on(c.autoUpdateCheck)) redact=\(on(c.redactCheck))")
+                          + "devmode=\(on(c.devCheck)) updates=\(on(c.autoUpdateCheck)) redact=\(on(c.redactCheck)) "
+                          + "language=\(AppLanguage.allCases[c.languagePopup.indexOfSelectedItem].rawValue) "
+                          + "languages=\((0..<c.languagePopup.numberOfItems).map { c.languagePopup.itemTitle(at: $0) }.joined(separator: "/"))")
                 }
                 if which == "Setup", env["SAIPP_SELFTEST_SETUP_REPORT"] != nil {
                     let done = c.reqs.filter { $0.ok() }.count

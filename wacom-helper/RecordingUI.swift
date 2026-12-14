@@ -22,48 +22,48 @@ extension SetupController {
         recordingTab.spacing = 12
         recordingTab.edgeInsets = NSEdgeInsets(top: 18, left: 24, bottom: 18, right: 24)
 
-        recordingTab.addArrangedSubview(lbl("Recording", 18, bold: true))
+        recordingTab.addArrangedSubview(lbl(L("Recording"), 18, bold: true))
 
         // Three cards, as on Pen for Android: the settings, what is being
         // recorded now, and where the videos go. The sentences that were under
         // the controls, and the tooltips nobody found, are behind ⓘ buttons
         // (CardViews.swift). What needs acting on (SAI must restart, this SAI
         // cannot be recorded) stays in plain view.
-        let setCard = CardView("Timelapse", width: rowWidth)
-        setCard.setInfo(InfoButton("Timelapse",
-            "Records the canvas, not the screen: no panels, no cursor, no zooming.\n\n"
+        let setCard = CardView(L("Timelapse"), width: rowWidth)
+        setCard.setInfo(InfoButton(L("Timelapse"),
+            L("Records the canvas, not the screen: no panels, no cursor, no zooming.\n\n"
             + "SAI makes the video when it closes. Coming back to a drawing adds to its video.\n\n"
-            + "Undo shows up in the video at your next stroke, not the moment you press it."))
+            + "Undo shows up in the video at your next stroke, not the moment you press it.")))
         recCheck = NSButton(checkboxWithTitle: "", target: self, action: #selector(recToggle))
-        recCheck.setAccessibilityLabel("Record a timelapse while I draw")
-        setCard.addFull(cardRow("Record a timelapse while I draw", [recCheck], infoSpace: true))
+        recCheck.setAccessibilityLabel(L("Record a timelapse while I draw"))
+        setCard.addFull(cardRow(L("Record a timelapse while I draw"), [recCheck], infoSpace: true))
         setCard.addDivider()
         recEveryStrokeCheck = NSButton(checkboxWithTitle: "", target: self, action: #selector(recEveryStrokeToggle))
-        recEveryStrokeCheck.setAccessibilityLabel("Record every stroke separately")
-        setCard.addFull(cardRow("Every stroke separately", [recEveryStrokeCheck],
-            info: InfoButton("Every stroke separately",
-                "More detail in the video, but drawing may feel slower.\n\n"
-                + "Off: a frame is taken once the pen rests for a second.")))
+        recEveryStrokeCheck.setAccessibilityLabel(L("Record every stroke separately"))
+        setCard.addFull(cardRow(L("Every stroke separately"), [recEveryStrokeCheck],
+            info: InfoButton(L("Every stroke separately"),
+                L("More detail in the video, but drawing may feel slower.\n\n"
+                + "Off: a frame is taken once the pen rests for a second."))))
         setCard.addDivider()
         // Video size. Both read the whole canvas; this is only how far it is
         // shrunk. The labels say what changes, not the pixel count alone.
         recQualityPopup = NSPopUpButton(frame: .zero, pullsDown: false)
-        recQualityPopup.addItems(withTitles: ["Standard (1024 px)", "High (2048 px)"])
+        recQualityPopup.addItems(withTitles: [L("Standard (1024 px)"), L("High (2048 px)")])
         recQualityPopup.selectItem(at: timelapseQualityHigh() ? 1 : 0)
         recQualityPopup.target = self
         recQualityPopup.action = #selector(recQualityChanged)
         recQualityPopup.controlSize = .small
-        setCard.addFull(cardRow("Video quality", [recQualityPopup],
-            info: InfoButton("Video quality",
-                "High keeps fine lines sharper. Videos are larger and each frame takes a little longer.")))
+        setCard.addFull(cardRow(L("Video quality"), [recQualityPopup],
+            info: InfoButton(L("Video quality"),
+                L("High keeps fine lines sharper. Videos are larger and each frame takes a little longer."))))
         // Only while it matters: a change made with SAI closed simply applies.
-        recApplyHint = lbl("SAI is open: this applies the next time it starts.", 11, color: .systemOrange)
+        recApplyHint = lbl(L("SAI is open: this applies the next time it starts."), 11, color: .systemOrange)
         recApplyHint.isHidden = true
         setCard.body.addArrangedSubview(recApplyHint)
         recordingTab.addArrangedSubview(setCard)
 
         // --- now: what has been recorded, and the buttons that act on it ------
-        let nowCard = CardView("Now", width: rowWidth)
+        let nowCard = CardView(L("Now"), width: rowWidth)
         recFramesLabel = lbl("", 13, bold: true)
         nowCard.body.addArrangedSubview(recFramesLabel)
         // Which SAI, and whether recording can see its canvases (#56). Shown
@@ -82,10 +82,10 @@ extension SetupController {
         // Hidden, not greyed out, while there is nothing to act on: two dead
         // buttons were the most prominent thing on an idle tab.
         recButtonRow = NSStackView(); recButtonRow.orientation = .horizontal; recButtonRow.spacing = 8
-        recMakeBtn = NSButton(title: "Make video now…", target: self, action: #selector(makeTimelapseVideo))
+        recMakeBtn = NSButton(title: L("Make video now…"), target: self, action: #selector(makeTimelapseVideo))
         recMakeBtn.bezelStyle = .rounded
         recMakeBtn.keyEquivalent = "\r"
-        recDiscardBtn = NSButton(title: "Discard recording", target: self,
+        recDiscardBtn = NSButton(title: L("Discard recording"), target: self,
                                  action: #selector(discardTimelapseFrames))
         recDiscardBtn.bezelStyle = .rounded
         let spacer = NSView()
@@ -93,17 +93,17 @@ extension SetupController {
         recButtonRow.addArrangedSubview(recMakeBtn)
         recButtonRow.addArrangedSubview(recDiscardBtn)
         recButtonRow.addArrangedSubview(spacer)
-        recButtonRow.addArrangedSubview(InfoButton("Make video now",
-            "Closing SAI makes the video by itself; Make video now only makes one early. "
+        recButtonRow.addArrangedSubview(InfoButton(L("Make video now"),
+            L("Closing SAI makes the video by itself; Make video now only makes one early. "
             + "Recording carries on afterwards.\n\n"
             + "Frames are deleted as they are encoded. Beyond about 2 GB the oldest detail is "
-            + "thinned (every 2nd frame) rather than losing the start."))
+            + "thinned (every 2nd frame) rather than losing the start.")))
         nowCard.body.setCustomSpacing(12, after: recUsageLabel)
         nowCard.addFull(recButtonRow)
         recordingTab.addArrangedSubview(nowCard)
 
         // --- videos: where they go, and the last one -------------------------
-        let vidCard = CardView("Videos", width: rowWidth)
+        let vidCard = CardView(L("Videos"), width: rowWidth)
         recFolderLabel = lbl(prettyPath(timelapseOutputFolder()), 11, color: .secondaryLabelColor)
         recFolderLabel.lineBreakMode = .byTruncatingMiddle
         // Without a cap the middle-truncation never kicks in and a long path
@@ -111,15 +111,15 @@ extension SetupController {
         recFolderLabel.translatesAutoresizingMaskIntoConstraints = false
         recFolderLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 190).isActive = true
         recFolderLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let chooseBtn = NSButton(title: "Choose…", target: self, action: #selector(chooseTimelapseFolder))
+        let chooseBtn = NSButton(title: L("Choose…"), target: self, action: #selector(chooseTimelapseFolder))
         chooseBtn.bezelStyle = .rounded; chooseBtn.controlSize = .small
         // "Show frames" used to matter when frames sat on disk until you asked
         // for a video. They are now encoded and deleted within a second of
         // being captured, so that button opened an empty folder. It sits with
         // the folder it opens now, not with the buttons that act on a recording.
-        let showBtn = NSButton(title: "Show in Finder", target: self, action: #selector(revealTimelapseVideos))
+        let showBtn = NSButton(title: L("Show in Finder"), target: self, action: #selector(revealTimelapseVideos))
         showBtn.bezelStyle = .rounded; showBtn.controlSize = .small
-        vidCard.addFull(cardRow("Save to", [recFolderLabel, chooseBtn, showBtn]))
+        vidCard.addFull(cardRow(L("Save to"), [recFolderLabel, chooseBtn, showBtn]))
 
         // Preview. Watching the result is how you find out the length or speed
         // is wrong, and sending people to Finder to check made that a chore.
@@ -132,7 +132,7 @@ extension SetupController {
         recPreviewLabel.lineBreakMode = .byTruncatingMiddle
         recPreviewLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         previewRow.addArrangedSubview(recPreviewLabel)
-        recHidePreviewBtn = NSButton(title: "Hide preview", target: self,
+        recHidePreviewBtn = NSButton(title: L("Hide preview"), target: self,
                                      action: #selector(hidePreview))
         recHidePreviewBtn.bezelStyle = .rounded; recHidePreviewBtn.controlSize = .small
         recHidePreviewBtn.isHidden = true
@@ -163,11 +163,13 @@ extension SetupController {
         let n = timelapseFrameCount()
         let segs = timelapseSegmentCount()
         recFramesLabel.stringValue = (n == 0 && segs == 0)
-            ? (timelapseOn ? "Nothing recorded yet. Launch SAI and draw."
-                           : "Recording is off.")
+            ? (timelapseOn ? L("Nothing recorded yet. Launch SAI and draw.")
+                           : L("Recording is off."))
             : (segs > 0
-               ? "Recorded and encoded\(n > 0 ? ", \(n) frame\(n == 1 ? "" : "s") still to process" : ".")"
-               : "\(n) frame\(n == 1 ? "" : "s") recorded.")
+               ? (n == 0 ? L("Recorded and encoded.")
+                  : n == 1 ? L("Recorded and encoded, 1 frame still to process")
+                  : L("Recorded and encoded, %d frames still to process", n))
+               : (n == 1 ? L("1 frame recorded.") : L("%d frames recorded.", n)))
         let hasSomething = n > 0 || segs > 0
         if recButtonRow.isHidden == hasSomething {
             recButtonRow.isHidden = !hasSomething
@@ -185,13 +187,15 @@ extension SetupController {
         if use.total == 0 {
             recUsageLabel.stringValue = ""
         } else {
-            var lines = ["Using \(prettyBytes(use.total)) on disk"
-                         + (use.canvases.count > 1 ? " across \(use.canvases.count) canvases:" : ":")]
+            var lines = [use.canvases.count > 1
+                         ? L("Using %@ on disk across %d canvases:", prettyBytes(use.total), use.canvases.count)
+                         : L("Using %@ on disk:", prettyBytes(use.total))]
             for c in use.canvases.prefix(6) {
-                lines.append("   \(c.name.isEmpty ? "(unnamed)" : c.name): "
-                             + "\(c.frames) frame\(c.frames == 1 ? "" : "s"), \(prettyBytes(c.bytes))")
+                let frames = c.frames == 1 ? L("1 frame") : L("%d frames", c.frames)
+                lines.append("   " + (c.name.isEmpty ? L("(unnamed)") : c.name) + ": "
+                             + frames + ", " + prettyBytes(c.bytes))
             }
-            if use.canvases.count > 6 { lines.append("   …and \(use.canvases.count - 6) more") }
+            if use.canvases.count > 6 { lines.append("   " + L("…and %d more", use.canvases.count - 6)) }
             recUsageLabel.stringValue = lines.joined(separator: "\n")
         }
         recFolderLabel?.stringValue = prettyPath(timelapseOutputFolder())
@@ -225,7 +229,7 @@ extension SetupController {
         recPreview.isHidden = false
         recPreviewLabel.superview?.isHidden = false
         recHidePreviewBtn?.isHidden = false
-        recPreviewLabel.stringValue = "Last video: \(prettyPath(path))"
+        recPreviewLabel.stringValue = L("Last video: %@", prettyPath(path))
         applyLayout()
     }
     /// Dismiss the preview and forget the video, so it does not reappear on the
@@ -263,7 +267,7 @@ extension SetupController {
     @objc func chooseTimelapseFolder() {
         let p = NSOpenPanel()
         p.canChooseDirectories = true; p.canChooseFiles = false; p.allowsMultipleSelection = false
-        p.prompt = "Choose"
+        p.prompt = L("Choose")
         p.directoryURL = URL(fileURLWithPath: timelapseOutputFolder())
         guard p.runModal() == .OK, let url = p.url else { return }
         setTimelapseFolder(url.path)

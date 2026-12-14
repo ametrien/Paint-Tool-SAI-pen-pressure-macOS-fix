@@ -57,16 +57,16 @@ import Foundation
 
 enum FontLinkCore {
 
-    static let systemLinkKey = "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\FontLink\\SystemLink"
+    static let systemLinkKey = "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\FontLink\\SystemLink"   // en-only
     /// The same key as system.reg names it (relative to HKLM, single backslashes).
-    static let systemLinkRegSection = "Software\\Microsoft\\Windows NT\\CurrentVersion\\FontLink\\SystemLink"
+    static let systemLinkRegSection = "Software\\Microsoft\\Windows NT\\CurrentVersion\\FontLink\\SystemLink"   // en-only
 
     /// The font names SAI asks for (strings in sai2.exe). Each gets our fonts
     /// at the front of its list. Tahoma alone would do for most text, but SAI
     /// asking for a Japanese font with the Japanese character set would then
     /// get whichever installed font Wine finds first (in testing, a handwriting
     /// font with no Latin letters).
-    static let saiFontNames = ["Tahoma", "MS UI Gothic", "Meiryo UI", "MS PGothic", "ＭＳ Ｐゴシック"]
+    static let saiFontNames = ["Tahoma", "MS UI Gothic", "Meiryo UI", "MS PGothic", "ＭＳ Ｐゴシック"]   // en-only
 
     /// A font as a SystemLink entry: "FILE,FAMILY". See THE TRAP 1.
     struct LinkFont: Equatable {
@@ -75,23 +75,23 @@ enum FontLinkCore {
         var entry: String { file + "," + family }
     }
 
-    static let hiraginoSans  = LinkFont(file: "ヒラギノ角ゴシック W3.ttc", family: "Hiragino Sans W3")
-    static let pingFangSC    = LinkFont(file: "PingFang.ttc", family: "PingFang SC")
-    static let pingFangTC    = LinkFont(file: "PingFang.ttc", family: "PingFang TC")
-    static let pingFangHK    = LinkFont(file: "PingFang.ttc", family: "PingFang HK")
-    static let appleSDGothic = LinkFont(file: "AppleSDGothicNeo.ttc", family: "Apple SD Gothic Neo")
+    static let hiraginoSans  = LinkFont(file: "ヒラギノ角ゴシック W3.ttc", family: "Hiragino Sans W3")   // en-only
+    static let pingFangSC    = LinkFont(file: "PingFang.ttc", family: "PingFang SC")   // en-only
+    static let pingFangTC    = LinkFont(file: "PingFang.ttc", family: "PingFang TC")   // en-only
+    static let pingFangHK    = LinkFont(file: "PingFang.ttc", family: "PingFang HK")   // en-only
+    static let appleSDGothic = LinkFont(file: "AppleSDGothicNeo.ttc", family: "Apple SD Gothic Neo")   // en-only
     /// Wine Staging's own "Microsoft Yahei" (from WenQuanYi Micro Hei, Apache
     /// 2.0). Has Chinese, Japanese and Korean. Last, for a Mac missing a font.
-    static let wineYahei     = LinkFont(file: "msyh.ttf", family: "Microsoft Yahei")
+    static let wineYahei     = LinkFont(file: "msyh.ttf", family: "Microsoft Yahei")   // en-only
     /// Wine's own Arial, first for the names that have no font (THE TRAP 5).
-    static let wineArial     = LinkFont(file: "arial.ttf", family: "Arial")
+    static let wineArial     = LinkFont(file: "arial.ttf", family: "Arial")   // en-only: a name, not text
 
     /// Every entry this app ever writes. Anything else in a list is Wine's.
     static let allOurs = [wineArial, hiraginoSans, pingFangSC, pingFangTC, pingFangHK, appleSDGothic, wineYahei]
 
     /// Our entries for one of SAI's font names, in order.
     static func entries(for name: String, fonts: [LinkFont]) -> [String] {
-        let lead = name.caseInsensitiveCompare("Tahoma") == .orderedSame ? [] : [wineArial]
+        let lead = name.caseInsensitiveCompare("Tahoma") == .orderedSame ? [] : [wineArial]   // en-only: a name, not text
         return (lead + fonts).map(\.entry)
     }
 
@@ -148,7 +148,7 @@ enum FontLinkCore {
     }
 
     static let languageOptions = [
-        LanguageOption(title: "English", saiLanguage: "en", font: nil),
+        LanguageOption(title: L("English"), saiLanguage: "en", font: nil),
         LanguageOption(title: "日本語", saiLanguage: "ja", font: hiraginoSans),
     ]
 
@@ -215,7 +215,7 @@ enum FontLinkCore {
         /// font has no character, so there is nothing to lose by default.
         init(stored: String?) {
             let s = stored?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            if s == "off" { self = .off; return }
+            if s == "off" { self = .off; return }   // en-only: the settings file's word
             let p = s.components(separatedBy: "\t")
             if p.count == 4, p[0] == "font", !p[1].isEmpty, !p[2].isEmpty,
                !p[1].contains(","), !p[1].contains("\\") {
@@ -323,7 +323,7 @@ enum FontLinkCore {
         var dirs = ["/System/Library/Fonts", "/System/Library/Fonts/Supplemental",
                     "/Library/Fonts", home + "/Library/Fonts"]
         let assets = "/System/Library/AssetsV2"
-        for kind in listDir(assets).sorted() where kind.hasPrefix("com_apple_MobileAsset_Font") {
+        for kind in listDir(assets).sorted() where kind.hasPrefix("com_apple_MobileAsset_Font") {   // en-only
             for a in listDir(assets + "/" + kind).sorted() { dirs.append("\(assets)/\(kind)/\(a)/AssetData") }
         }
         if let w = wineFontsDir { dirs.append(w) }

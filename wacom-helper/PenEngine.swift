@@ -192,8 +192,8 @@ func eventUs(_ event: CGEvent) -> Int? {
     }
     if !g_evSaid[kind] {
         g_evSaid[kind] = true
-        let what = ["usable, in nanoseconds", "usable, in mach ticks", "usable, in microseconds",
-                    "UNUSABLE (not a recent time in ns, ticks or us); sent as unknown"][kind]
+        let what = ["usable, in nanoseconds", "usable, in mach ticks", "usable, in microseconds",   // en-only
+                    "UNUSABLE (not a recent time in ns, ticks or us); sent as unknown"][kind]   // en-only
         wlog("pen event stamp \(what): raw=\(stamp) nowNs=\(nowNs) nowTicks=\(mach_absolute_time()) continuousTicks=\(mach_continuous_time()) type=\(event.type.rawValue) timebase \(g_timebase.numer)/\(g_timebase.denom)")
     }
     return got?.us
@@ -363,11 +363,11 @@ func keepAlive() {
         g_lastPenInRange = penInRange
         wlog("penInRange -> \(penInRange)  (overStrip=\(overMenuStrip) lastP=\(lastKeyP))")
     }
-    let st = !penInRange ? "quiet: pen out of range"
-           : overMenuStrip ? "quiet: over menu strip"
-           : (CFAbsoluteTimeGetCurrent() - lastPlainMouseAt) <= 1.0 ? "quiet: mouse just used"
-           : lastKeyP > 0 ? "quiet: pen is down (drawing)"
-           : "keepalive active"
+    let st = !penInRange ? "quiet: pen out of range"   // en-only: the log
+           : overMenuStrip ? "quiet: over menu strip"   // en-only: the log
+           : (CFAbsoluteTimeGetCurrent() - lastPlainMouseAt) <= 1.0 ? "quiet: mouse just used"   // en-only: the log
+           : lastKeyP > 0 ? "quiet: pen is down (drawing)"   // en-only: the log
+           : "keepalive active"   // en-only: the log
     // Behind the flag: this "state change" flips between active and "pen is
     // down" twice a second for as long as someone draws, so logging every
     // change fills the Developer log with keepalive lines and buries the
@@ -523,7 +523,7 @@ func startPressureEngine() -> Bool {
     if g_noNap == nil {
         g_noNap = ProcessInfo.processInfo.beginActivity(
             options: [.userInitiated, .latencyCritical],
-            reason: "Streaming live tablet pressure to SAI")
+            reason: "Streaming live tablet pressure to SAI")   // en-only
     }
     // Built up in a loop rather than as one big `|` chain: at nine terms Swift's
     // type checker gave up with "unable to type-check this expression in

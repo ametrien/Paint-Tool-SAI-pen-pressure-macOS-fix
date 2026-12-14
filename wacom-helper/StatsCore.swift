@@ -134,6 +134,7 @@ enum StatsCore {
 
     // MARK: file
 
+    // en-only: the stats file's own format
     static let header = "# day strokes pen-seconds active-seconds sessions longest-session first-at last-at [24 hourly seconds] (-1 = unknown)"
 
     static func serialize(_ days: [String: DayStats]) -> String {
@@ -189,12 +190,13 @@ enum StatsCore {
     /// LibreOffice all read that. Times are in minutes, which is what people
     /// add up. A value that was not counted yet on that day (older days have no
     /// sessions or times of day) is an empty cell, never a made-up 0.
-    static let csvHeader = "Date,Weekday,Strokes,Drawing minutes,Pen minutes,Average stroke seconds,"
-        + "Strokes per drawing minute,Sessions,Longest session minutes,First stroke,Last stroke,"
+    // en-only: a data file, read by spreadsheets in any language
+    static let csvHeader = "Date,Weekday,Strokes,Drawing minutes,Pen minutes,Average stroke seconds,"   // en-only
+        + "Strokes per drawing minute,Sessions,Longest session minutes,First stroke,Last stroke,"   // en-only
         + (0..<24).map { String(format: "Minutes %02d:00", $0) }.joined(separator: ",")
 
     static func csv(_ days: [String: DayStats], calendar: Calendar = .current) -> String {
-        let posix = Locale(identifier: "en_US_POSIX")
+        let posix = Locale(identifier: "en_US_POSIX")   // en-only
         func num(_ x: Double, _ places: Int = 1) -> String { String(format: "%.\(places)f", locale: posix, x) }
         func clock(_ s: Double?) -> String {
             guard let s else { return "" }
@@ -252,12 +254,12 @@ enum StatsCore {
               let h = hours.firstIndex(of: top) else { return nil }
         let part: String
         switch h {
-        case 5..<12: part = "mornings"
-        case 12..<17: part = "afternoons"
-        case 17..<22: part = "evenings"
-        default: part = "at night"
+        case 5..<12: part = L("mornings")
+        case 12..<17: part = L("afternoons")
+        case 17..<22: part = L("evenings")
+        default: part = L("at night")
         }
-        return "Mostly \(part), around " + String(format: "%02d:00", h)
+        return L("Mostly %@, around %@", part, String(format: "%02d:00", h))
     }
 
     static func total(_ list: [DayStats]) -> DayStats {
@@ -290,21 +292,21 @@ enum StatsCore {
 
     static func duration(_ s: Double) -> String {
         let m = Int((s / 60).rounded(.down))
-        if m < 1 { return s > 0 ? "under a minute" : "nothing yet" }
-        if m < 60 { return "\(m) min" }
-        return m % 60 == 0 ? "\(m / 60) h" : "\(m / 60) h \(m % 60) min"
+        if m < 1 { return s > 0 ? L("under a minute") : L("nothing yet") }
+        if m < 60 { return L("%d min", m) }
+        return m % 60 == 0 ? L("%d h", m / 60) : L("%d h %d min", m / 60, m % 60)
     }
 
     static func strokes(_ n: Int) -> String {
-        if n == 1 { return "1 stroke" }
+        if n == 1 { return L("1 stroke") }
         let f = NumberFormatter(); f.numberStyle = .decimal
-        return "\(f.string(from: NSNumber(value: n)) ?? String(n)) strokes"
+        return L("%@ strokes", f.string(from: NSNumber(value: n)) ?? String(n))
     }
 
     /// The menu bar line, or nil on a day with nothing drawn yet.
     static func menuLine(_ today: DayStats) -> String? {
         guard today.strokes > 0 else { return nil }
-        return "Today: \(duration(today.activeSeconds)), \(strokes(today.strokes))"
+        return L("Today: %@, %@", duration(today.activeSeconds), strokes(today.strokes))
     }
 
     /// Whether the app in front is SAI. Same test the wake code uses (SAI runs
@@ -396,12 +398,12 @@ enum StatsFile {
 
 enum StatsPeriod: Int, CaseIterable {
     case week, month, year, all
-    var title: String { ["Week", "Month", "Year", "All time"][rawValue] }
+    var title: String { [L("Week"), L("Month"), L("Year"), L("All time")][rawValue] }
 }
 
 enum StatsPage: Int, CaseIterable {
     case days, hours, weekdays, calendar
-    var title: String { ["Days", "Hours", "Weekdays", "Calendar"][rawValue] }
+    var title: String { [L("Days"), L("Hours"), L("Weekdays"), L("Calendar")][rawValue] }
 }
 
 /// A stretch of days, both ends included, each given as its start of day.
@@ -611,8 +613,8 @@ extension StatsCore {
     static func axisLabel(_ s: Double) -> String {
         let m = Int((s / 60).rounded())
         if m <= 0 { return "0" }
-        if m < 60 { return "\(m) min" }
-        return m % 60 == 0 ? "\(m / 60) h" : "\(m / 60) h " + String(format: "%02d", m % 60)
+        if m < 60 { return L("%d min", m) }
+        return m % 60 == 0 ? L("%d h", m / 60) : L("%d h %02d", m / 60, m % 60)
     }
 
     // MARK: Hours page
@@ -671,7 +673,9 @@ extension StatsCore {
         if seconds < 7200 { return 3 }
         return 4
     }
-    static let calendarLegend = ["None", "Under 30 min", "30 min to 1 h", "1 to 2 h", "2 h or more"]
+    static var calendarLegend: [String] {
+        [L("None"), L("Under 30 min"), L("30 min to 1 h"), L("1 to 2 h"), L("2 h or more")]
+    }
 
     /// The years the arrows can reach: from the first year anything was
     /// counted to this year. Just this year before anything is counted.
@@ -707,18 +711,18 @@ extension StatsCore {
     /// nothing for a month with nothing drawn.
     static func monthTotalText(_ s: Double) -> String {
         if s < 60 { return "" }
-        if s < 3600 { return "\(Int(s / 60)) min" }
-        return "\(Int((s / 3600).rounded())) h"
+        if s < 3600 { return L("%d min", Int(s / 60)) }
+        return L("%d h", Int((s / 3600).rounded()))
     }
 
     /// The facts about one day under the calendar, without its date.
     /// Parts not counted on that day (older days have no sessions or times)
     /// are left out, never shown as 0.
     static func dayFacts(_ d: DayStats?) -> [String] {
-        guard let d, d.strokes > 0 else { return ["Nothing drawn"] }
+        guard let d, d.strokes > 0 else { return [L("Nothing drawn")] }
         var out = [duration(d.activeSeconds), strokes(d.strokes)]
-        if d.sessions > 0 { out.append(d.sessions == 1 ? "1 session" : "\(d.sessions) sessions") }
-        if let a = d.firstAt, let b = d.lastAt { out.append("\(clock(a)) to \(clock(b))") }
+        if d.sessions > 0 { out.append(d.sessions == 1 ? L("1 session") : L("%d sessions", d.sessions)) }
+        if let a = d.firstAt, let b = d.lastAt { out.append(L("%@ to %@", clock(a), clock(b))) }
         return out
     }
 
@@ -734,18 +738,18 @@ extension StatsCore {
     /// be large and the units small: "2 h 11 min" is 2, " h ", 11, " min".
     /// From 20 hours on the minutes are left out: a tile is 117 pt wide.
     static func cardTimeParts(_ s: Double) -> [(text: String, unit: Bool)] {
-        if s <= 0 { return [("0", false), (" min", true)] }
-        if s < 60 { return [("<1", false), (" min", true)] }
+        if s <= 0 { return [("0", false), (L(" min"), true)] }
+        if s < 60 { return [("<1", false), (L(" min"), true)] }
         let m = Int(s / 60)
-        if m < 60 { return [("\(m)", false), (" min", true)] }
+        if m < 60 { return [("\(m)", false), (L(" min"), true)] }
         let h = m / 60
-        if h >= 20 || m % 60 == 0 { return [("\(h)", false), (" h", true)] }
-        return [("\(h)", false), (" h ", true), ("\(m % 60)", false), (" min", true)]
+        if h >= 20 || m % 60 == 0 { return [("\(h)", false), (L(" h"), true)] }
+        return [("\(h)", false), (L(" h "), true), ("\(m % 60)", false), (L(" min"), true)]
     }
 
     /// The Days drawn tile: "20 of 30", only the days since counting began.
     static func daysDrawnParts(_ s: PeriodSummary) -> [(text: String, unit: Bool)] {
-        s.daysCounted > 0 ? [("\(s.daysDrawn)", false), (" of \(s.daysCounted)", true)] : [("0", false)]
+        s.daysCounted > 0 ? [("\(s.daysDrawn)", false), (L(" of %d", s.daysCounted), true)] : [("0", false)]
     }
 
     /// The lines under the tiles' numbers fit in 16 characters: a tile is
@@ -753,44 +757,48 @@ extension StatsCore {
     static let tileDetailMax = 16
 
     static func daysDrawnDetail(_ s: PeriodSummary) -> String {
-        guard s.daysCounted > 0 else { return "Nothing yet" }
-        return "\(Int((Double(s.daysDrawn) * 100 / Double(s.daysCounted)).rounded()))% of days"
+        guard s.daysCounted > 0 else { return L("Nothing yet") }
+        return L("%d%% of days", Int((Double(s.daysDrawn) * 100 / Double(s.daysCounted)).rounded()))
     }
 
     /// Under the Average day tile. "0 min when you drew" would say you drew.
     static func averageDetail(_ s: PeriodSummary) -> String {
-        s.daysDrawn > 0 ? "when you drew" : "No days drawn"
+        s.daysDrawn > 0 ? L("when you drew") : L("No days drawn")
     }
 
     static func streakParts(_ n: Int) -> [(text: String, unit: Bool)] {
-        [("\(n)", false), (n == 1 ? " day" : " days", true)]
+        [("\(n)", false), (n == 1 ? L(" day") : L(" days"), true)]
     }
 
     /// The line under the streak: the best run so far, unless this is it.
     static func streakDetail(streak: Int, best: Int?) -> String {
-        guard let best, best > 0 else { return "None yet" }
-        if streak > 0 && streak >= best { return "Your longest yet" }
-        return best == 1 ? "Best: 1 day" : "Best: \(best) days"
+        guard let best, best > 0 else { return L("None yet") }
+        if streak > 0 && streak >= best { return L("Your longest yet") }
+        return best == 1 ? L("Best: 1 day") : L("Best: %d days", best)
     }
 
     // MARK: words on the charts
 
-    /// English names, indexed by Calendar's weekday minus one (0 is Sunday).
-    /// Fixed rather than taken from the Mac's language: they sit inside
-    /// English sentences ("on an average Saturday").
-    static let weekdayShort = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-    static let weekdayOne = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-    static let weekdayMany = weekdayOne.map { $0 + "s" }
+    /// Indexed by Calendar's weekday minus one (0 is Sunday). In the app's
+    /// language, not the Mac's: they sit inside the app's own sentences
+    /// ("on an average Saturday"), which are English or Japanese.
+    static var weekdayShort: [String] { [L("Sun"), L("Mon"), L("Tue"), L("Wed"), L("Thu"), L("Fri"), L("Sat")] }
+    static var weekdayOne: [String] {
+        [L("Sunday"), L("Monday"), L("Tuesday"), L("Wednesday"), L("Thursday"), L("Friday"), L("Saturday")]
+    }
+    static var weekdayMany: [String] {
+        [L("Sundays"), L("Mondays"), L("Tuesdays"), L("Wednesdays"), L("Thursdays"), L("Fridays"), L("Saturdays")]
+    }
 
-    static let notCountedText = "Not counted"
-    static let nothingInPeriod = "Nothing drawn in this period"
+    static var notCountedText: String { L("Not counted") }
+    static var nothingInPeriod: String { L("Nothing drawn in this period") }
 
     /// The Days page heading and the grey note after it.
     static func daysHeading(_ size: StatsBucketSize) -> (title: String, note: String) {
         switch size {
-        case .day: return ("Drawing time per day", "One bar is one day")
-        case .week: return ("Drawing time per week", "One bar is one week")
-        case .month: return ("Drawing time per month", "One bar is one month")
+        case .day: return (L("Drawing time per day"), L("One bar is one day"))
+        case .week: return (L("Drawing time per week"), L("One bar is one week"))
+        case .month: return (L("Drawing time per month"), L("One bar is one month"))
         }
     }
 
@@ -802,18 +810,21 @@ extension StatsCore {
     /// right under it. Whole minutes here, cut off as the tile does, and
     /// "<1 min" under a minute, as the tile says.
     static func averageLabel(_ size: StatsBucketSize, _ s: Double) -> String {
-        let what = size == .day ? "day" : size == .week ? "week" : "month"
-        let time = s > 0 && s < 60 ? "<1 min" : axisLabel((s / 60).rounded(.down) * 60)
-        return "average \(what) \(time)"
+        let time = s > 0 && s < 60 ? "<1" + L(" min") : axisLabel((s / 60).rounded(.down) * 60)
+        switch size {
+        case .day:   return L("average day %@", time)
+        case .week:  return L("average week %@", time)
+        case .month: return L("average month %@", time)
+        }
     }
 
     /// A time that starts a sentence: "45 min", "Under a minute".
-    static func averageText(_ s: Double) -> String { s < 60 ? "Under a minute" : duration(s) }
+    static func averageText(_ s: Double) -> String { s < 60 ? L("Under a minute") : duration(s) }
 
     /// A day bar's tooltip, under its date.
     /// Two lines under the date: time and strokes, then sessions and when.
     static func dayTip(_ d: DayStats?, counted: Bool, heading: String) -> String {
-        guard counted else { return heading + "\nBefore counting began" }
+        guard counted else { return heading + "\n" + L("Before counting began") }
         let f = dayFacts(d)
         let rest = f.dropFirst(2).joined(separator: ", ")
         return heading + "\n" + f.prefix(2).joined(separator: ", ") + (rest.isEmpty ? "" : "\n" + rest)
@@ -821,20 +832,21 @@ extension StatsCore {
 
     /// A week or month bar's tooltip, under its dates.
     static func bucketTip(_ b: StatsBucket, heading: String) -> String {
-        guard b.counted else { return heading + "\nBefore counting began" }
-        guard b.daysDrawn > 0 else { return heading + "\nNothing drawn" }
-        return heading + "\n\(duration(b.seconds)), \(strokes(b.strokes))\nDrawn on \(b.daysDrawn) "
-            + (b.daysDrawn == 1 ? "day" : "days")
+        guard b.counted else { return heading + "\n" + L("Before counting began") }
+        guard b.daysDrawn > 0 else { return heading + "\n" + L("Nothing drawn") }
+        return heading + "\n\(duration(b.seconds)), \(strokes(b.strokes))\n"
+            + (b.daysDrawn == 1 ? L("Drawn on 1 day") : L("Drawn on %d days", b.daysDrawn))
     }
 
     /// An hour bar's tooltip: "21:00 to 22:00", the average, on how many days.
     static func hourTip(_ p: HourProfile, hour i: Int) -> String {
         let h = max(0, min(23, i))
-        let span = String(format: "%02d:00 to %02d:00", h, (h + 1) % 24)
-        guard p.days > 0 else { return span + "\nNo hours counted in this period" }
-        guard p.average[h] > 0 else { return span + "\nNothing drawn in this hour" }
-        return span + "\n\(averageText(p.average[h])) on an average day\n"
-            + "You drew in this hour on \(p.daysWithHour[h]) of \(p.days) " + (p.days == 1 ? "day" : "days")
+        let span = L("%02d:00 to %02d:00", h, (h + 1) % 24)
+        guard p.days > 0 else { return span + "\n" + L("No hours counted in this period") }
+        guard p.average[h] > 0 else { return span + "\n" + L("Nothing drawn in this hour") }
+        return span + "\n" + L("%@ on an average day", averageText(p.average[h])) + "\n"
+            + (p.days == 1 ? L("You drew in this hour on %d of 1 day", p.daysWithHour[h])
+                           : L("You drew in this hour on %d of %d days", p.daysWithHour[h], p.days))
     }
 
     /// The Hours page's axis: from the tallest bar, as every other chart, but
@@ -853,10 +865,10 @@ extension StatsCore {
     /// the footer writes it; nil before anything was counted.
     static func periodPhrase(_ p: StatsPeriod, firstText: String?) -> String {
         switch p {
-        case .week: return "in the last 7 days"
-        case .month: return "in the last 30 days"
-        case .year: return "in the last 365 days"
-        case .all: return firstText.map { "since \($0)" } ?? "so far"
+        case .week: return L("in the last 7 days")
+        case .month: return L("in the last 30 days")
+        case .year: return L("in the last 365 days")
+        case .all: return firstText.map { L("since %@", $0) } ?? L("so far")
         }
     }
 
@@ -872,7 +884,7 @@ extension StatsCore {
     /// " Counting began 15 Nov, so this is the same as All time.", or "".
     static func sameAsAllTimeText(_ same: Bool, firstText: String?) -> String {
         guard same, let f = firstText else { return "" }
-        return " Counting began \(f), so this is the same as All time."
+        return L(" Counting began %@, so this is the same as All time.", f)
     }
 
     /// Under the Hours chart: what the bars are an average of, and over when.
@@ -880,29 +892,29 @@ extension StatsCore {
     static func hoursNote(_ p: HourProfile, period: StatsPeriod, firstText: String?, sameAsAll: Bool) -> String? {
         guard p.days > 0 else { return nil }
         let over = periodPhrase(period, firstText: firstText)
-        return (p.days == 1 ? "The one day you drew \(over)." : "Average of the \(p.days) days you drew \(over).")
+        return (p.days == 1 ? L("The one day you drew %@.", over) : L("Average of the %d days you drew %@.", p.days, over))
             + sameAsAllTimeText(sameAsAll, firstText: firstText)
     }
 
     /// Under the Weekdays chart, as under Hours. Nil when no weekday was counted.
     static func weekdaysNote(_ w: [WeekdayAverage], period: StatsPeriod, firstText: String?, sameAsAll: Bool) -> String? {
         guard w.contains(where: { $0.count > 0 }) else { return nil }
-        return "Each weekday's average \(periodPhrase(period, firstText: firstText))."
+        return L("Each weekday's average %@.", periodPhrase(period, firstText: firstText))
             + sameAsAllTimeText(sameAsAll, firstText: firstText)
     }
 
     /// Said across an empty Hours chart. Days saved before hours were counted
     /// are drawn days with no hours: that is not "nothing drawn".
     static func hoursEmpty(_ p: HourProfile, daysDrawn: Int) -> String? {
-        p.days > 0 ? nil : daysDrawn > 0 ? "Hours were not counted yet on these days" : nothingInPeriod
+        p.days > 0 ? nil : daysDrawn > 0 ? L("Hours were not counted yet on these days") : nothingInPeriod
     }
 
     /// A weekday bar's tooltip: "Saturdays", the average, on how many of them.
     static func weekdayTip(_ w: WeekdayAverage) -> String {
         let i = max(0, min(6, w.weekday - 1))
         let one = weekdayOne[i], many = weekdayMany[i]
-        guard w.count > 0 else { return many + "\nNone counted in this period" }
-        let line = w.drew == 0 ? "Nothing drawn" : "\(averageText(w.average)) on an average \(one)"
-        return "\(many)\n\(line)\nYou drew on \(w.drew) of \(w.count) " + (w.count == 1 ? one : many)
+        guard w.count > 0 else { return many + "\n" + L("None counted in this period") }
+        let line = w.drew == 0 ? L("Nothing drawn") : L("%@ on an average %@", averageText(w.average), one)
+        return many + "\n" + line + "\n" + L("You drew on %d of %d %@", w.drew, w.count, w.count == 1 ? one : many)
     }
 }

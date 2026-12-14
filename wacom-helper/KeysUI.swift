@@ -27,14 +27,14 @@ extension SetupController {
         tab.alignment = .leading
         tab.spacing = 12
         tab.edgeInsets = NSEdgeInsets(top: 18, left: 24, bottom: 18, right: 24)
-        tab.addArrangedSubview(lbl("Keys", 18, bold: true))
+        tab.addArrangedSubview(lbl(L("Keys"), 18, bold: true))
 
         // Two cards, as on Pen for Android: the four keys, and the pad to
         // try them on. The paragraphs that were above and under the keys are
         // behind the ⓘ on each card's heading (CardViews.swift); what is
         // WRONG (no Alt, SAI still on the old keys) stays in plain view.
-        let keysCard = CardView("What each key sends to SAI", width: rowWidth)
-        keysCard.setInfo(InfoButton("Keys", text: { [weak self] in self?.keysInfoText() ?? "" }))
+        let keysCard = CardView(L("What each key sends to SAI"), width: rowWidth)
+        keysCard.setInfo(InfoButton(L("Keys"), text: { [weak self] in self?.keysInfoText() ?? "" }))
         keyPopups = [:]
         for (n, k) in MacModifierKey.allCases.enumerated() {
             let p = NSPopUpButton()
@@ -54,7 +54,7 @@ extension SetupController {
         keysWarning = para("", 11, color: .systemOrange, width: keysCard.innerWidth)
         keysCard.body.addArrangedSubview(keysWarning)
 
-        let reset = NSButton(title: "Restore defaults", target: self, action: #selector(keysRestoreDefaults))
+        let reset = NSButton(title: L("Restore defaults"), target: self, action: #selector(keysRestoreDefaults))
         reset.bezelStyle = .rounded
         reset.controlSize = .small
         keysCard.body.setCustomSpacing(12, after: keysWarning)
@@ -69,10 +69,10 @@ extension SetupController {
         keysRestartNote.isHidden = true
         tab.addArrangedSubview(keysRestartNote)
 
-        let tryCard = CardView("Try a key", width: rowWidth)
-        tryCard.setInfo(InfoButton("Try a key",
-            "Press a key or a combination while the box is selected. It shows what the settings "
-            + "above turn it into. This runs here, not inside SAI."))
+        let tryCard = CardView(L("Try a key"), width: rowWidth)
+        tryCard.setInfo(InfoButton(L("Try a key"),
+            L("Press a key or a combination while the box is selected. It shows what the settings "
+            + "above turn it into. This runs here, not inside SAI.")))
         let probe = KeyProbeView { storedKeyMapping() }
         probe.translatesAutoresizingMaskIntoConstraints = false
         probe.heightAnchor.constraint(equalToConstant: 56).isActive = true
@@ -92,12 +92,12 @@ extension SetupController {
         // hint, not a warning: an orange line on a fresh install would read as
         // something wrong.
         let typing = m.canTypeSpecialCharacters
-            ? "Type @, € and other ⌥ characters with the Option key set to “types special characters”."
-            : "Type @, € or other characters with ⌥ on your keyboard layout? Set one Option key "
-              + "to “types special characters” and type them with that one."
-        return "⌘ as Ctrl gives you ⌘Z, ⌘S and SAI's other shortcuts. Alt is what SAI uses "
-            + "for the eyedropper.\n\n" + typing + "\n\n"
-            + "SAI reads these when it starts, so a change applies the next time SAI opens."
+            ? L("Type @, € and other ⌥ characters with the Option key set to “types special characters”.")
+            : L("Type @, € or other characters with ⌥ on your keyboard layout? Set one Option key "
+              + "to “types special characters” and type them with that one.")
+        return L("⌘ as Ctrl gives you ⌘Z, ⌘S and SAI's other shortcuts. Alt is what SAI uses "
+            + "for the eyedropper.") + "\n\n" + typing + "\n\n"
+            + L("SAI reads these when it starts, so a change applies the next time SAI opens.")
     }
 
     func refreshKeysTab() {
@@ -105,8 +105,8 @@ extension SetupController {
         for (k, p) in keyPopups { p.selectItem(at: m.role(k) == k.whenOn ? 0 : 1) }
         var warn: [String] = []
         if !m.hasAlt {
-            warn.append("No key sends Alt, so SAI's Alt shortcuts (hold Alt for the eyedropper) "
-                        + "can't be used.")
+            warn.append(L("No key sends Alt, so SAI's Alt shortcuts (hold Alt for the eyedropper) "
+                        + "can't be used."))
         }
         keysWarning.stringValue = warn.joined(separator: "\n")
         keysWarning.isHidden = warn.isEmpty
@@ -121,8 +121,8 @@ extension SetupController {
         if keysNeedSAIRestart && !saiProcessRunning() { keysNeedSAIRestart = false }
         let show = keysNeedSAIRestart
         keysRestartNote.stringValue = show
-            ? "⚠️ SAI is open and still uses the old keys. Save your work, quit SAI and launch it "
-              + "again to use the new ones."
+            ? "⚠️ " + L("SAI is open and still uses the old keys. Save your work, quit SAI and launch it "
+              + "again to use the new ones.")
             : ""
         if keysRestartNote.isHidden == show {
             keysRestartNote.isHidden = !show
@@ -160,7 +160,7 @@ extension SetupController {
 /// from the settings, not a reading from inside Wine, and it says so.
 final class KeyProbeView: NSView {
     private let mapping: () -> KeyMapping
-    private let text = NSTextField(labelWithString: "Click here, then press a key")
+    private let text = NSTextField(labelWithString: L("Click here, then press a key"))
 
     init(mapping: @escaping () -> KeyMapping) {
         self.mapping = mapping
@@ -186,12 +186,12 @@ final class KeyProbeView: NSView {
     override func mouseDown(with event: NSEvent) { window?.makeFirstResponder(self) }
     override func becomeFirstResponder() -> Bool {
         defer { updateBorder() }
-        show("Press a key…", dim: true)
+        show(L("Press a key…"), dim: true)
         return true
     }
     override func resignFirstResponder() -> Bool {
         defer { updateBorder() }
-        show("Click here, then press a key", dim: true)
+        show(L("Click here, then press a key"), dim: true)
         return true
     }
     override func viewDidChangeEffectiveAppearance() { updateBorder() }
@@ -222,32 +222,32 @@ final class KeyProbeView: NSView {
 
     override func flagsChanged(with e: NSEvent) {
         let keys = held(e)
-        guard !keys.isEmpty else { show("Press a key…", dim: true); return }
+        guard !keys.isEmpty else { show(L("Press a key…"), dim: true); return }
         let m = mapping()
-        show(keys.map { "\($0.label) → \(describe(m.role($0)))" }.joined(separator: "   "))
+        show(keys.map { "\($0.label) → \(describe(m.role($0)))" }.joined(separator: "   "))   // en-only: joins texts
     }
 
     private func describe(_ r: KeyRole) -> String {
-        r == .typing ? "Option (for typing characters, SAI doesn't see it)" : "SAI gets \(r.label)"
+        r == .typing ? L("Option (for typing characters, SAI doesn't see it)") : L("SAI gets %@", r.label)
     }
 
     override func keyDown(with e: NSEvent) {
         let m = mapping()
         let keys = held(e)
         let base = (e.charactersIgnoringModifiers ?? "").uppercased()
-        let name = base == " " ? "Space" : base
+        let name = base == " " ? L("Space") : base
         let roles = keys.map { m.role($0) }
         let windowsMods = Set(roles.filter { $0 != .typing }.map { $0.label })
         let typing = roles.contains(.typing)
         var out: [String] = []
         if !windowsMods.isEmpty {
-            out.append("SAI gets " + (["Ctrl", "Alt"].filter { windowsMods.contains($0) } + [name])
-                .joined(separator: "+"))
+            out.append(L("SAI gets %@", (["Ctrl", "Alt"].filter { windowsMods.contains($0) } + [name])
+                .joined(separator: "+")))
         }
         if typing && windowsMods.isEmpty, let c = e.characters, !c.isEmpty {
-            out.append("types “\(c)”")
+            out.append(L("types “%@”", c))
         }
-        if out.isEmpty { out.append("SAI gets \(name)") }
+        if out.isEmpty { out.append(L("SAI gets %@", name)) }
         show(keys.map { $0.label.components(separatedBy: " ").prefix(2).joined(separator: " ") }
             .joined(separator: " + ") + (keys.isEmpty ? "" : " + ") + name + "  →  " + out.joined(separator: ", "))
     }

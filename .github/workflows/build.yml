@@ -82,6 +82,9 @@ jobs:
           done
           test -f "$APP/Contents/Resources/preview-check.sai2"   # the Setup row tests with it
           /usr/libexec/PlistBuddy -c "Print :UTImportedTypeDeclarations:0:UTTypeIdentifier" "$APP/Contents/Info.plist" | grep -qx "io.github.ametrien.sai2"
+          # English and Japanese, picked by the Mac's languages as macOS will
+          # (wacom-helper/*.lproj, the Info.plist keys from make-app.sh).
+          bash tests/app-language-check.sh "$APP"
 
       # The self-update replaces this app with a download, and the only thing
       # standing between "arrived whole" and "arrived tampered with" is
@@ -120,7 +123,7 @@ jobs:
           echo "ok   a modified Quick Look extension breaks the seal too"
 
       - name: Lint shell scripts (shellcheck)
-        run: shellcheck -S error install.sh install-wine.sh make-app.sh tests/run-tests.sh
+        run: shellcheck -S error install.sh install-wine.sh make-app.sh tests/run-tests.sh tests/app-language-check.sh
 
       - name: Upload the built app (workflow artifact)
         uses: actions/upload-artifact@v4

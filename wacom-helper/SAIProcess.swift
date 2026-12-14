@@ -41,7 +41,7 @@ func timelapseSessionBase() -> String {
         // videos — visible in the wild before this check existed.
         if !t.isEmpty, t.hasPrefix(timelapseStagingFolder() + "/") { return t }
     }
-    let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd HHmm"
+    let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd HHmm"   // en-only
     let base = "\(timelapseStagingFolder())/session \(f.string(from: Date())).mp4"
     try? base.write(toFile: marker, atomically: true, encoding: .utf8)
     return base
@@ -102,8 +102,8 @@ func fileAndRebuildSessions() -> String {
     guard !filed.isEmpty else { return "" }
     for id in Set(filed.map(\.drawingId)) { store.rebuild(id, encoder: enc) }
     let asks = filed.filter { $0.askAbout != nil }.count
-    return "timelapse: filed \(filed.count) session(s)"
-        + (asks > 0 ? ", \(asks) to confirm" : "")
+    return "timelapse: filed \(filed.count) session(s)"   // en-only
+        + (asks > 0 ? ", \(asks) to confirm" : "")   // en-only
 }
 /// Turn whatever has been recorded into finished videos, now, and wait for it.
 ///
@@ -210,7 +210,7 @@ func endRecordingAndExit(relaunch: Bool = false) -> Never {
     if relaunch {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/bash")
-        p.arguments = ["-c", "sleep 1; open '\(Bundle.main.bundlePath)'"]
+        p.arguments = ["-c", "sleep 1; open '\(Bundle.main.bundlePath)'"]   // en-only
         try? p.run()
     }
     exit(0)
@@ -272,7 +272,7 @@ func pollUntilSAICloses() {
     let t = Timer(timeInterval: 2.0, repeats: true) { timer in
         if !saiWindowIsOpen() {
             timer.invalidate()
-            logQuitBecauseSAIClosed("SAI's window is no longer on screen")
+            logQuitBecauseSAIClosed("SAI's window is no longer on screen")   // en-only
             endRecordingAndExit(relaunch: takeReopenRequest())
         }
     }
@@ -412,7 +412,7 @@ func launchSAIApp() -> Bool {
         // So the exit stops whatever is running THEN, not only what ran before.
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             if !saiWindowIsOpen() {
-                logQuitBecauseSAIClosed("no SAI window was on screen 1.5 s after that")
+                logQuitBecauseSAIClosed("no SAI window was on screen 1.5 s after that")   // en-only
                 endRecordingAndExit(relaunch: takeReopenRequest())
             } else {
                 pollUntilSAICloses()

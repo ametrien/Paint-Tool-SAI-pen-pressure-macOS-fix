@@ -42,7 +42,7 @@ final class FinderPreviewStatus {
         guard force || Date().timeIntervalSince(lastCheck) > 10 else { finish(); return }
         checking = true
         DispatchQueue.global(qos: .utility).async {
-            let t = Self.registration(Self.extensionID("Thumbnail"))
+            let t = Self.registration(Self.extensionID("Thumbnail"))   // en-only: a name, not text
             Self.askForThumbnail { result in
                 DispatchQueue.main.async {
                     self.thumbnail = t; self.check = result
@@ -69,7 +69,7 @@ final class FinderPreviewStatus {
         DispatchQueue.global(qos: .userInitiated).async {
             Self.run("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister",
                      ["-f", app])
-            for name in ["Thumbnail", "Preview"] {
+            for name in ["Thumbnail", "Preview"] {   // en-only: a name, not text
                 Self.run("/usr/bin/pluginkit", ["-a", "\(app)/Contents/PlugIns/\(name).appex"])
                 Self.run("/usr/bin/pluginkit", ["-e", "use", "-i", Self.extensionID(name)])
             }

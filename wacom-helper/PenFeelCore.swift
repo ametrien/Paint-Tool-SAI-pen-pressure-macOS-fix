@@ -48,13 +48,20 @@ struct PenProfile: Equatable {
 enum PenFeelCore {
     /// The presets, named by what people are doing rather than by stiffness.
     /// Starting points, not measured truths; the sliders remain for taste.
-    static let presets: [(name: String, feel: PenFeel, hint: String)] = [
-        ("Normal",     PenFeel.normal,                                "exactly what the tablet reports"),
-        ("Light hand", PenFeel(gamma: 0.75, floor: 0.00, fullAt: 0.85), "full width without pressing hard · easy on the hand"),
-        ("Inking",     PenFeel(gamma: 1.20, floor: 0.05, fullAt: 1.00), "ignores the lightest touch, for clean line starts"),
-        ("Painting",   PenFeel(gamma: 0.90, floor: 0.02, fullAt: 0.95), "even strokes for soft blending"),
-        ("Heavy hand", PenFeel(gamma: 1.35, floor: 0.03, fullAt: 1.00), "control for people who press hard"),
-    ]
+    /// The names are in the app's language. Nothing stores them: a preset is
+    /// found by its feel (matchName), so a language switch loses nothing.
+    static var presets: [(name: String, feel: PenFeel, hint: String)] { [
+        (L("Normal"),     PenFeel.normal,                                L("exactly what the tablet reports")),
+        (L("Light hand"), PenFeel(gamma: 0.75, floor: 0.00, fullAt: 0.85), L("full width without pressing hard · easy on the hand")),
+        (L("Inking"),     PenFeel(gamma: 1.20, floor: 0.05, fullAt: 1.00), L("ignores the lightest touch, for clean line starts")),
+        (L("Painting"),   PenFeel(gamma: 0.90, floor: 0.02, fullAt: 0.95), L("even strokes for soft blending")),
+        (L("Heavy hand"), PenFeel(gamma: 1.35, floor: 0.03, fullAt: 1.00), L("control for people who press hard")),
+    ] }
+
+    /// The presets' English names. A profile may not take one in either
+    /// language: after a switch to English, a profile called "Inking" next to
+    /// the preset Inking would be two items with one name.
+    static let presetEnglishNames = ["Normal", "Light hand", "Inking", "Painting", "Heavy hand", "Custom"]   // en-only
 
     static let maxProfiles = 3
     static let maxNameLength = 24
@@ -64,14 +71,16 @@ enum PenFeelCore {
     /// renamed, whose own name is of course allowed.
     static func nameProblem(_ raw: String, existing: [PenProfile], renaming: String? = nil) -> String? {
         let name = cleanName(raw)
-        if name.isEmpty { return "The name is empty." }
-        if name.count > maxNameLength { return "That name is too long. Up to \(maxNameLength) characters." }
-        if presets.contains(where: { $0.name.lowercased() == name.lowercased() }) || name.lowercased() == "custom" {
-            return "\"\(name)\" is already a preset. Pick another name."
+        if name.isEmpty { return L("The name is empty.") }
+        if name.count > maxNameLength { return L("That name is too long. Up to %d characters.", maxNameLength) }
+        if presets.contains(where: { $0.name.lowercased() == name.lowercased() })
+            || presetEnglishNames.contains(where: { $0.lowercased() == name.lowercased() })
+            || name.lowercased() == L("Custom").lowercased() {
+            return L("\"%@\" is already a preset. Pick another name.", name)
         }
         if existing.contains(where: { $0.name.lowercased() == name.lowercased()
                                       && $0.name.lowercased() != renaming?.lowercased() }) {
-            return "You already have a profile called \"\(name)\"."
+            return L("You already have a profile called \"%@\".", name)
         }
         return nil
     }
@@ -183,15 +192,15 @@ enum PenFeelCore {
             e.append(.separator)
             for (n, p) in profiles.enumerated() { e.append(MenuEntry(title: p.name, tag: Tag.profile + n)) }
         }
-        if match == nil { e.append(.separator); e.append(MenuEntry(title: "Custom", tag: Tag.custom)) }
+        if match == nil { e.append(.separator); e.append(MenuEntry(title: L("Custom"), tag: Tag.custom)) }
         e.append(.separator)
         let room = profiles.count < maxProfiles
-        e.append(MenuEntry(title: "Save as profile…", tag: Tag.save, enabled: room && match == nil,
-                           tip: room ? nil : "All \(maxProfiles) profile slots are used. Delete one first."))
+        e.append(MenuEntry(title: L("Save as profile…"), tag: Tag.save, enabled: room && match == nil,
+                           tip: room ? nil : L("All %d profile slots are used. Delete one first.", maxProfiles)))
         if let sel = selectedProfile, let p = profiles.first(where: { $0.name == sel }) {
-            e.append(MenuEntry(title: "Save changes to \"\(sel)\"", tag: Tag.update, enabled: !p.feel.matches(feel)))
-            e.append(MenuEntry(title: "Rename \"\(sel)\"…", tag: Tag.rename))
-            e.append(MenuEntry(title: "Delete \"\(sel)\"", tag: Tag.delete))
+            e.append(MenuEntry(title: L("Save changes to \"%@\"", sel), tag: Tag.update, enabled: !p.feel.matches(feel)))
+            e.append(MenuEntry(title: L("Rename \"%@\"…", sel), tag: Tag.rename))
+            e.append(MenuEntry(title: L("Delete \"%@\"", sel), tag: Tag.delete))
         }
         // Presets win over profiles (matchName), and a profile can never carry
         // a preset's name (nameProblem), so the name finds exactly one item.

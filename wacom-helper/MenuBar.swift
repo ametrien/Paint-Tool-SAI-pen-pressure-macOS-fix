@@ -96,7 +96,7 @@ extension SetupController {
             menu.addItem(it)
             menu.addItem(.separator())
         }
-        add("Wake SAI window (if stuck)   ⌃⌥⌘Space", #selector(wakeSAI))
+        add(L("Wake SAI window (if stuck)") + "   ⌃⌥⌘Space", #selector(wakeSAI))
         menu.addItem(.separator())
         // Today's drawing, filled in again each time the menu opens (menuWillOpen,
         // StatsUI.swift): the menu-bar menu is built once and kept, so a title
@@ -108,16 +108,16 @@ extension SetupController {
         fillStatsMenuItem(menu)
         menu.delegate = self
         let frames = timelapseFrameCount()
-        add(timelapseOn ? "Recording timelapse" : "Timelapse recording is off",
+        add(timelapseOn ? L("Recording timelapse") : L("Timelapse recording is off"),
             #selector(toggleTimelapse(_:)), state: timelapseOn ? .on : .off)
         if frames > 0 {
-            add("Make video from \(frames) frame\(frames == 1 ? "" : "s")…",
+            add(frames == 1 ? L("Make video from 1 frame…") : L("Make video from %d frames…", frames),
                 #selector(makeTimelapseVideo), indent: 1)
         }
         menu.addItem(.separator())
-        add("Open Setup window", #selector(showSetupWindow))
+        add(L("Open Setup window"), #selector(showSetupWindow))
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: L("Quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         return menu
     }
     @objc func showSetupWindow() {

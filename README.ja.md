@@ -75,7 +75,7 @@ Rosetta が必要なため、まだ入っていなければ一緒にインスト
 キー入力は Keys タブの設定も含めてこの許可なしで SAI に届き、入力した内容を Pen が保存したり送信したりする
 ことはありません。
 
-**1分でできる確認：** **Pen** タブの **Test pen** で、アプリが送った筆圧と、SAI 側で実際に受け取った筆圧が
+**1分でできる確認：** **Pen** タブの **ペンをテスト**（Test pen）で、アプリが送った筆圧と、SAI 側で実際に受け取った筆圧が
 表示されます。正しく動いていれば、両方のバーがペンに合わせて動きます。
 
 → **[詳しいインストール手順](https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/install)**（英語）。
@@ -103,7 +103,8 @@ Rosetta が必要なため、まだ入っていなければ一緒にインスト
    持つので、Windows パソコンでの ID はここでは使えません。
 4. **証明書をダウンロードします。** **[systemax.jp/ja/license.html](https://www.systemax.jp/ja/license.html)**
    でライセンス番号、パスワード、System ID を入力すると、`sai-….slc` というファイルがもらえます。
-5. **アプリから証明書をインストールします：** *Setup → Show all steps → SAI license → Install…* で、
+5. **アプリから証明書をインストールします：** *セットアップ → すべての手順を表示 → SAI ライセンス（任意） → インストール…*
+   （英語表示では *Setup → Show all steps → SAI license → Install…*）で、
    そのファイルを選びます。
 
 メールが見つからない場合は、SYSTEMAX に再送を依頼できます：[systemax.jp/ja/sai/reissue.php](https://www.systemax.jp/ja/sai/reissue.php)。
@@ -120,13 +121,15 @@ Rosetta が必要なため、まだ入っていなければ一緒にインスト
   ズームしても画面は飛びません。動画は `~/Movies/SAI Timelapses` に保存されます。
 - **Finder で作品が見えます：** `.sai2` ファイルのアイコンに絵そのものが表示され、スペースキーを押すと
   SAI を開かずに大きく確認できます。追加のインストールは不要で、Pen を一度開けば使えます。
-  表示されない場合は **Setup › Finder previews › Repair** を押してください。
+  表示されない場合は **セットアップ › Finder のプレビュー › 修復**（Setup › Finder previews › Repair）を押してください。
 - **お絵描きの記録：** 日別・時間帯別・曜日別、1年分のカレンダーで、描いた時間とストローク数を表示。
   CSV にも書き出せます。
 - **日本語・中国語・韓国語の文字が四角（□）にならず**、Mac に入っているフォントで正しく表示されます。
   SAI のメニューを日本語にすることもできます。
 - **アプリ1つで、ターミナル不要：** Wine は自動でインストールされ、SAI もこのアプリもその場で
   アップデートできます。
+- **Pen も日本語で表示されます：** Mac の言語の一覧で日本語が英語より上にあれば、自動で日本語になります。
+  **詳細設定 › 一般 › Pen の言語** で英語と日本語を選ぶこともでき、Pen の再起動後に反映されます。
 
 ## 含まれないもの
 
@@ -141,13 +144,13 @@ Rosetta が必要なため、まだ入っていなければ一緒にインスト
 
 1. まず [FAQ](README.md#faq) と **[Troubleshooting](https://ametrien.github.io/Paint-Tool-SAI-pen-pressure-macOS-fix/troubleshooting)**
    （英語）をご覧ください。
-2. 筆圧の問題なら、**Pen** タブの **Test pen** を押してください。アプリが送った内容と、Wine が実際に
+2. 筆圧の問題なら、**Pen** タブの **ペンをテスト**（Test pen）を押してください。アプリが送った内容と、Wine が実際に
    受け取った内容が表示されます。上のバーは動くのに下のバーが動かない場合は、どのボタンを押せばよいか
    アプリが教えてくれます。
 3. それでも解決しない場合は、
    **[Reddit のスレッド](https://www.reddit.com/r/PaintToolSAI/comments/1usoz18/i_built_a_tool_that_makes_pen_pressure_work_for/)**
-   にコメントしてください（GitHub の issues は現在オフにしています）。Setup タブの
-   **Copy problem report** でコピーした内容も貼り付けてください。
+   にコメントしてください（GitHub の issues は現在オフにしています）。セットアップ タブの
+   **問題レポートをコピー**（Copy problem report）でコピーした内容も貼り付けてください。
 
 **できれば英語でお願いします。** 機械翻訳（DeepL、Google 翻訳、ChatGPT など）で大丈夫です。
 その下に日本語の原文も添えていただけると助かります。

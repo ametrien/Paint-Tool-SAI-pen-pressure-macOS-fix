@@ -1,6 +1,6 @@
 // SetupAdvice.swift — what Setup says when a step cannot go on by itself, and
 // what the person can do by hand. No AppKit, so the tests compile it with
-// OsaQuote.swift alone (tests/WineStartTests.swift).
+// OsaQuote.swift and Localize.swift alone (tests/WineStartTests.swift).
 //
 // Wine's own texts live with the code that decides them (WineStatusCore,
 // WineStartCore); this is for the steps that have no core of their own.
@@ -14,16 +14,15 @@ enum SetupAdvice {
     /// THE TRAP: the picker used to open with no word about where SAI comes
     /// from. Someone who did not have SAI yet could only pick folders until
     /// one was refused, and with Pen paused there is nobody to ask.
-    static let noSAIFound = """
-        Pen didn't find SAI on this Mac.
-
-        If you have it, choose its folder next: the one with sai2.exe in it.
-
-        If not, SAI comes from SYSTEMAX. Download PaintTool SAI Ver.2 from their site, unzip it, then choose that folder here.
-        """
+    static var noSAIFound: String {
+        L("Pen didn't find SAI on this Mac.\n\n"
+        + "If you have it, choose its folder next: the one with sai2.exe in it.\n\n"
+        + "If not, SAI comes from SYSTEMAX. Download PaintTool SAI Ver.2 from their site, unzip it, then choose that folder here.")
+    }
     /// Its dialog. Buttons: Cancel (ends it), Open official site, Choose folder…
     /// (what SetupController.chooseSAI waits for).
-    static let noSAIDialogScript = "button returned of (display dialog \(osaQuote(noSAIFound)) "
-        + "buttons {\"Cancel\", \"Open official site\", \"Choose folder…\"} "
-        + "default button \"Choose folder…\" with icon note)"
+    static var noSAIDialogScript: String {
+        dialogScript(noSAIFound, buttons: [L("Cancel"), L("Open official site"), L("Choose folder…")],
+                     default: L("Choose folder…"), cancel: L("Cancel"))
+    }
 }

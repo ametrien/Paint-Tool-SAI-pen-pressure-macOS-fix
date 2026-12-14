@@ -279,7 +279,7 @@ enum PressureCore {
     static let zoomMaxSteps = 64
     static func zoomLine(steps: Int) -> String? {
         guard steps != 0 else { return nil }
-        return "Z \(max(-zoomMaxSteps, min(zoomMaxSteps, steps)))"
+        return "Z \(max(-zoomMaxSteps, min(zoomMaxSteps, steps)))"   // en-only
     }
 
     /// What one wake request is called, in the datagram and in wt_wake.txt

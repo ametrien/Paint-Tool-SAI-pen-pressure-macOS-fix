@@ -38,10 +38,10 @@ enum MacModifierKey: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .leftOption:   return "Left ⌥ Option"
-        case .rightOption:  return "Right ⌥ Option"
-        case .leftCommand:  return "Left ⌘ Command"
-        case .rightCommand: return "Right ⌘ Command"
+        case .leftOption:   return L("Left ⌥ Option")
+        case .rightOption:  return L("Right ⌥ Option")
+        case .leftCommand:  return L("Left ⌘ Command")
+        case .rightCommand: return L("Right ⌘ Command")
         }
     }
 
@@ -59,9 +59,9 @@ enum KeyRole: String {
 
     var label: String {
         switch self {
-        case .ctrl:   return "Ctrl"
-        case .alt:    return "Alt"
-        case .typing: return "Option (types special characters)"
+        case .ctrl:   return "Ctrl"   // en-only: the Windows key's name
+        case .alt:    return "Alt"    // en-only: the Windows key's name
+        case .typing: return L("Option (types special characters)")
         }
     }
 }
@@ -113,7 +113,7 @@ struct KeyMapping: Equatable {
             guard parts.count == 2, let k = MacModifierKey(rawValue: parts[0]) else { continue }
             switch parts[1].lowercased() {
             case "on", "y", "yes", "1", "true": m.on[k] = true
-            case "off", "n", "no", "0", "false": m.on[k] = false
+            case "off", "n", "no", "0", "false": m.on[k] = false   // en-only: the settings file's word
             default: continue
             }
         }
@@ -147,7 +147,7 @@ struct KeyMapping: Equatable {
             let line = raw.trimmingCharacters(in: .whitespaces)
             if line.hasPrefix("[") {
                 // user.reg doubles every backslash in a key name.
-                inSection = line.lowercased().hasPrefix("[software\\\\wine\\\\mac driver]")
+                inSection = line.lowercased().hasPrefix("[software\\\\wine\\\\mac driver]")   // en-only
                 continue
             }
             guard inSection, line.hasPrefix("\"") else { continue }

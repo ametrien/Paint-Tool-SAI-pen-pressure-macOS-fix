@@ -32,20 +32,20 @@ final class InfoButton: NSButton {
         bezelStyle = .regularSquare
         imagePosition = .imageOnly
         title = ""
-        image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: "More about \(topic)")
+        image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: L("More about %@", topic))
         // Not .labelColor: it should read as a quiet helper, not a control
         // as strong as the popup next to it.
         contentTintColor = .secondaryLabelColor
         target = self
         action = #selector(toggle)
-        setAccessibilityLabel("More about \(topic)")
-        toolTip = "More about \(topic)"
+        setAccessibilityLabel(L("More about %@", topic))
+        toolTip = L("More about %@", topic)
         setContentHuggingPriority(.required, for: .horizontal)
         widthAnchor.constraint(equalToConstant: 18).isActive = true
         heightAnchor.constraint(equalToConstant: 18).isActive = true
     }
     convenience init(_ topic: String, _ fixed: String) { self.init(topic, text: { fixed }) }
-    required init?(coder: NSCoder) { fatalError("not used") }
+    required init?(coder: NSCoder) { fatalError("not used") }   // en-only
 
     /// The popover's content: the text as it is now, wrapped at textWidth.
     func makeContent() -> NSViewController {
@@ -110,7 +110,7 @@ final class CardView: NSView {
             body.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
         ])
     }
-    required init?(coder: NSCoder) { fatalError("not used") }
+    required init?(coder: NSCoder) { fatalError("not used") }   // en-only
 
     /// The width inside the padding, for rows that should fill the card.
     var innerWidth: CGFloat { width - 28 }

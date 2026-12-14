@@ -478,25 +478,24 @@ extension LibraryCore {
     /// This line only changes when a recording starts or ends.
     static func liveNote(_ sessions: [LiveSession], recording: Bool) -> String {
         guard !sessions.isEmpty else { return "" }
-        let head = recording ? "Recording now" : "Not a video yet"
         let what: String
         if sessions.count == 1 {
             let t = sessions[0].title.trimmingCharacters(in: .whitespacesAndNewlines)
-            what = t.isEmpty ? "Untitled" : t
+            what = t.isEmpty ? L("Untitled") : t
         } else {
-            what = "\(sessions.count) canvases"
+            what = L("%d canvases", sessions.count)
         }
-        return "\(head): \(what)"
+        return recording ? L("Recording now: %@", what) : L("Not a video yet: %@", what)
     }
 
     /// The small print under that line: when it turns into a video.
     static func liveHint(_ sessions: [LiveSession], recording: Bool) -> String {
         guard !sessions.isEmpty else { return "" }
-        guard recording else { return "Left from an earlier session." }
+        guard recording else { return L("Left from an earlier session.") }
         if sessions.count == 1, sessions[0].continues {
-            return "Added to this drawing's video when SAI closes."
+            return L("Added to this drawing's video when SAI closes.")
         }
-        return "Appears here when SAI closes."
+        return L("Appears here when SAI closes.")
     }
 }
 
@@ -515,8 +514,8 @@ extension LibraryCore {
     /// piece names have to agree, and they had already started drifting.
     static func stamp(_ date: Date) -> String {
         let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd HHmm"
-        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd HHmm"   // en-only
+        f.locale = Locale(identifier: "en_US_POSIX")   // en-only
         f.timeZone = TimeZone.current
         return f.string(from: date)
     }
@@ -548,7 +547,7 @@ extension LibraryCore {
             .trimmingCharacters(in: .whitespacesAndNewlines)
         // A name of only dots would be "." or ".." on disk.
         if stem.trimmingCharacters(in: CharacterSet(charactersIn: ".")).isEmpty { stem = "" }
-        if stem.isEmpty { stem = "Drawing" }
+        if stem.isEmpty { stem = "Drawing" }   // en-only: a file name
         if stem.count > 60 { stem = String(stem.prefix(60)).trimmingCharacters(in: .whitespaces) }
         return stem
     }

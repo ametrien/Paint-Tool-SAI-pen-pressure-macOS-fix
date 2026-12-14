@@ -72,27 +72,32 @@ struct LibrarySelection: Equatable {
 
     // MARK: words
 
-    static func counted(_ n: Int, _ noun: String) -> String { "\(n) \(noun)\(n == 1 ? "" : "s")" }
+    /// "1 session" or "3 sessions": `one` and `many` both come from L, `many`
+    /// a format with %d, so each language words its own plural.
+    static func counted(_ n: Int, _ one: String, _ many: String) -> String {
+        n == 1 ? one : String(format: many, n)
+    }
 
     /// The bottom bar: what the selection is, or how to make one.
     static func status(selected n: Int) -> String {
-        n == 0 ? "Click to select. ⌘ or Shift adds more." : "\(n) selected"
+        n == 0 ? L("Click to select. ⌘ or Shift adds more.") : L("%d selected", n)
     }
 
     /// Title of the delete question. One item is named; several are counted.
     static func deleteTitle(names: [String]) -> String {
-        names.count == 1 ? "Delete “\(names[0])”?" : "Delete \(names.count) videos?"
+        names.count == 1 ? L("Delete “%@”?", names[0]) : L("Delete %d videos?", names.count)
     }
 
     /// What exactly goes, in words, for the delete question.
     static func deleteDetail(drawings: Int, sessions: Int, older: Int) -> String {
         var parts: [String] = []
         if drawings > 0 {
+            let s = counted(sessions, L("1 session"), L("%d sessions"))
             parts.append(drawings == 1
-                ? "the recording of 1 drawing (\(counted(sessions, "session")))"
-                : "the recordings of \(drawings) drawings (\(counted(sessions, "session")))")
+                ? L("the recording of 1 drawing (%@)", s)
+                : L("the recordings of %d drawings (%@)", drawings, s))
         }
-        if older > 0 { parts.append(counted(older, "older video")) }
-        return "This moves " + parts.joined(separator: " and ") + " to the Trash. Your artwork is untouched."
+        if older > 0 { parts.append(counted(older, L("1 older video"), L("%d older videos"))) }
+        return L("This moves %@ to the Trash. Your artwork is untouched.", parts.joined(separator: L(" and ")))
     }
 }

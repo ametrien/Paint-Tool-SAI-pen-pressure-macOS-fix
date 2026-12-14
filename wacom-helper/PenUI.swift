@@ -34,13 +34,13 @@ extension SetupController {
             // hid the fact that the app was running on stale information — and
             // hid the more useful message, which is that no tablet is connected.
             if !auto {
-                pressureInfo.stringValue = "set by you: \(inUse) · no tablet connected to check against"
+                pressureInfo.stringValue = L("set by you: %d · no tablet connected to check against", inUse)
             } else if let cached = cachedDetectedFullScale(), cached + 1 == inUse {
                 pressureInfo.stringValue =
-                    "⚠️ no tablet connected. Using \(inUse), remembered from the last one"
+                    "⚠️ " + L("no tablet connected. Using %d, remembered from the last one", inUse)
             } else {
                 pressureInfo.stringValue =
-                    "⚠️ no tablet connected. Using the safe default \(inUse)"
+                    "⚠️ " + L("no tablet connected. Using the safe default %d", inUse)
             }
         case 1:
             let t = all[0]
@@ -49,28 +49,28 @@ extension SetupController {
                 // Bluetooth. No warning triangle: nothing is wrong, we simply
                 // cannot ask, and the number in use is very likely right.
                 pressureInfo.stringValue = auto
-                    ? "\(t.name) connected. No range reported over Bluetooth, using \(inUse)"
-                    : "set by you: \(inUse) · \(t.name) connected, no range reported over Bluetooth"
+                    ? L("%@ connected. No range reported over Bluetooth, using %d", t.name, inUse)
+                    : L("set by you: %d · %@ connected, no range reported over Bluetooth", inUse, t.name)
                 break
             }
             pressureInfo.stringValue = auto
-                ? "\(t.name) reports \(scale + 1) levels. Using that"
-                : "set by you: \(inUse) · \(t.name) reports \(scale + 1)"
+                ? L("%@ reports %d levels. Using that", t.name, scale + 1)
+                : L("set by you: %d · %@ reports %d", inUse, t.name, scale + 1)
         default:
             let t = all[0]
             func describe(_ i: TabletInfo) -> String {
-                i.fullScale.map { "\(i.name) \($0 + 1)" } ?? "\(i.name) (range unknown)"
+                i.fullScale.map { "\(i.name) \($0 + 1)" } ?? L("%@ (range unknown)", i.name)
             }
             let others = all.dropFirst().map(describe).joined(separator: ", ")
             guard let scale = t.fullScale else {
                 pressureInfo.stringValue = auto
-                    ? "\(all.count) tablets connected. None reports its range, using \(inUse). Connected: \(describe(t)), \(others)"
-                    : "set by you: \(inUse) · connected: \(describe(t)), \(others)"
+                    ? L("%d tablets connected. None reports its range, using %d. Connected: %@", all.count, inUse, describe(t) + ", " + others)
+                    : L("set by you: %d · connected: %@", inUse, describe(t) + ", " + others)
                 break
             }
             pressureInfo.stringValue = auto
-                ? "\(all.count) tablets connected. Following the highest, \(t.name) (\(scale + 1)). Also: \(others)"
-                : "set by you: \(inUse) · connected: \(t.name) \(scale + 1), \(others)"
+                ? L("%d tablets connected. Following the highest, %@ (%d). Also: %@", all.count, t.name, scale + 1, others)
+                : L("set by you: %d · connected: %@", inUse, "\(t.name) \(scale + 1), \(others)")
         }
         // The Pen tab shows this line only when something is wrong; the rest
         // of the time it is read through the ⓘ next to Pressure levels.
@@ -89,15 +89,16 @@ extension SetupController {
             // same steps spread wider, so noise stops being quantised away.
             // That is exactly what produced wobbly stroke widths in testing.
             if let d = detected, v > d {
-                let c = osa("button returned of (display dialog \"Your tablet reports \(d + 1) pressure levels.\n\nSetting \(v + 1) doesn't give finer control. The same hardware steps spread over a wider range, so noise shows up as wobbly stroke width.\n\nUse it anyway?\" buttons {\"Cancel\", \"Use anyway\"} default button \"Cancel\" with icon caution)")
-                guard c == "Use anyway" else { refreshPressureUI(); return }
+                let c = osa(dialogScript(L("Your tablet reports %d pressure levels.\n\nSetting %d doesn't give finer control. The same hardware steps spread over a wider range, so noise shows up as wobbly stroke width.\n\nUse it anyway?", d + 1, v + 1),
+                                         buttons: [L("Cancel"), L("Use anyway")], default: L("Cancel"), cancel: L("Cancel"), icon: "caution"))
+                guard c == L("Use anyway") else { refreshPressureUI(); return }
             }
             saveMaxPressure(v)
         }
         PressureCore.maxPressure = savedMaxPressure()
         writeMaxPressureForDLL()
         refreshPressureUI()
-        alertUser("Pressure set to \(PressureCore.maxPressure + 1) levels.\n\nSAI reads this once when it starts, so quit SAI completely and relaunch it to apply.")
+        alertUser(L("Pressure set to %d levels.\n\nSAI reads this once when it starts, so quit SAI completely and relaunch it to apply.", PressureCore.maxPressure + 1))
     }
 
     func currentFeel() -> PenFeel {
@@ -131,19 +132,19 @@ extension SetupController {
         let f = currentFeel()
         if gammaSlider != nil { gammaSlider.doubleValue = f.gamma }
         if gammaLabel != nil {
-            let name = f.gamma < 0.005 ? "no pressure"
-                : abs(f.gamma - 1.0) < 0.03 ? "linear" : (f.gamma < 1 ? "softer" : "firmer")
+            let name = f.gamma < 0.005 ? L("no pressure")
+                : abs(f.gamma - 1.0) < 0.03 ? L("linear") : (f.gamma < 1 ? L("softer") : L("firmer"))
             gammaLabel.stringValue = String(format: "%.2f (%@)", f.gamma, name)
         }
         if floorSlider != nil {
             floorSlider.doubleValue = f.floor
-            floorLabel.stringValue = f.floor < 0.005 ? "off"
-                : String(format: "below %.0f%% force", f.floor * 100)
+            floorLabel.stringValue = f.floor < 0.005 ? L("off")
+                : L("below %.0f%% force", f.floor * 100)
         }
         if fullAtSlider != nil {
             fullAtSlider.doubleValue = f.fullAt
-            fullAtLabel.stringValue = f.fullAt > 0.995 ? "full force"
-                : String(format: "%.0f%% force", f.fullAt * 100)
+            fullAtLabel.stringValue = f.fullAt > 0.995 ? L("full force")
+                : L("%.0f%% force", f.fullAt * 100)
         }
         if curveView != nil { curveView.feel = f }
         guard feelPopup != nil else { return }
@@ -185,17 +186,21 @@ extension SetupController {
         // a slip never silently drops the save.
         var seed = start
         while true {
-            guard let raw = osa("text returned of (display dialog \(osaQuote(prompt)) default answer \(osaQuote(seed)))")
+            // Buttons named, so they are in the app's language, not osascript's.
+            guard let raw = osa("text returned of (display dialog \(osaQuote(prompt)) default answer \(osaQuote(seed)) "
+                                + "buttons {\(osaQuote(L("Cancel"))), \(osaQuote(L("OK")))} "   // en-only: AppleScript
+                                + "default button \(osaQuote(L("OK"))) cancel button \(osaQuote(L("Cancel"))))")   // en-only: AppleScript
             else { return nil }                                  // Cancel
             let name = PenFeelCore.cleanName(raw)
             guard let why = PenFeelCore.nameProblem(name, existing: penProfiles, renaming: renaming) else { return name }
             seed = name
-            guard osa("button returned of (display dialog \(osaQuote(why)) buttons {\"Cancel\", \"Try again\"} default button \"Try again\" with icon caution)") == "Try again" else { return nil }
+            guard osa(dialogScript(why, buttons: [L("Cancel"), L("Try again")], default: L("Try again"),
+                                   cancel: L("Cancel"), icon: "caution")) == L("Try again") else { return nil }
         }
     }
 
     func saveProfileTapped() {
-        guard let name = askProfileName("Name this pen feel:", start: ""),
+        guard let name = askProfileName(L("Name this pen feel:"), start: ""),
               let out = PenFeelCore.adding(penProfiles, name: name, feel: currentFeel()) else { return }
         penProfiles = out
         selectedProfile = PenFeelCore.cleanName(name)
@@ -205,7 +210,7 @@ extension SetupController {
 
     func renameProfileTapped() {
         guard let sel = selectedProfile,
-              let name = askProfileName("Rename \"\(sel)\" to:", start: sel, renaming: sel),
+              let name = askProfileName(L("Rename \"%@\" to:", sel), start: sel, renaming: sel),
               let out = PenFeelCore.renaming(penProfiles, from: sel, to: name) else { return }
         penProfiles = out
         selectedProfile = PenFeelCore.cleanName(name)
@@ -216,7 +221,9 @@ extension SetupController {
         guard let sel = selectedProfile else { return }
         // The feel it described stays live, so deleting is safe to confirm
         // lightly: nothing about the pen changes, only the saved name goes.
-        guard osa("button returned of (display dialog \(osaQuote("Delete the profile \"\(sel)\"?\n\nYour current pen feel stays as it is; only the saved profile goes.")) buttons {\"Cancel\", \"Delete\"} default button \"Cancel\")") == "Delete" else { return }
+        guard osa(dialogScript(L("Delete the profile \"%@\"?\n\nYour current pen feel stays as it is; only the saved profile goes.", sel),
+                               buttons: [L("Cancel"), L("Delete")], default: L("Cancel"), cancel: L("Cancel"))) == L("Delete")
+        else { return }
         penProfiles = PenFeelCore.deleting(penProfiles, name: sel)
         selectedProfile = nil
         savePenProfiles(penProfiles)
@@ -231,13 +238,13 @@ extension SetupController {
         if testing { stopTest(); return }
         guard startPressureEngineOnce() else {
             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")!)
-            alertUser("Couldn't read the tablet yet.\n\nIn System Settings → Privacy & Security → Input Monitoring, turn ON \(ourAppNames()), then reopen this app and try Test again.")
+            alertUser(L("Couldn't read the tablet yet.\n\nIn System Settings → Privacy & Security → Input Monitoring, turn ON %@, then reopen this app and try Test again.", ourAppNames()))
             return
         }
         testing = true
         testPeakSeen = 0
         g_rawSeen.removeAll()          // fresh census per test run
-        testBtn.title = "Stop Test"
+        testBtn.title = L("Stop Test")
         testHint.isHidden = false; barRow.isHidden = false
         sentCaption.isHidden = false
         // The far side, running for as long as the test does. Best effort: no
@@ -245,7 +252,7 @@ extension SetupController {
         // sentence saying why rather than blocking the pen test that works.
         recvRow.isHidden = false; recvCaption.isHidden = false
         recvBar.value = 0
-        recvLabel.stringValue = "starting…"
+        recvLabel.stringValue = L("starting…")
         // No sentence unless something is WRONG. Working, or simply waiting for
         // the pen, is already what the two bars say; a line of prose that has
         // to be kept in step with them is one more thing that can be out of
@@ -257,7 +264,7 @@ extension SetupController {
                 guard let self = self else { return }
                 let maxP = PressureCore.maxPressure
                 self.recvBar.value = CGFloat(t.pressure) / CGFloat(maxP)
-                self.recvLabel.stringValue = "\(t.fetched) pkt · peak \(t.pmax)"
+                self.recvLabel.stringValue = L("%d pkt · peak %d", t.fetched, t.pmax)
             }
             probeStream.onVerdict = { [weak self] v, pr in
                 guard let self = self else { return }
@@ -274,13 +281,13 @@ extension SetupController {
                     // is what it said for as long as the fault lasted, implying
                     // the test had hung rather than answered.
                     self.recvBar.value = 0
-                    self.recvLabel.stringValue = "nothing"
+                    self.recvLabel.stringValue = L("nothing")
                 }
             }
             probeStream.start(w)
         } else {
             probeHint.isHidden = false
-            probeHint.stringValue = "Install Wine to see what SAI would receive."
+            probeHint.stringValue = L("Install Wine to see what SAI would receive.")
         }
         settingsScratch?.clear()
         applyLayout()
@@ -293,7 +300,7 @@ extension SetupController {
             let maxP = PressureCore.maxPressure
             self.pressureBar.value = CGFloat(p) / CGFloat(maxP)
             // raw / full-scale, then percent — so the actual level count is visible
-            self.pressureLabel.stringValue = "\(p) / \(maxP)   (\(Int((Double(p) / Double(maxP) * 100).rounded()))%)"
+            self.pressureLabel.stringValue = "\(p) / \(maxP)   (\(Int((Double(p) / Double(maxP) * 100).rounded()))%)"   // en-only: numbers
             if p > self.testPeakSeen { self.testPeakSeen = p }
             if self.curveView != nil { self.curveView.live = g_lastRawPressure }
             // RAW is what the tablet reported; distinct-raw is the empirical read
@@ -305,9 +312,8 @@ extension SetupController {
             // was reporting nothing while the bar beside it moved. The distinct
             // count is the number worth having anyway, being an empirical read
             // of the tablet's real resolution.
-            self.testHint.stringValue = String(
-                format: "sending %d levels · peak %d · %d distinct raw values seen",
-                maxP + 1, self.testPeakSeen, g_rawSeen.count)
+            self.testHint.stringValue = L("sending %d levels · peak %d · %d distinct raw values seen",
+                                          maxP + 1, self.testPeakSeen, g_rawSeen.count)
         }
         RunLoop.main.add(t, forMode: .common)
         testTimer = t
@@ -317,7 +323,7 @@ extension SetupController {
         testing = false
         testTimer?.invalidate(); testTimer = nil
         probeStream.stop()
-        if testBtn != nil { testBtn.title = "Test pen" }
+        if testBtn != nil { testBtn.title = L("Test pen") }
         if testHint != nil { testHint.isHidden = true }
         if barRow != nil { barRow.isHidden = true }
         if recvRow != nil { recvRow.isHidden = true }

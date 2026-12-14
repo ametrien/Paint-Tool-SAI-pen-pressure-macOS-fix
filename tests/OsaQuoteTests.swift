@@ -139,12 +139,17 @@ struct OsaQuoteTests {
             .deletingLastPathComponent().appendingPathComponent("wacom-helper")
         let files = (try? FileManager.default.contentsOfDirectory(atPath: src.path))?
             .filter { $0.hasSuffix(".swift") && $0 != "OsaQuote.swift" }.sorted() ?? []
+        // Most dialogs are dialogScript(…) or alertUser now, which quote
+        // every value themselves (tested above); they are counted, so the
+        // scan below still has to find the app's dialogs, but only a script
+        // written out by hand is read for raw values.
         var dialogLines = 0
         for f in files {
             let text = (try? String(contentsOf: src.appendingPathComponent(f), encoding: .utf8)) ?? ""
-            for (i, line) in text.components(separatedBy: "\n").enumerated()
-            where line.contains("display dialog") || line.contains("choose from list") {
+            for (i, line) in text.components(separatedBy: "\n").enumerated() {
                 if line.trimmingCharacters(in: .whitespaces).hasPrefix("//") { continue }
+                if line.contains("dialogScript(") || line.contains("alertScript(") { dialogLines += 1 }
+                guard line.contains("display dialog") || line.contains("choose from list") else { continue }
                 dialogLines += 1
                 let at = "\(f):\(i + 1)"
                 expect(!line.contains("debugDescription"), "source: \(at) builds no dialog with debugDescription")

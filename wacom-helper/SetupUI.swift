@@ -17,21 +17,21 @@ extension SetupController {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true; panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "Update"
-        panel.message = "Choose the folder containing the newer sai2.exe"
+        panel.prompt = L("Update")
+        panel.message = L("Choose the folder containing the newer sai2.exe")
         if let cur = installedSrcPath() {
             panel.directoryURL = URL(fileURLWithPath: (cur as NSString).deletingLastPathComponent)
         }
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
         if saiWindowIsOpen() {
-            alertUser("Quit SAI first. Its files are in use while it runs.")
+            alertUser(L("Quit SAI first. Its files are in use while it runs."))
             return
         }
         if let problem = updateSAIFromFolder(url.path) {
             alertUser(problem)
         } else {
-            alertUser("SAI updated.\n\nYour licence, brushes and preferences were kept.")
+            alertUser(L("SAI updated.\n\nYour licence, brushes and preferences were kept."))
         }
         refresh(); applyLayout()
     }
@@ -55,7 +55,7 @@ extension SetupController {
             guard !out.contains(dir) else { return }
             out.append(dir)
         }
-        for line in runCapture("/usr/bin/mdfind", ["kMDItemFSName == 'sai2.exe'"]).split(separator: "\n") {
+        for line in runCapture("/usr/bin/mdfind", ["kMDItemFSName == 'sai2.exe'"]).split(separator: "\n") {   // en-only: a Spotlight query
             consider((String(line) as NSString).deletingLastPathComponent)
         }
         if out.isEmpty {
@@ -80,12 +80,14 @@ extension SetupController {
                 // The folder name goes through osaQuote: a quote in it would
                 // otherwise end the AppleScript string, and the dialog would
                 // fail to compile and never appear (OsaQuote.swift).
-                let c = osa("button returned of (display dialog \(osaQuote("Found SAI here:\n\n\(shown)\n\nUse this folder?")) buttons {\"Choose another…\", \"Use this folder\"} default button \"Use this folder\" with icon note)")
-                if c == "Use this folder" { adoptSAIFolder(best); return }
+                let c = osa(dialogScript(L("Found SAI here:\n\n%@\n\nUse this folder?", shown),
+                                         buttons: [L("Choose another…"), L("Use this folder")], default: L("Use this folder")))
+                if c == L("Use this folder") { adoptSAIFolder(best); return }
             } else {
                 // several installs — let the user pick which one
                 let items = found.map { osaQuote(($0 as NSString).abbreviatingWithTildeInPath) }.joined(separator: ", ")
-                if let picked = osa("choose from list {\(items)} with prompt \"Found more than one SAI folder. Pick the one to use:\" OK button name \"Use this folder\" cancel button name \"Choose another…\""),
+                if let picked = osa("choose from list {\(items)} with prompt \(osaQuote(L("Found more than one SAI folder. Pick the one to use:"))) "
+                                    + "OK button name \(osaQuote(L("Use this folder"))) cancel button name \(osaQuote(L("Choose another…")))"),
                    picked != "false" {
                     let full = found.first { ($0 as NSString).abbreviatingWithTildeInPath == picked }
                     if let f = full { adoptSAIFolder(f); return }
@@ -96,8 +98,8 @@ extension SetupController {
             // No SAI anywhere: say where it comes from before the picker
             // (SetupAdvice.noSAIFound). "Cancel" ends it, as before.
             let c = osa(SetupAdvice.noSAIDialogScript)
-            if c == "Open official site" { openOfficialSAISite(); return }
-            guard c == "Choose folder…" else { return }
+            if c == L("Open official site") { openOfficialSAISite(); return }
+            guard c == L("Choose folder…") else { return }
         }
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true; panel.canChooseFiles = false
@@ -105,15 +107,15 @@ extension SetupController {
         panel.directoryURL = URL(fileURLWithPath: (found.first as NSString?)?.deletingLastPathComponent
                                  ?? savedSAIPath().map { ($0 as NSString).deletingLastPathComponent }
                                  ?? NSHomeDirectory() + "/Documents")
-        panel.prompt = "Choose"
+        panel.prompt = L("Choose")
         panel.message = found.isEmpty
-            ? "Select your SAI Ver.2 folder (the one containing sai2.exe)"
-            : "Select your SAI Ver.2 folder (we found one at \((found[0] as NSString).abbreviatingWithTildeInPath))"
+            ? L("Select your SAI Ver.2 folder (the one containing sai2.exe)")
+            : L("Select your SAI Ver.2 folder (we found one at %@)", (found[0] as NSString).abbreviatingWithTildeInPath)
         if panel.runModal() == .OK, let url = panel.url {
             if FileManager.default.fileExists(atPath: url.appendingPathComponent("sai2.exe").path) {
                 adoptSAIFolder(url.path)
             } else {
-                alertUser("That folder doesn't contain sai2.exe. Pick the folder that directly contains sai2.exe.")
+                alertUser(L("That folder doesn't contain sai2.exe. Pick the folder that directly contains sai2.exe."))
             }
         }
         refresh()
@@ -127,13 +129,15 @@ extension SetupController {
         // leaving them to hunt for a file they clearly already have.
         if let lic = adoptLicenseFromSourceFolder(path) {
             let where_ = installedLicenseName() != nil
-                ? "It's installed in every folder SAI might read it from, and saved so a rebuild can restore it."
-                : "Saved. It installs automatically when SAI is set up."
-            alertUser("License detected ✅\n\n\(maskedLicenseName(lic)) was already in the folder you picked.\n\n\(where_)")
+                ? L("It's installed in every folder SAI might read it from, and saved so a rebuild can restore it.")
+                : L("Saved. It installs automatically when SAI is set up.")
+            alertUser(L("License detected ✅\n\n%@ was already in the folder you picked.", maskedLicenseName(lic)) + "\n\n" + where_)
         }
         if saiInstalledInPrefix() && prefixIsStale() {
-            let c = osa("button returned of (display dialog \(osaQuote("Copy this SAI into the Wine prefix now?\n\nSAI runs from a copy inside \(( prefixSAIDir as NSString).abbreviatingWithTildeInPath). Until it's copied, SAI will keep running the previous version.")) buttons {\"Later\", \"Reinstall now\"} default button \"Reinstall now\" with icon note)")
-            if c == "Reinstall now" { doReinstall(mode: .repair) }
+            let c = osa(dialogScript(L("Copy this SAI into the Wine prefix now?\n\nSAI runs from a copy inside %@. Until it's copied, SAI will keep running the previous version.",
+                                       (prefixSAIDir as NSString).abbreviatingWithTildeInPath),
+                                     buttons: [L("Later"), L("Reinstall now")], default: L("Reinstall now")))
+            if c == L("Reinstall now") { doReinstall(mode: .repair) }
         }
         refresh()
     }
@@ -162,10 +166,12 @@ extension SetupController {
         // No fallback identifier: tccutil with a guessed one would clear the
         // wrong entry, or nothing, and say neither.
         guard let bid = Bundle.main.bundleIdentifier else {
-            alertUser("Couldn't work out which permission entry to clear."); return
+            alertUser(L("Couldn't work out which permission entry to clear.")); return
         }
-        let c = osa("button returned of (display dialog \"Make macOS ask for Input Monitoring again?\n\nThis clears only this app's own permission entry, so the system prompt reappears.\n\nYou still approve it in System Settings. The app will relaunch.\" buttons {\"Cancel\", \"Reset & ask again\"} default button \"Reset & ask again\" with icon caution)")
-        guard c == "Reset & ask again" else { return }
+        let c = osa(dialogScript(L("Make macOS ask for Input Monitoring again?\n\nThis clears only this app's own permission entry, so the system prompt reappears.\n\nYou still approve it in System Settings. The app will relaunch."),
+                                 buttons: [L("Cancel"), L("Reset & ask again")], default: L("Reset & ask again"),
+                                 cancel: L("Cancel"), icon: "caution"))
+        guard c == L("Reset & ask again") else { return }
         _ = runCapture("/usr/bin/tccutil", ["reset", "ListenEvent", bid])
         // The prompt only fires on a fresh launch, so bounce ourselves. Through
         // endRecordingAndExit, never a bare exit(): see there for why.
@@ -213,14 +219,10 @@ extension SetupController {
         if inputMonitoringGranted() {
             NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: appPath)])
             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")!)
-            appAlert("""
-            This app already has Input Monitoring, and the pen is being read.
-
-            The list that just opened shows every build of this app separately, as Pen or by its old name, SAI Pen Pressure. Only the one at the path below is live. The others can be turned off or removed with −.
-
-            The live one is at:
-            \(appPath)
-            """)
+            appAlert(L("This app already has Input Monitoring, and the pen is being read.\n\n"
+                + "The list that just opened shows every build of this app separately, as Pen or by its old name, SAI Pen Pressure. "
+                + "Only the one at the path below is live. The others can be turned off or removed with −.\n\n"
+                + "The live one is at:\n%@", appPath))
             return
         }
         _ = IOHIDRequestAccess(kIOHIDRequestTypeListenEvent)      // no-op if already answered
@@ -232,38 +234,35 @@ extension SetupController {
         NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: appPath)])
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")!)
         let names = ourAppNames()
-        appAlert("""
-        Turn ON \(names) in the list that just opened.
-
-        If it isn't listed, click + and either:
-          • drag \(names) from the Finder window that just opened, or
-          • press ⇧⌘G and paste (⌘V). The path is already on your clipboard.
-
-        This app's path:
-        \(appPath)
-
-        Tip: older builds have their own entries, as Pen or by the old name, SAI Pen Pressure. Only the one at the path above is this build. Turn off or remove the others.
-        """)
+        appAlert(L("Turn ON %1$@ in the list that just opened.\n\n"
+            + "If it isn't listed, click + and either:\n"
+            + "  • drag %1$@ from the Finder window that just opened, or\n"
+            + "  • press ⇧⌘G and paste (⌘V). The path is already on your clipboard.\n\n"
+            + "This app's path:\n%2$@\n\n"
+            + "Tip: older builds have their own entries, as Pen or by the old name, SAI Pen Pressure. "
+            + "Only the one at the path above is this build. Turn off or remove the others.", names, appPath))
     }
     @objc func openOfficialSAISite() {
         if let u = URL(string: SetupController.saiOfficialURL) { NSWorkspace.shared.open(u) }
     }
     func chooseLicense() {
         if installedLicenseName() == nil {
-            let c = osa("button returned of (display dialog \"You need your own SAI license certificate (.slc).\n\nPaintTool SAI is commercial software by SYSTEMAX. Buy a license and download your .slc from the official site. This app is not affiliated with SYSTEMAX and cannot supply or activate a license.\n\nIt only copies a .slc you already own into the folder SAI reads.\" buttons {\"Cancel\", \"Open official site\", \"I have my .slc\"} default button \"I have my .slc\" with icon note)")
-            if c == "Open official site" { openOfficialSAISite(); return }
-            if c != "I have my .slc" { return }
+            let c = osa(dialogScript(L("You need your own SAI license certificate (.slc).\n\nPaintTool SAI is commercial software by SYSTEMAX. Buy a license and download your .slc from the official site. This app is not affiliated with SYSTEMAX and cannot supply or activate a license.\n\nIt only copies a .slc you already own into the folder SAI reads."),
+                                     buttons: [L("Cancel"), L("Open official site"), L("I have my .slc")],
+                                     default: L("I have my .slc"), cancel: L("Cancel")))
+            if c == L("Open official site") { openOfficialSAISite(); return }
+            if c != L("I have my .slc") { return }
         }
         let panel = NSOpenPanel()
         panel.canChooseDirectories = false; panel.canChooseFiles = true
         panel.allowsMultipleSelection = false
-        panel.prompt = "Install"
-        panel.message = "Select your SAI license certificate (.slc)"
+        panel.prompt = L("Install")
+        panel.message = L("Select your SAI license certificate (.slc)")
         // .slc isn't a registered system type, so filter loosely and validate the
         // extension ourselves — a hard UTType filter can grey out the real file.
         guard panel.runModal() == .OK, let url = panel.url else { return }
         guard url.pathExtension.lowercased() == "slc" else {
-            alertUser("That isn't a .slc certificate:\n\n\(url.lastPathComponent)\n\nPick the sai-*.slc file you downloaded from SYSTEMAX.")
+            alertUser(L("That isn't a .slc certificate:\n\n%@\n\nPick the sai-*.slc file you downloaded from SYSTEMAX.", url.lastPathComponent))
             return
         }
         if installLicenseFile(url.path) {
@@ -273,34 +272,32 @@ extension SetupController {
             let paths = licenseLocations()
                 .map { "  \(($0 as NSString).abbreviatingWithTildeInPath)/\(url.lastPathComponent)" }
                 .joined(separator: "\n")
-            alertUser("""
-            License installed. Copied to both places SAI might read it:
-
-            \(paths)
-
-            Older SAI builds read it next to sai2.exe; the 2026-07-12 "Major Renovated" preview reads it from settings/. Copying both means whichever build you run finds it.
-
-            Quit SAI completely and relaunch for it to take effect (closing the window isn't enough).
-            """)
+            alertUser(L("License installed. Copied to both places SAI might read it:\n\n%@\n\n"
+                + "Older SAI builds read it next to sai2.exe; the 2026-07-12 \"Major Renovated\" preview reads it from settings/. "
+                + "Copying both means whichever build you run finds it.\n\n"
+                + "Quit SAI completely and relaunch for it to take effect (closing the window isn't enough).", paths))
         } else {
-            alertUser("Couldn't copy the license into the Wine prefix. Check that \(( prefixSAIDir as NSString).abbreviatingWithTildeInPath) is writable, then try again.")
+            alertUser(L("Couldn't copy the license into the Wine prefix. Check that %@ is writable, then try again.",
+                        (prefixSAIDir as NSString).abbreviatingWithTildeInPath))
         }
         refresh()
     }
     // ---- reinstall / repair (issue #10) -------------------------------------
     func reinstallMenu() {
         guard let wine = wineBin() else {
-            alertUser("Wine isn't installed yet. Install it first (top row)."); return
+            alertUser(L("Wine isn't installed yet. Install it first (top row).")); return
         }
         guard savedSAIPath() != nil else { chooseSAI(); return }
         _ = wine
-        let c = osa("button returned of (display dialog \(osaQuote("How much do you want to reinstall?\n\n• Repair: copy SAI and the pressure bridge back into the existing Wine prefix. Keeps your license and Wine settings. Try this first.\n\n• Full rebuild: delete \(( appPrefix as NSString).abbreviatingWithTildeInPath) entirely and build it from scratch. Use this if the prefix is damaged. Your license is saved and put back automatically.")) buttons {\"Cancel\", \"Full rebuild…\", \"Repair\"} default button \"Repair\" with icon caution)")
-        switch c {
-        case "Repair":       doReinstall(mode: .repair)
-        case "Full rebuild…":
-            let ok = osa("button returned of (display dialog \(osaQuote("Delete and rebuild \(( appPrefix as NSString).abbreviatingWithTildeInPath)?\n\nEverything in that folder is removed, including anything you put there by hand. SAI is copied in again from your source folder, and your saved license is restored.")) buttons {\"Cancel\", \"Rebuild\"} default button \"Cancel\" with icon caution)")
-            if ok == "Rebuild" { doReinstall(mode: .rebuild) }
-        default: break
+        let prefix = (appPrefix as NSString).abbreviatingWithTildeInPath
+        let c = osa(dialogScript(L("How much do you want to reinstall?\n\n• Repair: copy SAI and the pressure bridge back into the existing Wine prefix. Keeps your license and Wine settings. Try this first.\n\n• Full rebuild: delete %@ entirely and build it from scratch. Use this if the prefix is damaged. Your license is saved and put back automatically.", prefix),
+                                 buttons: [L("Cancel"), L("Full rebuild…"), L("Repair")], default: L("Repair"),
+                                 cancel: L("Cancel"), icon: "caution"))
+        if c == L("Repair") { doReinstall(mode: .repair) }
+        if c == L("Full rebuild…") {
+            let ok = osa(dialogScript(L("Delete and rebuild %@?\n\nEverything in that folder is removed, including anything you put there by hand. SAI is copied in again from your source folder, and your saved license is restored.", prefix),
+                                      buttons: [L("Cancel"), L("Rebuild")], default: L("Cancel"), cancel: L("Cancel"), icon: "caution"))
+            if ok == L("Rebuild") { doReinstall(mode: .rebuild) }
         }
     }
     // ONE button: a true factory reset. Wipes the prefix, FORGETS every
@@ -310,10 +307,13 @@ extension SetupController {
     @objc func installFromScratch() {
         let hadWine = wineBin() != nil
         let ours = wineInstalledByUs()
-        var bullets = "• delete \(( appPrefix as NSString).abbreviatingWithTildeInPath) (the whole Wine prefix)\n• forget your saved SAI folder\n• forget which build was installed"
-        bullets += "\n• KEEP your saved license, and put it back afterwards"
-        let c = osa("button returned of (display dialog \(osaQuote("Reset everything and start over?\n\nThis will:\n\n\(bullets)\n\nThen it asks you to pick your SAI folder again and rebuilds from scratch. Takes about a minute.")) buttons {\"Cancel\", \"Reset everything\"} default button \"Cancel\" with icon caution)")
-        guard c == "Reset everything" else { return }
+        let c = osa(dialogScript(L("Reset everything and start over?\n\nThis will:\n\n"
+                                   + "• delete %@ (the whole Wine prefix)\n• forget your saved SAI folder\n• forget which build was installed\n"
+                                   + "• KEEP your saved license, and put it back afterwards\n\n"
+                                   + "Then it asks you to pick your SAI folder again and rebuilds from scratch. Takes about a minute.",
+                                   (appPrefix as NSString).abbreviatingWithTildeInPath),
+                                 buttons: [L("Cancel"), L("Reset everything")], default: L("Cancel"), cancel: L("Cancel"), icon: "caution"))
+        guard c == L("Reset everything") else { return }
 
         // Wine is shared with any other Windows app you run, so never remove it
         // silently. If WE installed it for SAI we say so and default to removing;
@@ -321,11 +321,11 @@ extension SetupController {
         var removeWine = false
         if hadWine {
             let q = ours
-                ? "Also remove Wine?\n\nThis app installed Wine Staging for SAI, so removing it should be safe. It goes to the Trash and you can reinstall it from this window anytime."
-                : "Also remove Wine?\n\nWine Staging was not installed by this app; you may be using it for other Windows programs. Keeping it is the safe choice."
-            let def = ours ? "Move Wine to Trash" : "Keep Wine"
-            let w = osa("button returned of (display dialog \(osaQuote(q)) buttons {\"Keep Wine\", \"Move Wine to Trash\"} default button \(osaQuote(def)) with icon caution)")
-            removeWine = (w == "Move Wine to Trash")
+                ? L("Also remove Wine?\n\nThis app installed Wine Staging for SAI, so removing it should be safe. It goes to the Trash and you can reinstall it from this window anytime.")
+                : L("Also remove Wine?\n\nWine Staging was not installed by this app; you may be using it for other Windows programs. Keeping it is the safe choice.")
+            let def = ours ? L("Move Wine to Trash") : L("Keep Wine")
+            let w = osa(dialogScript(q, buttons: [L("Keep Wine"), L("Move Wine to Trash")], default: def, icon: "caution"))
+            removeWine = (w == L("Move Wine to Trash"))
         }
 
         // --- wipe -------------------------------------------------------------
@@ -339,13 +339,13 @@ extension SetupController {
         refresh()
 
         if removeWine || wineBin() == nil {
-            alertUser("Reset done. Everything was removed.\n\nInstall Wine again from this window, then pick your SAI folder and Launch. Your license is saved and will be restored automatically.")
+            alertUser(L("Reset done. Everything was removed.\n\nInstall Wine again from this window, then pick your SAI folder and Launch. Your license is saved and will be restored automatically."))
             return
         }
         // --- rebuild ----------------------------------------------------------
         chooseSAI()                                   // forgotten on purpose: ask again
         guard savedSAIPath() != nil else {
-            alertUser("Reset done. Choose your SAI folder in this window whenever you're ready. Your license is saved and will be restored.")
+            alertUser(L("Reset done. Choose your SAI folder in this window whenever you're ready. Your license is saved and will be restored."))
             return
         }
         doReinstall(mode: .rebuild)
@@ -377,7 +377,7 @@ extension SetupController {
     func setupFinished(_ ok: Bool) {
         setupTimer?.invalidate(); setupTimer = nil
         wineBar.value = ok ? 1 : 0
-        wineLabel.stringValue = ok ? "Done ✅" : "Setup failed."
+        wineLabel.stringValue = ok ? L("Done ✅") : L("Setup failed.")
         DispatchQueue.main.asyncAfter(deadline: .now() + (ok ? 2 : 4)) { [weak self] in
             self?.wineRow.isHidden = true; self?.applyLayout()
         }
@@ -400,7 +400,7 @@ extension SetupController {
         wineChoosing = true
         wineRow.isHidden = false
         wineBar.value = 0
-        showWineProgress("Finding the right Wine…", fraction: nil)
+        showWineProgress(L("Finding the right Wine…"), fraction: nil)
         DispatchQueue.global(qos: .userInitiated).async {
             let t = wineInstallTarget()
             DispatchQueue.main.async {
@@ -412,7 +412,7 @@ extension SetupController {
                     }
                     self?.refreshWineSection()
                 }
-                self.installWineInApp(url: t.url, name: "Wine Staging \(t.version.text)")
+                self.installWineInApp(url: t.url, name: "Wine Staging \(t.version.text)")   // en-only: a name
             }
         }
     }
@@ -433,7 +433,7 @@ extension SetupController {
         markWineInstalledByUs()
         wineRow.isHidden = false
         wineBar.value = 0
-        showWineProgress("Starting…", fraction: 0)
+        showWineProgress(L("Starting…"), fraction: 0)
 
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/bash")
@@ -470,9 +470,9 @@ extension SetupController {
                 // when the new one did not arrive (WineUI.confirmAndInstall).
                 // Decided after `ok`, which is about the NEW Wine.
                 let restored = ok ? self.forgetTrashedWine() : self.putBackTrashedWine()
-                self.wineLabel.stringValue = ok ? "Wine installed ✅"
-                    : restored ? "Wine update failed. Your previous Wine is back."
-                    : "Wine install failed. See the message for what to do."
+                self.wineLabel.stringValue = ok ? L("Wine installed ✅")
+                    : restored ? L("Wine update failed. Your previous Wine is back.")
+                    : L("Wine install failed. See the message for what to do.")
                 self.wineInstallName = nil
                 if !ok { self.endWineProgress(); self.refreshWineSection() }
                 if ok { self.afterWineInstall?() }
@@ -513,8 +513,8 @@ extension SetupController {
                                                                  previousWineRestored: restored)
                     NSApp.activate(ignoringOtherApps: true)
                     let c = osa(WineStatusCore.failureDialogScript(text: text, gone: kind == .gone))
-                    if c == "Open releases page" { NSWorkspace.shared.open(URL(string: WineStatusCore.releasesPage)!) }
-                    if c == "Try in Terminal" { installWineViaTerminal() }
+                    if c == L("Open releases page") { NSWorkspace.shared.open(URL(string: WineStatusCore.releasesPage)!) }
+                    if c == L("Try in Terminal") { installWineViaTerminal() }
                 }
                 // Last, after the dialog: automatic setup carries on or stops here.
                 self.finishWineInstall(ok)
@@ -550,7 +550,7 @@ extension SetupController {
         DispatchQueue.global().async { self.autoSteps() }
     }
     func step(_ n: Int, _ msg: String) {
-        DispatchQueue.main.async { self.subtitle.stringValue = "Step \(n)/5: \(msg)" }
+        DispatchQueue.main.async { self.subtitle.stringValue = L("Step %d/5: %@", n, msg) }
     }
     /// Run a main-thread UI call from the background and wait for its result.
     func onMain<T>(_ work: @escaping () -> T) -> T {
@@ -564,9 +564,10 @@ extension SetupController {
 
         // 1 — Wine
         if wineBin() == nil {
-            step(1, "installing Wine…")
-            let go = onMain { osa("button returned of (display dialog \"Automatic setup will now install Wine.\n\nIt's a download of about 250 MB. Its progress shows on the Wine row, and setup carries on by itself when it's done.\" buttons {\"Cancel\", \"Install Wine\"} default button \"Install Wine\" with icon note)") }
-            guard go == "Install Wine" else { return }
+            step(1, L("installing Wine…"))
+            let go = onMain { osa(dialogScript(L("Automatic setup will now install Wine.\n\nIt's a download of about 250 MB. Its progress shows on the Wine row, and setup carries on by itself when it's done."),
+                                               buttons: [L("Cancel"), L("Install Wine")], default: L("Install Wine"), cancel: L("Cancel"))) }
+            guard go == L("Install Wine") else { return }
             // THE TRAP: this used to start install-wine.sh in Terminal and then
             // look for Wine every 2 s for up to 20 minutes. When the download
             // failed in seconds (Gcenx renamed its files on 2026-11-30), or
@@ -585,7 +586,7 @@ extension SetupController {
             done.wait()
             guard installed, wineBin() != nil else {
                 wlog("auto setup: stopped, Wine did not install")
-                step(1, "stopped: Wine is not installed")
+                step(1, L("stopped: Wine is not installed"))
                 return
             }
         }
@@ -600,16 +601,17 @@ extension SetupController {
 
         // 2 — SAI source folder
         if savedSAIPath() == nil {
-            step(2, "finding your SAI folder…")
+            step(2, L("finding your SAI folder…"))
             let found = onMain { self.findSAIFolders() }
             if found.count == 1 {
-                let c = onMain { osa("button returned of (display dialog \(osaQuote("Found SAI here:\n\n\((found[0] as NSString).abbreviatingWithTildeInPath)\n\nUse this folder?")) buttons {\"Choose another…\", \"Use this folder\"} default button \"Use this folder\" with icon note)") }
-                if c == "Use this folder" { onMain { saveSAIPath(found[0]) } } else { onMain { self.chooseSAI() } }
+                let c = onMain { osa(dialogScript(L("Found SAI here:\n\n%@\n\nUse this folder?", (found[0] as NSString).abbreviatingWithTildeInPath),
+                                                  buttons: [L("Choose another…"), L("Use this folder")], default: L("Use this folder"))) }
+                if c == L("Use this folder") { onMain { saveSAIPath(found[0]) } } else { onMain { self.chooseSAI() } }
             } else {
                 onMain { self.chooseSAI() }
             }
             guard savedSAIPath() != nil else {
-                onMain { alertUser("Automatic setup stopped: no SAI folder chosen.\n\nRun it again whenever you're ready. It resumes from here.") }
+                onMain { alertUser(L("Automatic setup stopped: no SAI folder chosen.\n\nRun it again whenever you're ready. It resumes from here.")) }
                 return
             }
         }
@@ -617,28 +619,29 @@ extension SetupController {
 
         // 3 — build the prefix
         if !saiInstalledInPrefix() || prefixIsStale() {
-            step(3, "building the Wine prefix and copying SAI… (about a minute)")
+            step(3, L("building the Wine prefix and copying SAI… (about a minute)"))
             // performSetup has already said why, in its own words (the folder is
             // gone, no sai2.exe, Wine does not start, no disk space). A second
             // dialog saying "check the SAI folder" was wrong for most of those.
             guard performSetup(src, wine, mode: .ensure, quiet: true) else {
                 wlog("auto setup: stopped, the Wine prefix was not built")
-                step(3, "stopped: see the message for why")
+                step(3, L("stopped: see the message for why"))
                 return
             }
         }
 
         // 4 — licence
         if installedLicenseName() == nil {
-            step(4, "installing your license…")
-            let c = onMain { osa("button returned of (display dialog \"Do you have your SAI license file (.slc)?\n\nSAI runs and draws without it, but can't save. Licenses come from SYSTEMAX; this project is not affiliated with them and cannot provide one.\" buttons {\"Skip for now\", \"Open official site\", \"I have my .slc\"} default button \"I have my .slc\" with icon note)") }
-            if c == "Open official site" { onMain { self.openOfficialSAISite() } }
-            else if c == "I have my .slc" { onMain { self.chooseLicense() } }
+            step(4, L("installing your license…"))
+            let c = onMain { osa(dialogScript(L("Do you have your SAI license file (.slc)?\n\nSAI runs and draws without it, but can't save. Licenses come from SYSTEMAX; this project is not affiliated with them and cannot provide one."),
+                                              buttons: [L("Skip for now"), L("Open official site"), L("I have my .slc")], default: L("I have my .slc"))) }
+            if c == L("Open official site") { onMain { self.openOfficialSAISite() } }
+            else if c == L("I have my .slc") { onMain { self.chooseLicense() } }
         }
 
         // 5 — permission
         if !inputMonitoringGranted() {
-            step(5, "granting Input Monitoring…")
+            step(5, L("granting Input Monitoring…"))
             onMain { self.grantInputMonitoring() }
             var waited = 0
             while !inputMonitoringGranted() && waited < 180 {
@@ -649,11 +652,12 @@ extension SetupController {
         // done
         let ok = wineBin() != nil && saiInstalledInPrefix() && inputMonitoringGranted()
         DispatchQueue.main.async {
-            self.subtitle.stringValue = ok ? "All set. Click Launch." : "Almost there. Finish the red items below."
-            let lic = installedLicenseName() == nil ? "\n\nNo license installed yet. SAI will run but can't save." : ""
+            self.subtitle.stringValue = ok ? L("All set. Click Launch.") : L("Almost there. Finish the red items below.")
+            let lic = installedLicenseName() == nil ? "\n\n" + L("No license installed yet. SAI will run but can't save.") : ""
             alertUser(ok
-                ? "Setup complete.\n\nSAI is installed in \((prefixSAIDir as NSString).abbreviatingWithTildeInPath).\(lic)\n\nClick \"Launch SAI with Pressure\", then in SAI turn on Others → Options → Pen Tablet → Use WinTab API and restart SAI."
-                : "Automatic setup finished what it could. The remaining red items in the window need you.\(lic)")
+                ? L("Setup complete.\n\nSAI is installed in %@.", (prefixSAIDir as NSString).abbreviatingWithTildeInPath) + lic + "\n\n"
+                  + L("Click \"Launch SAI with Pressure\", then in SAI turn on Others → Options → Pen Tablet → Use WinTab API and restart SAI.")
+                : L("Automatic setup finished what it could. The remaining red items in the window need you.") + lic)
         }
     }
     // Remove everything this project created, and NOTHING the user brought.
@@ -693,35 +697,41 @@ extension SetupController {
         let src = savedSAIPath()
         let srcExists = src.map { fm.fileExists(atPath: "\($0)/sai2.exe") } ?? false
         let keptLine = srcExists
-            ? "\n\nKEPT (yours, never touched):\n• \((src! as NSString).abbreviatingWithTildeInPath)"
-            : "\n\nYour own SAI folder is never touched."
-        let c = osa("button returned of (display dialog \(osaQuote("Remove Pen's installation?\n\nWILL BE DELETED:\n• \(( appPrefix as NSString).abbreviatingWithTildeInPath) (Wine prefix + the SAI copy inside it)\n• saved settings: chosen folder, dev mode, recordings\(keptLine)")) buttons {\"Cancel\", \"Remove\"} default button \"Cancel\" with icon caution)")
-        guard c == "Remove" else { return }
+            ? "\n\n" + L("KEPT (yours, never touched):\n• %@", (src! as NSString).abbreviatingWithTildeInPath)
+            : "\n\n" + L("Your own SAI folder is never touched.")
+        let c = osa(dialogScript(L("Remove Pen's installation?\n\nWILL BE DELETED:\n• %@ (Wine prefix + the SAI copy inside it)\n• saved settings: chosen folder, dev mode, recordings",
+                                   (appPrefix as NSString).abbreviatingWithTildeInPath) + keptLine,
+                                 buttons: [L("Cancel"), L("Remove")], default: L("Cancel"), cancel: L("Cancel"), icon: "caution"))
+        guard c == L("Remove") else { return }
 
         // The licence is the one thing we cannot recreate — ask before dropping it.
         var keepLicense = true
         if !slcFiles(in: licenseStashDir()).isEmpty {
-            let l = osa("button returned of (display dialog \(osaQuote("Keep your saved license copy?\n\nWe hold a copy of \(slcFiles(in: licenseStashDir()).map(maskedLicenseName).joined(separator: ", ")) so a future reinstall can restore it. Your ORIGINAL .slc file wherever you downloaded it is never touched either way.")) buttons {\"Delete it too\", \"Keep license\"} default button \"Keep license\" with icon note)")
-            keepLicense = (l != "Delete it too")
+            let l = osa(dialogScript(L("Keep your saved license copy?\n\nWe hold a copy of %@ so a future reinstall can restore it. Your ORIGINAL .slc file wherever you downloaded it is never touched either way.",
+                                       slcFiles(in: licenseStashDir()).map(maskedLicenseName).joined(separator: ", ")),
+                                     buttons: [L("Delete it too"), L("Keep license")], default: L("Keep license")))
+            keepLicense = (l != L("Delete it too"))
         }
 
         var removeWine = false
         if wineBin() != nil {
             let ours = wineInstalledByUs()
             let q = ours
-                ? "Also remove Wine?\n\nThis app installed Wine Staging for SAI, so removing it should be safe."
-                : "Also remove Wine?\n\nWine Staging was not installed by this app; you may use it for other Windows programs. Keeping it is the safe choice."
-            let def = ours ? "Move Wine to Trash" : "Keep Wine"
-            removeWine = (osa("button returned of (display dialog \(osaQuote(q)) buttons {\"Keep Wine\", \"Move Wine to Trash\"} default button \(osaQuote(def)) with icon caution)") == "Move Wine to Trash")
+                ? L("Also remove Wine?\n\nThis app installed Wine Staging for SAI, so removing it should be safe.")
+                : L("Also remove Wine?\n\nWine Staging was not installed by this app; you may use it for other Windows programs. Keeping it is the safe choice.")
+            let def = ours ? L("Move Wine to Trash") : L("Keep Wine")
+            removeWine = (osa(dialogScript(q, buttons: [L("Keep Wine"), L("Move Wine to Trash")], default: def, icon: "caution"))
+                          == L("Move Wine to Trash"))
         }
 
         performUninstall(keepLicense: keepLicense, removeWine: removeWine)
         devMode = false
         refresh()
         let licNote = keepLicense && !slcFiles(in: licenseStashDir()).isEmpty
-            ? "\n\nYour license copy was kept and will be restored on the next install."
+            ? "\n\n" + L("Your license copy was kept and will be restored on the next install.")
             : ""
-        alertUser("Removed.\(licNote)\n\nThis app itself is still here. Quit it and drag it to the Trash if you're done, or pick your SAI folder again to reinstall.")
+        alertUser(L("Removed.") + licNote + "\n\n"
+                  + L("This app itself is still here. Quit it and drag it to the Trash if you're done, or pick your SAI folder again to reinstall."))
     }
     /// Did THIS app install Wine? Set when the user takes our "Install Wine"
     /// path, so a reset can tell "installed for SAI" from "the user's own Wine".
@@ -758,7 +768,7 @@ extension SetupController {
 
     @objc func repairBridge() {
         guard let wine = wineBin() else {
-            alertUser("Install Wine first. The bridge lives inside the Wine prefix."); return
+            alertUser(L("Install Wine first. The bridge lives inside the Wine prefix.")); return
         }
         guard !bridgeRepairing else { return }      // a second press while the first is at work
         bridgeRepairing = true
@@ -814,11 +824,36 @@ extension SetupController {
         if FileManager.default.fileExists(atPath: app) {
             do { try FileManager.default.trashItem(at: URL(fileURLWithPath: app), resultingItemURL: nil) }
             catch {
-                alertUser("Couldn't move the current Wine to the Trash:\n\n\(error.localizedDescription)")
+                alertUser(L("Couldn't move the current Wine to the Trash:\n\n%@", error.localizedDescription))
                 return
             }
         }
         installWineInApp()
+    }
+
+    /// Advanced › General › Pen's language. Stored at once; the window changes at
+    /// the next launch (Localize.choose), so Pen offers to restart, but only
+    /// when the language shown would really change, and never while SAI is
+    /// open: SAI gets its pressure from Pen, and quitting Pen leaves SAI
+    /// drawing without it (stopChildrenBeforeExit).
+    @objc func languageChosen() {
+        let all = AppLanguage.allCases
+        let i = languagePopup.indexOfSelectedItem
+        guard all.indices.contains(i) else { return }
+        let before = Localize.shows(Localize.choice, macLanguages: Localize.macLanguages)
+        Localize.choose(all[i])
+        let after = Localize.shows(all[i], macLanguages: Localize.macLanguages)
+        wlog("language: \(all[i].rawValue), shows \(after) (was \(before))")
+        guard after != before else { return }
+        if saiProcessRunning() {
+            alertUser(L("Pen shows the new language the next time it opens.\n\n"
+                + "SAI is open and gets its pen pressure from Pen, so Pen does not restart now."))
+            return
+        }
+        let c = osa(dialogScript(L("Pen shows the new language after it restarts."),
+                                 buttons: [L("Later"), L("Restart Pen")], default: L("Restart Pen"), cancel: L("Later")))
+        guard c == L("Restart Pen") else { return }
+        endRecordingAndExit(relaunch: true)
     }
 
     @objc func autoUpdateToggled() {
@@ -834,7 +869,7 @@ extension SetupController {
     func doReinstall(mode: SetupMode) {
         guard let wine = wineBin(), let src = savedSAIPath() else { refresh(); return }
         let wasRunning = running
-        subtitle.stringValue = mode == .rebuild ? "Rebuilding the Wine prefix…" : "Reinstalling SAI…"
+        subtitle.stringValue = mode == .rebuild ? L("Rebuilding the Wine prefix…") : L("Reinstalling SAI…")
         launchBtn.isEnabled = false
         // wineboot + a full copy takes ~a minute; off the main thread so the
         // window keeps drawing instead of beachballing.
@@ -851,13 +886,13 @@ extension SetupController {
                 self.running = wasRunning
                 self.refresh()
                 if ok {
-                    let lic = installedLicenseName().map { "\n\nLicense in place: \(maskedLicenseName($0))" }
-                        ?? "\n\nNo license found. Use Install… on the license row if you need to save."
-                    alertUser("Done. SAI is installed in:\n\n\(( prefixSAIDir as NSString).abbreviatingWithTildeInPath)\(lic)")
+                    let lic = installedLicenseName().map { "\n\n" + L("License in place: %@", maskedLicenseName($0)) }
+                        ?? "\n\n" + L("No license found. Use Install… on the license row if you need to save.")
+                    alertUser(L("Done. SAI is installed in:\n\n%@", (prefixSAIDir as NSString).abbreviatingWithTildeInPath) + lic)
                 } else {
                     // performSetup has said why in a dialog; this line stays.
-                    self.subtitle.stringValue = g_wineStart.problem(for: wine).map(WineStartCore.rowLine)
-                        ?? "Reinstall failed. Check the SAI source folder."
+                    self.subtitle.stringValue = g_wineStart.problem(for: wine).map { WineStartCore.rowLine($0) }
+                        ?? L("Reinstall failed. Check the SAI source folder.")
                 }
             }
         }
@@ -869,16 +904,17 @@ extension SetupController {
     func uninstallWine() {
         let path = "/Applications/Wine Staging.app"
         guard FileManager.default.fileExists(atPath: path) else {
-            alertUser("Wine Staging isn't in /Applications, so there's nothing to uninstall.")
+            alertUser(L("Wine Staging isn't in /Applications, so there's nothing to uninstall."))
             refresh(); return
         }
-        let choice = osa("button returned of (display dialog \"Move 'Wine Staging.app' to the Trash?\n\nThis removes the Wine runtime. Your SAI setup and license (in ~/SAI2-pressure) are kept, and you can reinstall Wine anytime from this window.\" buttons {\"Cancel\", \"Move to Trash\"} default button \"Cancel\" with icon caution)")
-        guard choice == "Move to Trash" else { refresh(); return }
+        let choice = osa(dialogScript(L("Move 'Wine Staging.app' to the Trash?\n\nThis removes the Wine runtime. Your SAI setup and license (in ~/SAI2-pressure) are kept, and you can reinstall Wine anytime from this window."),
+                                      buttons: [L("Cancel"), L("Move to Trash")], default: L("Cancel"), cancel: L("Cancel"), icon: "caution"))
+        guard choice == L("Move to Trash") else { refresh(); return }
         do {
             try FileManager.default.trashItem(at: URL(fileURLWithPath: path), resultingItemURL: nil)
-            alertUser("Wine was moved to the Trash. Reopen this window's Install Wine option whenever you want it back.")
+            alertUser(L("Wine was moved to the Trash. Reopen this window's Install Wine option whenever you want it back."))
         } catch {
-            alertUser("Couldn't remove Wine automatically. Drag 'Wine Staging.app' from /Applications to the Trash yourself.\n\n(\(error.localizedDescription))")
+            alertUser(L("Couldn't remove Wine automatically. Drag 'Wine Staging.app' from /Applications to the Trash yourself.\n\n(%@)", error.localizedDescription))
         }
         refresh()
     }
@@ -891,10 +927,20 @@ extension SetupController {
         // name and its own row in Input Monitoring, and pointing at the
         // release's row sent someone round in circles. The names come quoted,
         // so the text goes through osaQuote rather than into the script as is.
-        let text = "Couldn't read the tablet yet.\n\nIn System Settings → Privacy & Security → Input Monitoring, turn ON \(ourAppNames()), then reopen this app."
-        _ = osa("display dialog \(osaQuote(text)) buttons {\"Reopen now\"} default button \"Reopen now\" with icon caution")
+        let text = L("Couldn't read the tablet yet.\n\nIn System Settings → Privacy & Security → Input Monitoring, turn ON %@, then reopen this app.", ourAppNames())
+        _ = osa(dialogScript(text, buttons: [L("Reopen now")], default: L("Reopen now"), icon: "caution"))
         // An SAI window left open from before starts the live encoder (see
         // refresh()), so there can be one running even here.
         endRecordingAndExit(relaunch: true)
+    }
+}
+
+/// The Language menu: each language in its own words, so it can be found
+/// whatever the window is in. Only "Same as the Mac" is translated.
+func languageMenuTitle(_ c: AppLanguage) -> String {
+    switch c {
+    case .system: return L("Same as the Mac")
+    case .en:     return "English"   // en-only: its own name
+    case .ja:     return "日本語"     // en-only: its own name
     }
 }

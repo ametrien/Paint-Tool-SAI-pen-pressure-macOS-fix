@@ -94,6 +94,10 @@ chmod +x "$APP/Contents/Resources/sai-timelapse-encoder"
 # made. tools/make-icon.swift draws it again; the picture it draws from is not
 # in the repository (Flaticon's licence), so the build does not redraw it.
 cp "$REPO/icon/AppIcon.icns"        "$APP/Contents/Resources/AppIcon.icns"
+# The app's text in English and Japanese (Localize.swift). en.lproj, and the
+# two Info.plist keys below, each tell macOS the app has English: with none
+# of the three, every Mac got Japanese (tests/app-language-check.sh).
+for lproj in "$REPO"/wacom-helper/*.lproj; do cp -R "$lproj" "$APP/Contents/Resources/"; done
 
 # Finder's icons and the space bar preview for .sai2 files (quicklook/): two
 # Quick Look extensions in Contents/PlugIns. macOS picks them up from the app
@@ -165,6 +169,11 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleExecutable</key><string>SAIPenPressure</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
+  <!-- English and Japanese (wacom-helper/*.lproj, Localize.swift): macOS
+       picks one from the Mac's languages, and lists Pen under Language &
+       Region › Applications so it can have its own. -->
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleLocalizations</key><array><string>en</string><string>ja</string></array>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSHumanReadableCopyright</key>

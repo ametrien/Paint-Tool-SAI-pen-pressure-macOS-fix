@@ -54,7 +54,7 @@ func isOurReleaseURL(_ raw: String, slug: String) -> Bool {
 func verifyUpdate(_ pkg: UpdatePackage, currentVersion: String,
                   isNewer: (String, String) -> Bool) -> String? {
     guard isNewer(pkg.version, currentVersion) else {
-        return "that download is \(pkg.version), which is not newer than \(currentVersion)"
+        return L("that download is %@, which is not newer than %@", pkg.version, currentVersion)
     }
     return nil
 }
@@ -132,11 +132,11 @@ func updateRetryDelay(afterAttempt attempt: Int, status: Int?,
 /// Why it did not work, for a person. Ends without a full stop: callers put it
 /// into their own sentence.
 func updateFailureText(status: Int?) -> String {
-    guard let s = status else { return "no answer from GitHub. Check your internet connection" }
-    if (200..<300).contains(s) { return "GitHub's answer could not be read" }
-    if s == 403 || s == 429 { return "GitHub asks to wait a little before trying again (error \(s))" }
-    if (500..<600).contains(s) { return "GitHub is having trouble right now (error \(s))" }
-    return "GitHub answered with error \(s)"
+    guard let s = status else { return L("no answer from GitHub. Check your internet connection") }
+    if (200..<300).contains(s) { return L("GitHub's answer could not be read") }
+    if s == 403 || s == 429 { return L("GitHub asks to wait a little before trying again (error %d)", s) }
+    if (500..<600).contains(s) { return L("GitHub is having trouble right now (error %d)", s) }
+    return L("GitHub answered with error %d", s)
 }
 
 /// How the Input Monitoring instructions name this copy of the app, quoted.
@@ -152,7 +152,7 @@ func appNamesForInstructions(bundleName: String?, bundlePath: String) -> String 
     let file = (bundlePath as NSString).lastPathComponent
     // Run from the command line there is no .app, and the binary's own name
     // ("wacom-pressure-helper") is not something to look for in a list.
-    guard file.hasSuffix(".app") else { return "\"\(inBundle)\"" }
+    guard file.hasSuffix(".app") else { return L("\"%@\"", inBundle) }
     let onDisk = (file as NSString).deletingPathExtension
-    return onDisk == inBundle ? "\"\(inBundle)\"" : "\"\(inBundle)\" or \"\(onDisk)\""
+    return onDisk == inBundle ? L("\"%@\"", inBundle) : L("\"%@\" or \"%@\"", inBundle, onDisk)
 }

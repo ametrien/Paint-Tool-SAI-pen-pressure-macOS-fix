@@ -107,13 +107,13 @@ extension SetupController {
         tab.spacing = 10
         tab.edgeInsets = NSEdgeInsets(top: 18, left: 24, bottom: 18, right: 24)
 
-        let title = lbl("Statistics", 18, bold: true)
+        let title = lbl(L("Statistics"), 18, bold: true)
         statsPeriodSwitch = NSSegmentedControl(labels: StatsPeriod.allCases.map { $0.title }, trackingMode: .selectOne,
                                                target: self, action: #selector(statsPeriodChanged))
         let savedPeriod = UserDefaults.standard.object(forKey: statsPeriodKey) as? Int
         statsPeriodSwitch.selectedSegment = (StatsPeriod(rawValue: savedPeriod ?? -1) ?? .month).rawValue
-        statsYearBack = statsArrow("chevron.left", "Previous year", #selector(statsYearBackPressed))
-        statsYearForward = statsArrow("chevron.right", "Next year", #selector(statsYearForwardPressed))
+        statsYearBack = statsArrow("chevron.left", L("Previous year"), #selector(statsYearBackPressed))
+        statsYearForward = statsArrow("chevron.right", L("Next year"), #selector(statsYearForwardPressed))
         statsYearLabel = lbl("", 13)
         statsYearLabel.font = .monospacedDigitSystemFont(ofSize: 13, weight: .semibold)
         statsYearBox = NSStackView(views: [statsYearBack, statsYearLabel, statsYearForward])
@@ -134,9 +134,9 @@ extension SetupController {
         ])
         // The two sentences that were under the title and at the bottom are
         // behind an ⓘ beside the title, as on the other tabs (CardViews.swift).
-        statsInfo = InfoButton("Statistics",
-            "Counted while SAI is in front, whether or not you record.\n\n"
-            + "Short pauses count as drawing. A pause over a minute is a break.")
+        statsInfo = InfoButton(L("Statistics"),
+            L("Counted while SAI is in front, whether or not you record.\n\n"
+            + "Short pauses count as drawing. A pause over a minute is a break."))
         statsInfo.translatesAutoresizingMaskIntoConstraints = false
         head.addSubview(statsInfo)
         NSLayoutConstraint.activate([
@@ -159,7 +159,7 @@ extension SetupController {
         // Four tiles across: 117 pt each, which is what cardTimeParts is cut for.
         let gap: CGFloat = 10
         let tileW = (rowWidth - 3 * gap) / 4
-        statsTiles = ["Total", "Days drawn", "Average day", "Streak"].map { StatCardView(title: $0) }
+        statsTiles = [L("Total"), L("Days drawn"), L("Average day"), L("Streak")].map { StatCardView(title: $0) }
         let tiles = NSStackView(views: statsTiles)
         tiles.orientation = .horizontal
         tiles.spacing = gap
@@ -182,14 +182,14 @@ extension SetupController {
 
         // All time, in a card of its own: the total and the best day on two
         // lines, so neither is cut short, and Export beside them.
-        let allCard = CardView("All time", width: rowWidth)
+        let allCard = CardView(L("All time"), width: rowWidth)
         statsFooter = lbl("", 12)
         statsFooter.usesSingleLineMode = false
         statsFooter.lineBreakMode = .byWordWrapping
         statsFooter.maximumNumberOfLines = 2
         statsFooter.preferredMaxLayoutWidth = allCard.innerWidth - 120
         statsFooter.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        statsExportButton = NSButton(title: "Export CSV…", target: self, action: #selector(exportStatsCSV))
+        statsExportButton = NSButton(title: L("Export CSV…"), target: self, action: #selector(exportStatsCSV))
         statsExportButton.bezelStyle = .rounded
         statsExportButton.controlSize = .small
         let spacer = NSView()
@@ -234,7 +234,7 @@ extension SetupController {
     /// Every counted day, one row each, for a spreadsheet.
     @objc func exportStatsCSV() {
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = "Drawing statistics.csv"
+        panel.nameFieldStringValue = L("Drawing statistics.csv")
         panel.allowedContentTypes = [.commaSeparatedText]
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
@@ -242,7 +242,7 @@ extension SetupController {
             try StatsCore.csv(g_stats.days).write(to: url, atomically: true, encoding: .utf8)
         } catch {
             let a = NSAlert()
-            a.messageText = "Could not save the file"
+            a.messageText = L("Could not save the file")
             a.informativeText = error.localizedDescription
             a.runModal()
         }
@@ -272,9 +272,9 @@ extension SetupController {
 
         let sum = StatsCore.summary(days, range: range)
         let t = statsTiles
-        t[0].title = !onCalendar ? "Total" : statsYear == years.upperBound ? "This year" : String(statsYear)
+        t[0].title = !onCalendar ? L("Total") : statsYear == years.upperBound ? L("This year") : String(statsYear)
         t[0].setValue(StatsCore.cardTimeParts(sum.total.activeSeconds))
-        t[0].detail = sum.total.strokes == 0 ? "No strokes yet" : StatsCore.strokes(sum.total.strokes)
+        t[0].detail = sum.total.strokes == 0 ? L("No strokes yet") : StatsCore.strokes(sum.total.strokes)
         t[1].setValue(StatsCore.daysDrawnParts(sum))
         t[1].detail = StatsCore.daysDrawnDetail(sum)
         t[2].setValue(StatsCore.cardTimeParts(sum.averageDay))
@@ -314,13 +314,13 @@ extension SetupController {
 
         let all = StatsCore.total(Array(days.values))
         if all.strokes == 0 {
-            statsFooter.stringValue = "Nothing counted yet. Draw in SAI and it shows up here."
+            statsFooter.stringValue = L("Nothing counted yet. Draw in SAI and it shows up here.")
         } else {
             // "All time" is the card's heading, so the line starts with the number.
             var text = StatsCore.duration(all.activeSeconds)
-            if let first = StatsCore.firstCountedKey(days).flatMap(short) { text += " since \(first)" }
+            if let first = StatsCore.firstCountedKey(days).flatMap(short) { text = L("%@ since %@", text, first) }
             if let best = StatsCore.bestDay(days), let d = short(best.key) {
-                text += "\nBest day: \(d), \(StatsCore.duration(best.stats.activeSeconds))"
+                text += "\n" + L("Best day: %@, %@", d, StatsCore.duration(best.stats.activeSeconds))
             }
             statsFooter.stringValue = text
         }

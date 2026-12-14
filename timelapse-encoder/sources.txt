@@ -4,5 +4,7 @@
 # fingerprint and the identity ladder must be one definition, not two.
 timelapse-encoder/EncoderCore.swift
 timelapse-encoder/LibraryCore.swift
+# LibraryCore words the Videos tab, so it needs L() (Foundation only).
+wacom-helper/Localize.swift
 timelapse-encoder/main.swift
 timelapse-encoder/WatchGuard.swift

@@ -129,20 +129,20 @@ swiftc -o "$WORK/refreshcache-tests" "$REPO/wacom-helper/RefreshCache.swift" "$R
 echo ""
 echo "== Swift core (PenFeelCore.swift) =="
 # The pen feel presets and the three custom profiles the user can save.
-swiftc -o "$WORK/penfeel-tests" "$REPO/wacom-helper/PenFeelCore.swift" "$REPO/tests/PenFeelTests.swift"
+swiftc -o "$WORK/penfeel-tests" "$REPO/wacom-helper/PenFeelCore.swift" "$REPO/wacom-helper/Localize.swift" "$REPO/tests/PenFeelTests.swift"
 "$WORK/penfeel-tests"
 
 echo ""
 echo "== Swift core (LibrarySelection.swift) =="
 # Selecting videos in the Videos tab: click, ⌘-click, Shift-click, and the
 # words the bulk delete uses.
-swiftc -o "$WORK/libsel-tests" "$REPO/wacom-helper/LibrarySelection.swift" "$REPO/tests/LibrarySelectionTests.swift"
+swiftc -o "$WORK/libsel-tests" "$REPO/wacom-helper/LibrarySelection.swift" "$REPO/wacom-helper/Localize.swift" "$REPO/tests/LibrarySelectionTests.swift"
 "$WORK/libsel-tests"
 
 echo ""
 echo "== Swift core (StatsCore.swift) =="
 # Drawing stats: strokes and time per day, the stats file, streaks.
-swiftc -o "$WORK/stats-tests" "$REPO/wacom-helper/StatsCore.swift" "$REPO/tests/StatsTests.swift"
+swiftc -o "$WORK/stats-tests" "$REPO/wacom-helper/StatsCore.swift" "$REPO/wacom-helper/Localize.swift" "$REPO/tests/StatsTests.swift"
 "$WORK/stats-tests"
 # Wiring: the counter must sit in send(), where every sample passes after the
 # pen-up latch (so a bounce is one stroke, not two), and it must never touch the
@@ -173,7 +173,7 @@ echo ""
 echo "== Swift AppKit (PopupMenuSync.swift) =="
 # The pen feel dropdown on a real NSPopUpButton, offscreen (no window, no
 # clicks): a pick made while the 1 s refresh runs must not be dropped.
-swiftc -o "$WORK/popupmenu-tests" "$REPO/wacom-helper/PenFeelCore.swift" \
+swiftc -o "$WORK/popupmenu-tests" "$REPO/wacom-helper/PenFeelCore.swift" "$REPO/wacom-helper/Localize.swift" \
   "$REPO/wacom-helper/PopupMenuSync.swift" "$REPO/tests/PopupMenuTests.swift"
 "$WORK/popupmenu-tests"
 
@@ -181,7 +181,7 @@ echo ""
 echo "== Swift AppKit (StatsViews.swift) =="
 # The Statistics chart card drawn for real, offscreen, at its size in the app:
 # every page and period, long notes and long dates. No text may leave the card.
-swiftc -parse-as-library -o "$WORK/statsview-tests" "$REPO/wacom-helper/StatsCore.swift" \
+swiftc -parse-as-library -o "$WORK/statsview-tests" "$REPO/wacom-helper/StatsCore.swift" "$REPO/wacom-helper/Localize.swift" \
   "$REPO/wacom-helper/StatsViews.swift" "$REPO/tests/StatsViewTests.swift"
 "$WORK/statsview-tests"
 
@@ -190,7 +190,7 @@ echo "== Swift AppKit (CardViews.swift) =="
 # The cards and the ⓘ button the Pen tab is built from, made offscreen: the
 # ⓘ reads its text when clicked, its popover wraps at a fixed width, and a
 # row's ⓘ sits at the card's right edge.
-swiftc -parse-as-library -o "$WORK/cardview-tests" "$REPO/wacom-helper/CardViews.swift" \
+swiftc -parse-as-library -o "$WORK/cardview-tests" "$REPO/wacom-helper/CardViews.swift" "$REPO/wacom-helper/Localize.swift" \
   "$REPO/tests/CardViewTests.swift"
 "$WORK/cardview-tests"
 
@@ -199,7 +199,7 @@ echo "== Swift core (BridgeCheck.swift) =="
 # Is the bridge alive INSIDE SAI? Everything else the app checks is on the mac
 # side, and #29 was a prefix where all of that passed while Wine loaded its own
 # wintab32. The registry parse below is the check that would have caught it.
-swiftc -o "$WORK/bridge-tests" "$REPO/wacom-helper/BridgeCheck.swift" "$REPO/tests/BridgeTests.swift"
+swiftc -o "$WORK/bridge-tests" "$REPO/wacom-helper/BridgeCheck.swift" "$REPO/wacom-helper/Localize.swift" "$REPO/tests/BridgeTests.swift"
 "$WORK/bridge-tests"
 
 echo ""
@@ -211,10 +211,23 @@ swiftc -o "$WORK/osaquote-tests" "$REPO/wacom-helper/OsaQuote.swift" "$REPO/test
 "$WORK/osaquote-tests"
 
 echo ""
+echo "== Pen in Japanese: every text has its Japanese, the choice is kept, every dialog compiles =="
+# The English text is the key (wacom-helper/Localize.swift). The check reads
+# the sources: an L() with no Japanese, a label left out of L(), a key with
+# \(…) in it, a button answer compared with its English. The Swift tests take
+# the table the app ships into the dialogs, through the real osascript, and
+# keep Advanced › General › Pen's language (see both files for the traps).
+python3 "$REPO/tests/localization-check.py"
+swiftc -o "$WORK/localize-tests" "$REPO/wacom-helper/Localize.swift" "$REPO/wacom-helper/OsaQuote.swift" \
+  "$REPO/wacom-helper/SetupAdvice.swift" "$REPO/wacom-helper/WinePatchCore.swift" "$REPO/wacom-helper/WineStatusCore.swift" \
+  "$REPO/wacom-helper/WineStartCore.swift" "$REPO/tests/LocalizeTests.swift"
+"$WORK/localize-tests" "$REPO/wacom-helper/ja.lproj/Localizable.strings"
+
+echo ""
 echo "== Swift core (WineStartCore.swift): does Wine start, and what the user is told =="
 # An Intel Wine on an Apple chip without Rosetta is a file that cannot run, and
 # the Wine row was green for it. Stand-in binaries fail to start each way.
-swiftc -o "$WORK/winestart-tests" "$REPO/wacom-helper/WineStartCore.swift" \
+swiftc -o "$WORK/winestart-tests" "$REPO/wacom-helper/WineStartCore.swift" "$REPO/wacom-helper/Localize.swift" \
   "$REPO/wacom-helper/OsaQuote.swift" "$REPO/wacom-helper/SetupAdvice.swift" "$REPO/tests/WineStartTests.swift"
 "$WORK/winestart-tests"
 
@@ -232,14 +245,14 @@ echo ""
 echo "== Swift core (UpdateCore.swift) =="
 # The app replaces itself with a file from the internet. What makes that safe is
 # three deterministic answers, and each of them has been wrong once already.
-swiftc -o "$WORK/update-tests" "$REPO/wacom-helper/UpdateCore.swift" "$REPO/tests/UpdateTests.swift"
+swiftc -o "$WORK/update-tests" "$REPO/wacom-helper/UpdateCore.swift" "$REPO/wacom-helper/Localize.swift" "$REPO/tests/UpdateTests.swift"
 "$WORK/update-tests"
 
 echo ""
 echo "== Swift core (KeysCore.swift) =="
 # Which Mac key sends Alt. For years none did (issue #36): ⌘ was mapped to Ctrl,
 # and that silently took away the only key Wine sends as Alt.
-swiftc -o "$WORK/keys-tests" "$REPO/wacom-helper/KeysCore.swift" "$REPO/tests/KeysTests.swift"
+swiftc -o "$WORK/keys-tests" "$REPO/wacom-helper/KeysCore.swift" "$REPO/wacom-helper/Localize.swift" "$REPO/tests/KeysTests.swift"
 "$WORK/keys-tests"
 
 echo ""
@@ -254,7 +267,7 @@ echo "== Swift core (FontLinkCore.swift) =="
 # Chinese, Japanese and Korean text with the Mac's own fonts (#39). Off must give
 # Wine's lists back exactly, and every entry must name a family Wine matches in
 # the real font file ("Hiragino Sans W3", not "Hiragino Sans").
-swiftc -o "$WORK/fontlink-tests" "$REPO/wacom-helper/FontLinkCore.swift" "$REPO/tests/FontLinkTests.swift"
+swiftc -o "$WORK/fontlink-tests" "$REPO/wacom-helper/FontLinkCore.swift" "$REPO/wacom-helper/Localize.swift" "$REPO/tests/FontLinkTests.swift"
 "$WORK/fontlink-tests"
 
 echo ""
@@ -268,14 +281,14 @@ echo ""
 echo "== Swift core (FinderPreviewCore.swift) =="
 # The Setup row for those previews: green only on a real picture, and what to
 # say when there is none (not set up, turned off, or on and still nothing).
-swiftc -o "$WORK/finderpreview-tests" "$REPO/wacom-helper/FinderPreviewCore.swift" "$REPO/tests/FinderPreviewTests.swift"
+swiftc -o "$WORK/finderpreview-tests" "$REPO/wacom-helper/FinderPreviewCore.swift" "$REPO/wacom-helper/Localize.swift" "$REPO/tests/FinderPreviewTests.swift"
 "$WORK/finderpreview-tests"
 
 echo ""
 echo "== Swift core (WinePatchCore.swift) =="
 # Swapping Wine's Mac driver (issue #39). The backup must only ever hold the
 # original, and no Wine but the exact known build may be touched.
-swiftc -o "$WORK/winepatch-tests" "$REPO/wacom-helper/WinePatchCore.swift" "$REPO/wacom-helper/WineStatusCore.swift" \
+swiftc -o "$WORK/winepatch-tests" "$REPO/wacom-helper/WinePatchCore.swift" "$REPO/wacom-helper/Localize.swift" "$REPO/wacom-helper/WineStatusCore.swift" \
   "$REPO/wacom-helper/OsaQuote.swift" "$REPO/wacom-helper/WineTrash.swift" "$REPO/tests/WinePatchTests.swift"
 "$WORK/winepatch-tests"
 
@@ -425,7 +438,7 @@ echo "== Swift core (LibraryCore.swift) =="
 # Deciding that tonight's session continues a drawing from three weeks ago. A
 # wrong "yes" welds two unrelated drawings into one video, so the thresholds
 # here are measured against synthesised canvases rather than guessed at.
-swiftc -o "$WORK/library-tests" "$REPO/timelapse-encoder/LibraryCore.swift" "$REPO/tests/LibraryTests.swift"
+swiftc -o "$WORK/library-tests" "$REPO/timelapse-encoder/LibraryCore.swift" "$REPO/wacom-helper/Localize.swift" "$REPO/tests/LibraryTests.swift"
 "$WORK/library-tests"
 
 echo ""
@@ -1313,7 +1326,7 @@ echo "== Nothing the app started outlives it (real processes) =="
 # loader can. ps decides every answer. Only fakes under $WORK/quit are touched.
 QD="$WORK/quit"; mkdir -p "$QD"; quit_fail=0
 cc -Wall -Wextra -Werror -o "$QD/wtprobe.exe" "$REPO/tests/fake_wtprobe.c"
-swiftc -o "$WORK/quit-standin" "$REPO/wacom-helper/ChildCleanup.swift" \
+swiftc -o "$WORK/quit-standin" "$REPO/wacom-helper/ChildCleanup.swift" "$REPO/wacom-helper/Localize.swift" \
   "$REPO/wacom-helper/BridgeCheck.swift" "$REPO/tests/QuitStandIn.swift"
 alive() {  # running, and not a zombie waiting to be reaped
   local st; st=$(ps -o stat= -p "$1" 2>/dev/null | cut -c1)
@@ -1982,7 +1995,8 @@ echo "$second" | grep -q '^videos cards=2 live=hidden info=3 bar=shown heading=2
 echo ""
 echo "== The Advanced tab: cards and its ⓘ =="
 # Advanced is five cards: General, Display, Wine, Developer, which shows
-# only in Developer mode, and Other (Ko-fi) at the very bottom. The
+# only in Developer mode, and Other (Ko-fi) at the very bottom. General
+# starts with Pen's language: Same as the Mac, English, 日本語. The
 # checkboxes have no title of their own any more,
 # the row's name is beside them, so each setting is written as the app writes
 # it and read back from the tab.
@@ -1998,16 +2012,27 @@ adv_report() {
 }
 rm -rf "$ADV"; mkdir -p "$ADV/cfg"
 out=$(adv_report)
-echo "$out" | grep -q '^advanced cards=5 dev=hidden info=8 kofi=1 kofilast=1 devmode=0 updates=0 redact=1$' \
-  && echo "  ok   advanced: defaults, five cards with the Developer card hidden, eight ⓘ, Ko-fi last" \
+echo "$out" | grep -q '^advanced cards=5 dev=hidden info=9 kofi=1 kofilast=1 devmode=0 updates=0 redact=1 language=system languages=Same as the Mac/English/日本語$' \
+  && echo "  ok   advanced: defaults, five cards with the Developer card hidden, nine ⓘ, Ko-fi last, Pen's language the Mac's" \
   || { echo "  FAIL advanced: defaults: $out"; adv_fail=1; }
 echo 1 > "$ADV/cfg/devmode.txt"; echo 1 > "$ADV/cfg/auto-update.txt"; : > "$ADV/cfg/report-redact-off.txt"
 out=$(adv_report)
-echo "$out" | grep -q '^advanced cards=5 dev=shown info=8 kofi=1 kofilast=1 devmode=1 updates=1 redact=0$' \
+echo "$out" | grep -q '^advanced cards=5 dev=shown info=9 kofi=1 kofilast=1 devmode=1 updates=1 redact=0 language=system ' \
   && echo "  ok   advanced: Developer mode shows its card, and the saved settings read back" \
   || { echo "  FAIL advanced: with everything changed: $out"; adv_fail=1; }
 [ -s "$ADV/adv-light.png" ] && [ -s "$ADV/adv-dark.png" ] \
   && echo "  ok   advanced: drawn light and dark" || { echo "  FAIL advanced: the tab was not drawn"; adv_fail=1; }
+# The same tab drawn with the Japanese table, as a Mac in Japanese shows it.
+# The language menu keeps each language in its own words, so it can be found
+# from either; only "Same as the Mac" is translated.
+out=$(SAIPP_CONFIG_DIR="$ADV/cfg" SAIPP_SELFTEST_TAB_PNG=Advanced SAIPP_SELFTEST_ADVANCED_REPORT=1 \
+  SAIPP_SELFTEST_STRINGS="$REPO/wacom-helper/ja.lproj/Localizable.strings" SAIPP_SELFTEST_PNG_OUT="$ADV/adv-ja" \
+  "$WORK/helper-lib" 2>/dev/null | grep '^advanced ' | head -1)
+echo "$out" | grep -q ' info=9 .* languages=Mac と同じ/English/日本語$' \
+  && echo "  ok   advanced: in Japanese, the language menu reads Mac と同じ / English / 日本語" \
+  || { echo "  FAIL advanced: in Japanese: $out"; adv_fail=1; }
+[ -s "$ADV/adv-ja-light.png" ] && echo "  ok   advanced: drawn in Japanese ($ADV/adv-ja-light.png)" \
+  || { echo "  FAIL advanced: the Japanese tab was not drawn"; adv_fail=1; }
 # The Wine card shows an install's progress itself, as install-wine.sh prints it.
 # THE TRAP: Update Wine is pressed in this card, the bar was only on Setup, and
 # the card sat on "Looking for the newest Wine…" for the whole download.

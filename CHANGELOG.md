@@ -8,6 +8,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versioning: [SemVer](ht
 Not in a build yet. Move this under the next version number when it is released,
 and mention it in the release notes.
 
+### Added
+- **Pen in Japanese.** Every window, menu and dialog of the app is in Japanese when the Mac's
+  languages list Japanese before English, and in English otherwise. The words are the ones Pen for
+  Android uses (筆圧, 描き味, 詳細設定). **Advanced › General › Pen's language** chooses Same as
+  the Mac, English or 日本語; a change applies after Pen restarts, and Pen offers to restart
+  unless SAI is open. Problem reports and logs stay in English, and SAI's own menu names are
+  written as SAI shows them. A check in the tests fails on any text without its Japanese, and
+  on a button answer compared with its English, which a Japanese window would never match.
+
 ## [0.4.2] — 2026-12-13
 
 ### Added

@@ -51,7 +51,7 @@ final class StatCardView: NSView {
             stack.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
     }
-    required init?(coder: NSCoder) { fatalError("not used") }
+    required init?(coder: NSCoder) { fatalError("not used") }   // en-only
 
     override func draw(_ dirtyRect: NSRect) {
         statsTileFill.setFill()
@@ -214,7 +214,7 @@ final class StatsChartView: NSView {
                 // The range decides where the first and last week begin and end.
                 let from = max(b.start, range.from)
                 let to = i + 1 < bs.count ? cal.date(byAdding: .day, value: -1, to: bs[i + 1].start) ?? range.to : range.to
-                return StatsCore.bucketTip(b, heading: "\(format(from, "dMMM")) to \(format(to, "dMMM"))")
+                return StatsCore.bucketTip(b, heading: L("%@ to %@", format(from, "dMMM"), format(to, "dMMM")))
             case .month:
                 return StatsCore.bucketTip(b, heading: format(b.start, "yMMMM"))
             }
@@ -270,9 +270,9 @@ final class StatsChartView: NSView {
         switch content {
         case .none: return ("", nil)
         case .days(_, let size, _, _): return StatsCore.daysHeading(size)
-        case .hours(let p, _, _): return ("By hour of day", StatsCore.whenText(p.average))
-        case .weekdays: return ("By day of the week", "Average day, days off included")
-        case .calendar(let y, _, _, _): return ("Every day of \(y)", "Point at a day to see it below")
+        case .hours(let p, _, _): return (L("By hour of day"), StatsCore.whenText(p.average))
+        case .weekdays: return (L("By day of the week"), L("Average day, days off included"))
+        case .calendar(let y, _, _, _): return (L("Every day of %d", y), L("Point at a day to see it below"))
         }
     }
 
@@ -422,7 +422,7 @@ final class StatsChartView: NSView {
         let last = bs.count - 1
         switch size {
         case .day:
-            labels.append((last, "Today", true))
+            labels.append((last, L("Today"), true))
             for (i, b) in bs.enumerated() where i != last
                 && (bs.count <= 7 || cal.component(.weekday, from: b.start) == cal.firstWeekday) {
                 labels.append((i, format(b.start, bs.count <= 7 ? "EEEd" : "dMMM"), false))
@@ -620,7 +620,7 @@ final class StatsChartView: NSView {
                                                     .foregroundColor: NSColor.secondaryLabelColor]
         let shown = hoverKey.flatMap { $0.hasPrefix(String(format: "%04d-", year)) ? $0 : nil } ?? selectedKey
         guard let key = shown, let date = StatsCore.date(ofKey: key) else {
-            put("Point at a day to see it here" as NSString, at: NSPoint(x: pad, y: lineY), factA)
+            put(L("Point at a day to see it here") as NSString, at: NSPoint(x: pad, y: lineY), factA)
             return
         }
         let counted = firstKey.map { key >= $0 } == true

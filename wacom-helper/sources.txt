@@ -9,6 +9,7 @@
 # file cannot be forgotten here.
 wacom-helper/main.swift
 wacom-helper/OsaQuote.swift
+wacom-helper/Localize.swift
 wacom-helper/WineStartCore.swift
 wacom-helper/PenEngine.swift
 wacom-helper/LatestFileWriter.swift

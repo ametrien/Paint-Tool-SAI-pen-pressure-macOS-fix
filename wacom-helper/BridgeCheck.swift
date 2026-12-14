@@ -45,7 +45,7 @@ enum BridgeCheck {
                 guard let close = line.firstIndex(of: "]") else { inSection = false; continue }
                 let path = String(line[line.index(after: line.startIndex)..<close])
                     .replacingOccurrences(of: "\\\\", with: "\\")
-                inSection = path.caseInsensitiveCompare("Software\\Wine\\DllOverrides") == .orderedSame
+                inSection = path.caseInsensitiveCompare("Software\\Wine\\DllOverrides") == .orderedSame   // en-only
                 continue
             }
             guard inSection, line.hasPrefix("\"") else { continue }
@@ -178,15 +178,15 @@ enum BridgeCheck {
     static func explain(_ verdict: Verdict, _ status: Status?) -> String {
         switch verdict {
         case .notLoaded:
-            return "SAI is running but hasn't loaded our DLL. Press Repair."
+            return L("SAI is running but hasn't loaded our DLL. Press Repair.")
         case .noContext:
-            return "Loaded, but SAI isn't set to Use WinTab API. Turn it on."
+            return L("Loaded, but SAI isn't set to Use WinTab API. Turn it on.")
         case .noSamples:
-            return "Loaded, but no pen samples are arriving from this app."
+            return L("Loaded, but no pen samples are arriving from this app.")
         case .ignoring:
-            return "SAI gets pressure but reads none. Try the AirBrush tool."
+            return L("SAI gets pressure but reads none. Try the AirBrush tool.")
         case .working:
-            return "Working. SAI has drawn \(status?.fetched ?? 0) points."
+            return L("Working. SAI has drawn %d points.", status?.fetched ?? 0)
         }
     }
 
@@ -217,8 +217,8 @@ enum BridgeCheck {
     static func explain(_ notice: ScreenNotice) -> String? {
         switch notice {
         case .none:      return nil
-        case .newScreen: return "Screens changed. Restart SAI for pressure there."
-        case .following: return "Screens changed. Restart SAI if strokes look off."
+        case .newScreen: return L("Screens changed. Restart SAI for pressure there.")
+        case .following: return L("Screens changed. Restart SAI if strokes look off.")
         }
     }
 
@@ -256,8 +256,8 @@ enum BridgeCheck {
     static func explainSkew(_ skew: DLLSkew) -> String {
         switch skew {
         case .matches:     return ""
-        case .prefixNewer: return "A newer build set this up. Repair goes back to this one."
-        case .differs:     return "A different wintab32.dll than this app's. Press Repair."
+        case .prefixNewer: return L("A newer build set this up. Repair goes back to this one.")
+        case .differs:     return L("A different wintab32.dll than this app's. Press Repair.")
         }
     }
 
@@ -503,23 +503,23 @@ enum BridgeCheck {
     static func explainProbe(_ v: ProbeVerdict, _ p: Probe?) -> String {
         switch v {
         case .didNotRun:
-            return "The test couldn't run inside Wine. Check Wine is installed."
+            return L("The test couldn't run inside Wine. Check Wine is installed.")
         case .noDLL:
-            return "Wine has no wintab32 at all. Press Repair."
+            return L("Wine has no wintab32 at all. Press Repair.")
         case .wineOwnDLL:
-            return "Wine loaded its own wintab32, not ours. SAI would get no pressure. Press Repair."
+            return L("Wine loaded its own wintab32, not ours. SAI would get no pressure. Press Repair.")
         case .unusable:
-            return "The wintab32 in Wine is ours but unusable. Press Repair."
+            return L("The wintab32 in Wine is ours but unusable. Press Repair.")
         case .noContext:
-            return "Our DLL loaded but wouldn't open a tablet context. Press Repair."
+            return L("Our DLL loaded but wouldn't open a tablet context. Press Repair.")
         case .noPackets:
-            return "Our DLL is live inside Wine, but no pen data reached it. Press the pen while the test runs."
+            return L("Our DLL is live inside Wine, but no pen data reached it. Press the pen while the test runs.")
         case .notReadable:
-            return "Pen data reached our DLL but couldn't be read back out. Please report this."
+            return L("Pen data reached our DLL but couldn't be read back out. Please report this.")
         case .working:
             let n = p?.fetched ?? 0
             let peak = p?.pmaxSeen ?? 0
-            return "Working. \(n) packets arrived inside Wine, up to \(peak)."
+            return L("Working. %d packets arrived inside Wine, up to %d.", n, peak)
         }
     }
 
@@ -534,7 +534,7 @@ enum BridgeCheck {
     /// build checked has it: Preview.2026.07.02b, Alpha.2026.07.27 and .10.19.
     /// nil when it is not there, so the caller says nothing rather than guess.
     static func saiVersionName(exeData data: Data) -> String? {
-        let marker = Array("PaintTool SAI Ver.".utf16).flatMap { [UInt8($0 & 0xff), UInt8($0 >> 8)] }
+        let marker = Array("PaintTool SAI Ver.".utf16).flatMap { [UInt8($0 & 0xff), UInt8($0 >> 8)] }   // en-only: SAI's own bytes
         guard let start = data.firstRange(of: Data(marker))?.lowerBound else { return nil }
         var units: [UInt16] = []
         var i = start
@@ -546,7 +546,7 @@ enum BridgeCheck {
             i += 2
         }
         let name = String(decoding: units, as: UTF16.self)
-        return name.count > "PaintTool SAI Ver.".count ? name : nil
+        return name.count > "PaintTool SAI Ver.".count ? name : nil   // en-only
     }
 
     /// The short form for the UI: "PaintTool SAI Ver.2 (64bit) Alpha.2026.10.19"
@@ -580,13 +580,13 @@ enum BridgeCheck {
     /// One line for the Recording tab, or nil to show nothing. `sai` is the
     /// short name ("SAI Alpha.2026.10.19"), nil when it could not be read.
     static func explainRecording(_ check: RecordingCheck, sai: String?) -> String? {
-        let name = sai ?? "this SAI"
+        let name = sai ?? L("this SAI")
         switch check {
         case .unknown:     return nil
-        case .waiting:     return "Checking that recording works with \(name)…"
-        case .works:       return "Recording works with \(name)."
-        case .unsupported: return "Recording does not work with \(name) yet. Nothing is being recorded."
-        case .unsure:      return "Recording cannot tell which canvas to record in \(name). Nothing is being recorded."
+        case .waiting:     return L("Checking that recording works with %@…", name)
+        case .works:       return L("Recording works with %@.", name)
+        case .unsupported: return L("Recording does not work with %@ yet. Nothing is being recorded.", name)
+        case .unsure:      return L("Recording cannot tell which canvas to record in %@. Nothing is being recorded.", name)
         }
     }
 }

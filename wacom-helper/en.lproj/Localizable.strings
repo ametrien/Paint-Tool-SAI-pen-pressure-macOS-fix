@@ -1,0 +1,3 @@
+/* English is the text in the code itself (Localize.swift). This file is
+   here so macOS knows Pen has English: without en.lproj it would pick
+   Japanese for everyone. */

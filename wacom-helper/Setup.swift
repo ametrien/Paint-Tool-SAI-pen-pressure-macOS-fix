@@ -156,13 +156,13 @@ func ensureBridgeOverride(_ wine: String?) -> Bool {
         return false
     }
     wlog("bridge: DllOverrides wintab32 missing or not native, repairing")
-    runProc(w, ["reg", "add", "HKCU\\Software\\Wine\\DllOverrides", "/v", "wintab32",
-                "/t", "REG_SZ", "/d", "native,builtin", "/f"],
+    runProc(w, ["reg", "add", "HKCU\\Software\\Wine\\DllOverrides", "/v", "wintab32",   // en-only: the registry
+                "/t", "REG_SZ", "/d", "native,builtin", "/f"],   // en-only: the registry
             env: ["WINEPREFIX": appPrefix, "WINEDEBUG": "-all"])
     // Verified through wine, NOT by re-reading user.reg — see bridgeOverrideViaWine.
     let ok = BridgeCheck.overrideIsNative(bridgeOverrideViaWine(w))
     if ok { g_overrideRepairedAt = Date() }
-    wlog("bridge: override after repair = \(ok ? "native,builtin" : "STILL MISSING")")
+    wlog("bridge: override after repair = \(ok ? "native,builtin" : "STILL MISSING")")   // en-only: the registry
     return ok
 }
 
@@ -184,7 +184,7 @@ func ensureBridgeOverride(_ wine: String?) -> Bool {
 func bridgeOverrideViaWine(_ wine: String) -> String? {
     let p = Process()
     p.executableURL = URL(fileURLWithPath: wine)
-    p.arguments = ["reg", "query", "HKCU\\Software\\Wine\\DllOverrides", "/v", "wintab32"]
+    p.arguments = ["reg", "query", "HKCU\\Software\\Wine\\DllOverrides", "/v", "wintab32"]   // en-only: the registry
     var e = ProcessInfo.processInfo.environment
     e["WINEPREFIX"] = appPrefix; e["WINEDEBUG"] = "-all"
     p.environment = e
@@ -232,11 +232,12 @@ func bridgeRepairMessage(_ o: BridgeRepairOutcome) -> String {
     case .wineCannotStart(let p):
         return WineStartCore.advice(p, button: false)
     case .failed:
-        return "Couldn't repair the bridge.\n\nTry Reinstall… → Repair, which rebuilds this part of the prefix from scratch."
+        return L("Couldn't repair the bridge.\n\nTry Reinstall… → Repair, which rebuilds this part of the prefix from scratch.")
     case .alreadyComplete:
-        return "The bridge was already complete. Nothing needed fixing.\n\nIf pressure still doesn't reach SAI, try Test pen in the Pen tab."
+        return L("The bridge was already complete. Nothing needed fixing.\n\nIf pressure still doesn't reach SAI, try Test pen in the Pen tab.")
     case .fixed(let overrideRepaired):
-        return "Fixed.\n\n\(overrideRepaired ? "Wine had been loading its own wintab32; it now loads ours. " : "")Restart SAI for this to take effect."
+        return L("Fixed.") + "\n\n" + (overrideRepaired ? L("Wine had been loading its own wintab32; it now loads ours.") + " " : "")
+            + L("Restart SAI for this to take effect.")
     }
 }
 
@@ -549,7 +550,7 @@ func saiRunningInWine() -> Bool {
     for w in list {
         guard (w[kCGWindowLayer as String] as? Int ?? 0) == 0 else { continue }
         let owner = (w[kCGWindowOwnerName as String] as? String ?? "").lowercased()
-        if owner.contains("pen pressure") { continue }          // that's us, whoever is asking
+        if owner.contains("pen pressure") { continue }   // en-only          // that's us, whoever is asking
         if owner.contains("sai2") || owner.contains("wine") { return true }
     }
     return false
@@ -578,26 +579,26 @@ func bridgeDetailLine() -> String {
         return notice
     }
     if let v = live, v != .notLoaded {
-        return BridgeCheck.explain(v, st) + (bridgeInstalledOK() ? "" : " (Repair pending.)")
+        return BridgeCheck.explain(v, st) + (bridgeInstalledOK() ? "" : " " + L("(Repair pending.)"))
     }
     // Nothing is set up yet. The bridge is installed together with SAI on the
     // first Launch, and anything sterner reads as a fault on a machine that has
     // simply never been set up — which is exactly how it read the first time
     // this row was seen on a fresh install.
-    if !saiInstalledInPrefix() { return "Installed with SAI when you press Launch." }
+    if !saiInstalledInPrefix() { return L("Installed with SAI when you press Launch.") }
     if !FileManager.default.fileExists(atPath: bridgeDLLPath()) {
-        return "Our wintab32.dll isn't in the prefix. Press Repair."
+        return L("Our wintab32.dll isn't in the prefix. Press Repair.")
     }
     if !bridgeDLLMatchesApp() {
         return BridgeCheck.explainSkew(bridgeDLLSkew())
     }
     if !bridgeOverrideInstalled() {
-        return "Wine loads its own wintab32, not ours. Press Repair."
+        return L("Wine loads its own wintab32, not ours. Press Repair.")
     }
     // Our files are right, SAI is up, and the far side is silent: it never
     // loaded us. This is the sentence that would have ended #29 on day one.
     if saiRunningInWine() { return BridgeCheck.explain(.notLoaded, st) }
-    return "Ready. While SAI runs, this row shows what it gets."
+    return L("Ready. While SAI runs, this row shows what it gets.")
 }
 
 /// Keep the DLL inside the prefix identical to the one shipped in this app.
@@ -623,8 +624,8 @@ func ensureBridgeUpToDate(_ wine: String?) -> Bool {
     try? FileManager.default.removeItem(atPath: installed)
     guard (try? FileManager.default.copyItem(atPath: shipped, toPath: installed)) != nil else { return false }
     if let w = wine {                        // re-assert the override, harmless if already set
-        runProc(w, ["reg", "add", "HKCU\\Software\\Wine\\DllOverrides", "/v", "wintab32",
-                    "/t", "REG_SZ", "/d", "native,builtin", "/f"],
+        runProc(w, ["reg", "add", "HKCU\\Software\\Wine\\DllOverrides", "/v", "wintab32",   // en-only: the registry
+                    "/t", "REG_SZ", "/d", "native,builtin", "/f"],   // en-only: the registry
                 env: ["WINEPREFIX": appPrefix, "WINEDEBUG": "-all"])
     }
     return true
@@ -639,12 +640,12 @@ func performSetup(_ saiSrc: String, _ wine: String, mode: SetupMode = .ensure, q
     // user moved/deleted it after picking it, or picked the wrong level.
     var isDir: ObjCBool = false
     guard FileManager.default.fileExists(atPath: saiSrc, isDirectory: &isDir), isDir.boolValue else {
-        alertUser("The SAI folder you chose can't be found anymore:\n\n\(saiSrc)\n\nIt may have been moved, renamed, or deleted. Reopen the app and choose your SAI Ver.2 folder again.")
+        alertUser(L("The SAI folder you chose can't be found anymore:\n\n%@\n\nIt may have been moved, renamed, or deleted. Reopen the app and choose your SAI Ver.2 folder again.", saiSrc))
         try? FileManager.default.removeItem(atPath: appSupport() + "/config.txt")   // clear the stale path so the app re-asks
         return false
     }
     guard FileManager.default.fileExists(atPath: "\(saiSrc)/sai2.exe") else {
-        alertUser("That folder doesn't contain sai2.exe:\n\n\(saiSrc)\n\nPick the folder that DIRECTLY contains sai2.exe (usually named like \"SAI Ver.2 64bit ...\").")
+        alertUser(L("That folder doesn't contain sai2.exe:\n\n%@\n\nPick the folder that DIRECTLY contains sai2.exe (usually named like \"SAI Ver.2 64bit ...\").", saiSrc))
         try? FileManager.default.removeItem(atPath: appSupport() + "/config.txt")
         return false
     }
@@ -672,16 +673,16 @@ func performSetup(_ saiSrc: String, _ wine: String, mode: SetupMode = .ensure, q
     adoptLicenseFromSourceFolder(saiSrc)
 
     if !quiet {
-        let what = mode == .rebuild ? "Rebuilding the Wine prefix from scratch"
-                 : (saiInstalledInPrefix() ? "Reinstalling SAI into the Wine prefix"
-                                           : "Setting up SAI for the first time")
-        alertUser("\(what). This takes about a minute. Wait for SAI to appear.")
+        let what = mode == .rebuild ? L("Rebuilding the Wine prefix from scratch.")
+                 : (saiInstalledInPrefix() ? L("Reinstalling SAI into the Wine prefix.")
+                                           : L("Setting up SAI for the first time."))
+        alertUser(what + " " + L("This takes about a minute. Wait for SAI to appear."))
     }
 
     let env = ["WINEPREFIX": appPrefix, "WINEDEBUG": "-all"]
     // Everything below rewrites the prefix, so nothing may still be using it —
     // including a wineserver left over from a previous session (#28).
-    progress?(0.00, 0.06, "Stopping Wine…", 1)
+    progress?(0.00, 0.06, L("Stopping Wine…"), 1)
     stopWineForPrefix(wine)
     if mode == .rebuild {
         // The whole point of a rebuild: nothing from the old prefix survives.
@@ -691,29 +692,29 @@ func performSetup(_ saiSrc: String, _ wine: String, mode: SetupMode = .ensure, q
         // help: it guards prefixSAIDir, and the line below deletes the whole
         // prefix above it.
         adoptLicenseFromSourceFolder(prefixSAIDir)
-        progress?(0.06, 0.12, "Removing the old Wine prefix…", 3)
+        progress?(0.06, 0.12, L("Removing the old Wine prefix…"), 3)
         try? FileManager.default.removeItem(atPath: appPrefix)
     }
     // By far the longest step, and the one that made the window look frozen.
-    progress?(0.12, 0.70, "Preparing the Wine environment… (about a minute)", 60)
+    progress?(0.12, 0.70, L("Preparing the Wine environment… (about a minute)"), 60)
     runProc(wine, ["wineboot", "-u"], env: env)
 
     // Re-copy SAI. For repair/rebuild the destination is cleared first, so files
     // deleted from the source don't linger and a broken install can't survive.
     if mode != .ensure, FileManager.default.fileExists(atPath: prefixSAIDir) {
-        progress?(0.70, 0.74, "Clearing the old SAI copy…", 2)
+        progress?(0.70, 0.74, L("Clearing the old SAI copy…"), 2)
         // keep any certificate that's already in there
         for f in slcFiles(in: prefixSAIDir) { installLicenseFile("\(prefixSAIDir)/\(f)") }
         try? FileManager.default.removeItem(atPath: prefixSAIDir)
     }
     try? FileManager.default.createDirectory(atPath: prefixSAIDir, withIntermediateDirectories: true)
-    progress?(0.74, 0.94, "Copying SAI into the Wine prefix…", 12)
+    progress?(0.74, 0.94, L("Copying SAI into the Wine prefix…"), 12)
     runProc("/bin/cp", ["-R", "\(saiSrc)/.", prefixSAIDir])
     guard saiInstalledInPrefix() else {
-        alertUser("Something went wrong copying SAI into the Wine prefix. Check that you have free disk space and that the SAI folder is readable, then reopen the app and try again."); return false
+        alertUser(L("Something went wrong copying SAI into the Wine prefix. Check that you have free disk space and that the SAI folder is readable, then reopen the app and try again.")); return false
     }
 
-    progress?(0.94, 1.00, "Installing the pressure bridge…", 2)
+    progress?(0.94, 1.00, L("Installing the pressure bridge…"), 2)
     let bridgeOK = installBridge(wine)
     restoreStashedLicenses()
     setInstalledSrcPath(saiSrc)          // the prefix now matches this source
@@ -722,7 +723,7 @@ func performSetup(_ saiSrc: String, _ wine: String, mode: SetupMode = .ensure, q
     // difference between drawing with pressure and drawing without, so it is
     // said out loud here rather than discovered a week later in an issue (#34).
     if !bridgeOK && !quiet {
-        alertUser("SAI is installed, but the Wine setting that makes it load the pressure driver could not be written.\n\nPressure won't work until it is. Press Repair on the \"Pressure bridge\" row in the setup window — or just press Launch, which tries again every time.")
+        alertUser(L("SAI is installed, but the Wine setting that makes it load the pressure driver could not be written.\n\nPressure won't work until it is. Press Repair on the \"Pressure bridge\" row in the setup window, or just press Launch, which tries again every time."))
     }
     return saiInstalledInPrefix()
 }
@@ -759,10 +760,10 @@ let saiUserFiles = ["sai2.ini", "settings", "history.txt"]
 func updateSAIFromFolder(_ newSrc: String) -> String? {
     let fm = FileManager.default
     guard fm.fileExists(atPath: "\(newSrc)/sai2.exe") else {
-        return "That folder doesn't contain sai2.exe.\n\n\(newSrc)\n\nPick the folder that DIRECTLY contains sai2.exe."
+        return L("That folder doesn't contain sai2.exe.\n\n%@\n\nPick the folder that DIRECTLY contains sai2.exe.", newSrc)
     }
     guard fm.fileExists(atPath: prefixSAIDir) else {
-        return "SAI isn't installed in the Wine prefix yet. Use Reinstall or Repair first."
+        return L("SAI isn't installed in the Wine prefix yet. Use Reinstall or Repair first.")
     }
 
     // Stash the user's files somewhere the copy cannot reach.
@@ -786,7 +787,7 @@ func updateSAIFromFolder(_ newSrc: String) -> String? {
     try? fm.createDirectory(atPath: prefixSAIDir, withIntermediateDirectories: true)
     runProc("/bin/cp", ["-R", "\(newSrc)/.", prefixSAIDir])
     guard saiInstalledInPrefix() else {
-        return "Copying the new SAI into the Wine prefix failed. Check free disk space and that the folder is readable."
+        return L("Copying the new SAI into the Wine prefix failed. Check free disk space and that the folder is readable.")
     }
 
     // Put the user's files back, overwriting anything the new build shipped

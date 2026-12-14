@@ -51,7 +51,7 @@ enum WineStartCore {
     /// errno for "Bad CPU type in executable".
     static let badCPUType: Int32 = 86
     /// What the Wine row says while Wine is fine.
-    static let installedLine = "Gcenx Wine Staging in /Applications"
+    static var installedLine: String { L("Gcenx Wine Staging in /Applications") }
 
     /// What went wrong, from what trying to run `wine --version` produced.
     /// - spawnError: errno when the process could not be started at all
@@ -89,17 +89,18 @@ enum WineStartCore {
 
     /// One line for the Wine row. Under about sixty characters: the row
     /// truncates, and a warning cut off mid-sentence is worse than a short one.
-    static func rowLine(_ p: WineStartProblem) -> String {
+    /// `english`: for the problem report, which stays English (wineReportLine).
+    static func rowLine(_ p: WineStartProblem, english: Bool = false) -> String {
         switch p {
-        case .needsRosetta:          return "Wine needs Rosetta, which isn't on this Mac yet."
-        case .cannotStart(let code): return "Wine is here, but macOS won't start it (error \(code))."
-        case .failed(let status):    return "Wine is here, but it stops at once (exit \(status))."
+        case .needsRosetta:          return L("Wine needs Rosetta, which isn't on this Mac yet.", en: english)
+        case .cannotStart(let code): return L("Wine is here, but macOS won't start it (error %d).", en: english, code)
+        case .failed(let status):    return L("Wine is here, but it stops at once (exit %d).", en: english, status)
         }
     }
 
     /// The Wine row's button while Wine cannot start.
     static func fixTitle(_ p: WineStartProblem) -> String {
-        p == .needsRosetta ? "Install Rosetta…" : "Reinstall Wine…"
+        p == .needsRosetta ? L("Install Rosetta…") : L("Reinstall Wine…")
     }
 
     /// The dialog. button: the dialog itself has the button that fixes it;
@@ -107,21 +108,22 @@ enum WineStartCore {
     /// `macOSMajor`: the running macOS (26 for macOS 26), for rosettaEnding.
     static func advice(_ p: WineStartProblem, button: Bool,
                        macOSMajor: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion) -> String {
-        let reinstall = button ? "Press Reinstall Wine. The old copy goes to the Trash."
-                               : "Press Reinstall Wine… on the Wine row of the Setup tab."
+        let reinstall = button ? L("Press Reinstall Wine. The old copy goes to the Trash.")
+                               : L("Press Reinstall Wine… on the Wine row of the Setup tab.")
         switch p {
         case .needsRosetta:
-            return "Wine can't start on this Mac.\n\n"
+            return L("Wine can't start on this Mac.\n\n"
                 + "Wine is an app for Intel Macs. A Mac with an Apple chip runs it through Rosetta, "
-                + "a free add-on from Apple, and Rosetta isn't installed on this Mac yet.\n\n"
-                + (button ? "Press Install Rosetta. Your Mac asks for your password, and it takes a minute or two."
-                          : "Press Install Rosetta… on the Wine row of the Setup tab. It takes a minute or two.")
+                + "a free add-on from Apple, and Rosetta isn't installed on this Mac yet.") + "\n\n"
+                + (button ? L("Press Install Rosetta. Your Mac asks for your password, and it takes a minute or two.")
+                          : L("Press Install Rosetta… on the Wine row of the Setup tab. It takes a minute or two."))
                 + rosettaEnding(macOSMajor: macOSMajor)
         case .cannotStart(let code):
-            return "Wine is installed, but macOS won't start it (error \(code): \(String(cString: strerror(code)))).\n\n"
+            // strerror stays English: it is the system's own wording, for a search.
+            return L("Wine is installed, but macOS won't start it (error %d: %@).", code, String(cString: strerror(code))) + "\n\n"
                 + reinstall
         case .failed(let status):
-            return "Wine is installed, but it stops as soon as it starts (exit status \(status)).\n\n"
+            return L("Wine is installed, but it stops as soon as it starts (exit status %d).", status) + "\n\n"
                 + reinstall
         }
     }
@@ -130,8 +132,8 @@ enum WineStartCore {
     /// the name of the button that fixes it (what osa returns when pressed).
     static func fixDialog(_ p: WineStartProblem) -> (script: String, button: String) {
         let button = fixTitle(p).replacingOccurrences(of: "…", with: "")
-        let script = "button returned of (display dialog \(osaQuote(advice(p, button: true))) "
-            + "buttons {\"Not now\", \(osaQuote(button))} default button \(osaQuote(button)) with icon caution)"
+        let script = dialogScript(advice(p, button: true), buttons: [L("Not now"), button],
+                                  default: button, icon: "caution")
         return (script, button)
     }
 
@@ -168,7 +170,7 @@ enum WineStartCore {
     /// The message for each outcome. otherProblem has none: its dialog is
     /// fixDialog, with the button that fixes it.
     /// Apple's own command for Rosetta, for installing it by hand.
-    static let rosettaTerminalCommand = "sudo softwareupdate --install-rosetta --agree-to-license"
+    static let rosettaTerminalCommand = "sudo softwareupdate --install-rosetta --agree-to-license"   // en-only: a command
 
     /// THE TRAP, ahead of time: Apple said macOS 27 is the last to run Intel
     /// apps through Rosetta (KNOWN_ISSUES.md, section 4), and Gcenx's Wine is
@@ -178,23 +180,23 @@ enum WineStartCore {
     /// "may", and it only adds, the button stays.
     static func rosettaEnding(macOSMajor: Int) -> String {
         guard macOSMajor >= 28 else { return "" }
-        return "\n\nOn macOS 28 and later, Apple may no longer run Intel apps like Wine at all. "
+        return "\n\n" + L("On macOS 28 and later, Apple may no longer run Intel apps like Wine at all. "
             + "If Wine still can't start after Rosetta, Pen can't run SAI on this macOS until there is "
-            + "a Wine built for Apple chips. macOS 27 or earlier keeps working."
+            + "a Wine built for Apple chips. macOS 27 or earlier keeps working.")
     }
 
     static func afterRosettaMessage(_ a: AfterRosetta,
                                     macOSMajor: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion) -> String? {
         switch a {
         case .works:
-            return "Rosetta is installed, and Wine starts now.\n\nPress Launch. SAI and the pressure bridge are set up on the way."
+            return L("Rosetta is installed, and Wine starts now.\n\nPress Launch. SAI and the pressure bridge are set up on the way.")
         case .finished:
-            return "Rosetta's installer has finished.\n\nPress Launch. If Wine still can't start, the Wine row on the Setup tab says why."
+            return L("Rosetta's installer has finished.\n\nPress Launch. If Wine still can't start, the Wine row on the Setup tab says why.")
         case .stillMissing:
             // By hand too: the button runs this same command through macOS's
             // password window, which can fail or be cancelled without a word.
-            return "Rosetta isn't installed yet.\n\nPress Install Rosetta… on the Wine row to try again. "
-                + "Or install it by hand: paste this into Terminal, press Return and type your password:\n\n"
+            return L("Rosetta isn't installed yet.\n\nPress Install Rosetta… on the Wine row to try again. "
+                + "Or install it by hand: paste this into Terminal, press Return and type your password:") + "\n\n"
                 + "    " + rosettaTerminalCommand
                 + rosettaEnding(macOSMajor: macOSMajor)
         case .otherProblem:
@@ -205,7 +207,7 @@ enum WineStartCore {
     /// The problem report's Rosetta line. nil on an Intel Mac, where it does
     /// not apply. installed: rosettaInstalled().
     static func rosettaReportLine(_ installed: Bool?) -> String? {
-        installed.map { "Rosetta: " + ($0 ? "installed" : "NOT installed (Intel apps, Wine among them, cannot run)") }
+        installed.map { "Rosetta: " + ($0 ? "installed" : "NOT installed (Intel apps, Wine among them, cannot run)") }   // en-only: the report
     }
 
     /// The problem report's Wine line: whether it STARTS, and if not why.
@@ -213,8 +215,8 @@ enum WineStartCore {
     /// Apple chip without Rosetta. archs: what `lipo -archs` printed.
     static func wineReportLine(_ r: WineStartResult, archs: String) -> String {
         let what = r.version
-            ?? r.problem.map { "DOES NOT START: \(rowLine($0))" }
-            ?? "version unknown (no answer in time)"
+            ?? r.problem.map { "DOES NOT START: \(rowLine($0, english: true))" }   // en-only: the report
+            ?? "version unknown (no answer in time)"   // en-only: the report
         return "Wine: \(what)\(archs.isEmpty ? "" : " [\(archs)]")"
     }
 
@@ -222,14 +224,14 @@ enum WineStartCore {
     /// Wine installed yet", which is what it said beside a green Wine row on
     /// the Setup tab. button: the fix, when the reason is known.
     static func advancedLine(_ p: WineStartProblem?) -> (text: String, button: String?) {
-        ((p.map(rowLine) ?? "Wine is here, but it doesn't answer.") + " The Wine row on the Setup tab can fix it.",
+        ((p.map { rowLine($0) } ?? L("Wine is here, but it doesn't answer.")) + " " + L("The Wine row on the Setup tab can fix it."),
          p.map(fixTitle))
     }
 
     /// Added to the green Wine row once Wine has been seen to run through
     /// Rosetta, so the row shows the Rosetta check passed, not only that the
     /// file is there.
-    static let rosettaNote = " · runs through Rosetta"
+    static var rosettaNote: String { " · " + L("runs through Rosetta") }
 
     /// The Wine row. installed: the file is there. problem: what the last start
     /// check found. viaRosetta: the last check saw it run through Rosetta
@@ -238,9 +240,9 @@ enum WineStartCore {
     /// and accusing a Wine that works is worse than a second's delay.
     static func wineRow(installed: Bool, problem: WineStartProblem?, viaRosetta: Bool = false)
         -> (ok: Bool, detail: String, fixTitle: String) {
-        guard installed else { return (false, installedLine, "Install Wine…") }
+        guard installed else { return (false, installedLine, L("Install Wine…")) }
         if let p = problem { return (false, rowLine(p), fixTitle(p)) }
-        return (true, installedLine + (viaRosetta ? rosettaNote : ""), "Install Wine…")
+        return (true, installedLine + (viaRosetta ? rosettaNote : ""), L("Install Wine…"))
     }
 
     /// Is this file a Mach-O program for Intel only, with no Apple-chip code

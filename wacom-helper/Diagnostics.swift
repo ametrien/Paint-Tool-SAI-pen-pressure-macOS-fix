@@ -21,7 +21,7 @@ extension SetupController {
         if !FileManager.default.fileExists(atPath: p) {
             guard createIfMissing else {
                 var msg = what.isEmpty ? "" : what + "\n\n"
-                msg += "There's nothing to open yet:\n\(p)"
+                msg += L("There's nothing to open yet:\n%@", p)
                 if !how.isEmpty { msg += "\n\n" + how }
                 alertUser(msg)
                 return
@@ -39,14 +39,14 @@ extension SetupController {
     /// mac side is dead.
     @objc func openHelperLog() {
         openPath("\(appPrefix)/helper.log",
-                 what: "The helper log is the MAC side of the bridge: what the tablet reported, and what was sent on towards SAI.",
-                 how: "Only the command-line install writes one. This app runs the helper inside itself. Use Health check or the DLL log instead.")
+                 what: L("The helper log is the MAC side of the bridge: what the tablet reported, and what was sent on towards SAI."),
+                 how: L("Only the command-line install writes one. This app runs the helper inside itself. Use Health check or the DLL log instead."))
     }
 
     @objc func openWakeLog() {
         openPath("/tmp/sai-wake.log",
-                 what: "The wake log records the attempts to un-stick SAI's window when Wine leaves it ignoring input (issue #2), and the bridge repairs done at launch.",
-                 how: "It fills up while this app is running SAI. Launch SAI, use it a little, then open this again.")
+                 what: L("The wake log records the attempts to un-stick SAI's window when Wine leaves it ignoring input (issue #2), and the bridge repairs done at launch."),
+                 how: L("It fills up while this app is running SAI. Launch SAI, use it a little, then open this again."))
     }
     /// The DLL writes a log ONLY when SAI was launched with logging switched on
     /// — it is off by default because it flushes a line per pen packet. Saying
@@ -59,13 +59,14 @@ extension SetupController {
             NSWorkspace.shared.open(URL(fileURLWithPath: path)); return
         }
         if dllLoggingEnabled() {
-            alertUser("The DLL log is the SAI side of the bridge: one line per pen packet.\n\nNothing to open yet. Logging is already on for the next launch, so start SAI, draw a little, then open this again.")
+            alertUser(L("The DLL log is the SAI side of the bridge: one line per pen packet.\n\nNothing to open yet. Logging is already on for the next launch, so start SAI, draw a little, then open this again."))
             return
         }
-        let c = osa("button returned of (display dialog \"There's no DLL log yet.\n\nIt is the SAI side of the bridge: one line per pen packet, seen from inside SAI. Read it when pressure reaches this app but not the canvas.\n\nIt is only written when SAI is launched with logging on, which is off by default.\n\nTurn it on for the next launch?\" buttons {\"Not now\", \"Turn on\"} default button \"Turn on\" with icon note)")
-        if c == "Turn on" {
+        let c = osa(dialogScript(L("There's no DLL log yet.\n\nIt is the SAI side of the bridge: one line per pen packet, seen from inside SAI. Read it when pressure reaches this app but not the canvas.\n\nIt is only written when SAI is launched with logging on, which is off by default.\n\nTurn it on for the next launch?"),
+                                 buttons: [L("Not now"), L("Turn on")], default: L("Turn on")))
+        if c == L("Turn on") {
             setDLLLogging(true)
-            alertUser("Logging is on.\n\nQuit SAI if it's running, launch it again, draw a little, then open the DLL log.")
+            alertUser(L("Logging is on.\n\nQuit SAI if it's running, launch it again, draw a little, then open the DLL log."))
         }
     }
 
@@ -75,10 +76,10 @@ extension SetupController {
     func bridgeDiagnosticLine() -> String {
         let (st, age) = bridgeStatus()
         guard let st = st, let age = age else {
-            return "never seen. SAI has not loaded our DLL, or hasn't run since it was installed"
+            return "never seen. SAI has not loaded our DLL, or hasn't run since it was installed"   // en-only: the report
         }
         let v = BridgeCheck.verdict(st, ageSeconds: age)
-        return "\(v) · \(Int(age))s ago · open=\(st.open) recv=\(st.recv) posted=\(st.posted) fetched=\(st.fetched) pmax=\(st.pmax) · built \(st.build)"
+        return "\(v) · \(Int(age))s ago · open=\(st.open) recv=\(st.recv) posted=\(st.posted) fetched=\(st.fetched) pmax=\(st.pmax) · built \(st.build)"   // en-only: the report
     }
     @objc func revealPrefix() {
         NSWorkspace.shared.selectFile(prefixSAIExe, inFileViewerRootedAtPath: appPrefix)
@@ -96,7 +97,7 @@ extension SetupController {
     /// Reveal the certificate itself, so "where did it actually go?" is one click.
     @objc func revealLicense() {
         guard let name = installedLicenseName(), let dir = licenseLocations().first else {
-            alertUser("No license installed yet.\n\nUse Install… on the SAI license row. Licenses come from SYSTEMAX; this app can't provide one.")
+            alertUser(L("No license installed yet.\n\nUse Install… on the SAI license row. Licenses come from SYSTEMAX; this app can't provide one."))
             return
         }
         NSWorkspace.shared.selectFile("\(dir)/\(name)", inFileViewerRootedAtPath: dir)
@@ -108,7 +109,7 @@ extension SetupController {
     @objc func openBrushesFolder() {
         let p = NSHomeDirectory() + "/Documents/SYSTEMAX Software Development/SAIv2/settings"
         guard FileManager.default.fileExists(atPath: p) else {
-            alertUser("SAI's settings folder isn't there yet.\n\nStart SAI once from this app, close it, then try again. SAI makes the folder the first time it starts.")
+            alertUser(L("SAI's settings folder isn't there yet.\n\nStart SAI once from this app, close it, then try again. SAI makes the folder the first time it starts."))
             return
         }
         NSWorkspace.shared.open(URL(fileURLWithPath: p))
@@ -117,7 +118,7 @@ extension SetupController {
         if let u = URL(string: kofiURL) { NSWorkspace.shared.open(u) }
     }
     func openFolder(_ p: String) {
-        guard FileManager.default.fileExists(atPath: p) else { alertUser("That folder doesn't exist yet:\n\n\(p)"); return }
+        guard FileManager.default.fileExists(atPath: p) else { alertUser(L("That folder doesn't exist yet:\n\n%@", p)); return }
         NSWorkspace.shared.open(URL(fileURLWithPath: p))
     }
     // ---- health check -------------------------------------------------------
@@ -134,8 +135,8 @@ extension SetupController {
         return String(data: d, encoding: .utf8) ?? ""
     }
     @objc func healthCheckTapped() {
-        console.string = "Running health check… (querying the Wine registry, a few seconds)"
-        subtitle.stringValue = "Running health check…"
+        console.string = L("Running health check… (querying the Wine registry, a few seconds)")
+        subtitle.stringValue = L("Running health check…")
         DispatchQueue.global().async {
             let report = self.buildHealthReport()
             DispatchQueue.main.async {
@@ -143,13 +144,13 @@ extension SetupController {
                 self.console.scrollToEndOfDocument(nil)
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(report, forType: .string)
-                self.subtitle.stringValue = "Health check done. Copied to clipboard."
+                self.subtitle.stringValue = L("Health check done. Copied to clipboard.")
             }
         }
     }
     func buildHealthReport() -> String {
         let fm = FileManager.default
-        var lines: [String] = ["=== Pen health check ===",
+        var lines: [String] = ["=== Pen health check ===",   // en-only: the report
                                "version \(currentVersion())", ""]
         var problems = 0
         func check(_ label: String, _ ok: Bool, _ detail: String = "", fatal: Bool = true) {
@@ -160,36 +161,36 @@ extension SetupController {
 
         // --- Wine
         let wine = wineBin()
-        check("Wine runtime", wine != nil, wine ?? "not found in /Applications or $WINE")
+        check("Wine runtime", wine != nil, wine ?? "not found in /Applications or $WINE")   // en-only: the report
 
         // --- source folder
         let src = savedSAIPath()
-        check("SAI source folder recorded", src != nil, src ?? "none chosen")
+        check("SAI source folder recorded", src != nil, src ?? "none chosen")   // en-only: the report
         if let s = src {
-            check("SAI source still exists", fm.fileExists(atPath: "\(s)/sai2.exe"),
-                  fm.fileExists(atPath: "\(s)/sai2.exe") ? s : "missing sai2.exe at \(s)", fatal: false)
+            check("SAI source still exists", fm.fileExists(atPath: "\(s)/sai2.exe"),   // en-only: the report
+                  fm.fileExists(atPath: "\(s)/sai2.exe") ? s : "missing sai2.exe at \(s)", fatal: false)   // en-only: the report
         }
 
         // --- prefix layout
-        check("Wine prefix exists", fm.fileExists(atPath: appPrefix), appPrefix)
-        check("drive_c exists", fm.fileExists(atPath: "\(appPrefix)/drive_c"))
-        check("SAI2 folder in prefix", fm.fileExists(atPath: prefixSAIDir), prefixSAIDir)
+        check("Wine prefix exists", fm.fileExists(atPath: appPrefix), appPrefix)   // en-only: the report
+        check("drive_c exists", fm.fileExists(atPath: "\(appPrefix)/drive_c"))   // en-only: the report
+        check("SAI2 folder in prefix", fm.fileExists(atPath: prefixSAIDir), prefixSAIDir)   // en-only: the report
         let exeAttrs = try? fm.attributesOfItem(atPath: prefixSAIExe)
         let exeSize = (exeAttrs?[.size] as? Int) ?? 0
-        check("sai2.exe installed", saiInstalledInPrefix(),
+        check("sai2.exe installed", saiInstalledInPrefix(),   // en-only: the report
               exeSize > 0 ? "\(exeSize / 1024 / 1024) MB" : "missing")
-        check("install matches selected source", !prefixIsStale(),
-              prefixIsStale() ? "prefix was built from: \(installedSrcPath() ?? "unknown")" : "")
+        check("install matches selected source", !prefixIsStale(),   // en-only: the report
+              prefixIsStale() ? "prefix was built from: \(installedSrcPath() ?? "unknown")" : "")   // en-only: the report
 
         // --- the bridge
         let sysDLL = "\(appPrefix)/drive_c/windows/system32/wintab32.dll"
-        check("wintab32.dll in system32", fm.fileExists(atPath: sysDLL), sysDLL)
+        check("wintab32.dll in system32", fm.fileExists(atPath: sysDLL), sysDLL)   // en-only: the report
         if let res = Bundle.main.resourcePath {
             let a = fm.contents(atPath: "\(res)/wintab32.dll")
             let b = fm.contents(atPath: sysDLL)
             if let a = a, let b = b {
-                check("wintab32.dll matches this build", a == b,
-                      a == b ? "" : "installed DLL differs from the one shipped in this app. Reinstall to fix", fatal: false)
+                check("wintab32.dll matches this build", a == b,   // en-only: the report
+                      a == b ? "" : "installed DLL differs from the one shipped in this app. Reinstall to fix", fatal: false)   // en-only: the report
             }
         }
 
@@ -197,40 +198,40 @@ extension SetupController {
         // Read from user.reg rather than asked of wine: instant, works with Wine
         // missing, and it is the SAME read the launch path heals from — so this
         // check can never disagree with what the app actually does.
-        check("Wine loads OUR wintab32 (DllOverrides)", bridgeOverrideInstalled(),
+        check("Wine loads OUR wintab32 (DllOverrides)", bridgeOverrideInstalled(),   // en-only: the report
               BridgeCheck.overrideValue(inUserReg: readUserReg() ?? "")
-                ?? "key not set. Wine loads its own wintab32, so SAI draws without pressure. Repair fixes it.")
+                ?? "key not set. Wine loads its own wintab32, so SAI draws without pressure. Repair fixes it.")   // en-only: the report
         // Not fatal: SAI is usually closed when someone runs a health check, and
         // "we have never seen the far side" is not the same as "it is broken".
         let (bst, bage) = bridgeStatus()
-        check("bridge seen alive inside SAI", BridgeCheck.verdict(bst, ageSeconds: bage) == .working,
+        check("bridge seen alive inside SAI", BridgeCheck.verdict(bst, ageSeconds: bage) == .working,   // en-only: the report
               bridgeDiagnosticLine(), fatal: false)
         // Read from user.reg, i.e. what Wine will actually use, and compared
         // with the Keys tab. Not fatal: the tab's settings are written at the
         // next launch, so a difference before that is expected, not broken.
         let keys = storedKeyMapping()
         let off = keys.mismatches(againstUserReg: readUserReg() ?? "")
-        check("modifier keys in Wine match the Keys tab", off.isEmpty,
+        check("modifier keys in Wine match the Keys tab", off.isEmpty,   // en-only: the report
               off.isEmpty ? keys.summary
-                          : "differs: \(off.joined(separator: ", ")). Applied the next time SAI is launched from this app.",
+                          : "differs: \(off.joined(separator: ", ")). Applied the next time SAI is launched from this app.",   // en-only: the report
               fatal: false)
 
         // --- licence + runtime files
-        check("license (.slc) in prefix", installedLicenseName() != nil,
-              installedLicenseName().map(maskedLicenseName) ?? "none (SAI can draw but not save)", fatal: false)
-        check("stashed license backup", !slcFiles(in: licenseStashDir()).isEmpty,
+        check("license (.slc) in prefix", installedLicenseName() != nil,   // en-only: the report
+              installedLicenseName().map(maskedLicenseName) ?? "none (SAI can draw but not save)", fatal: false)   // en-only: the report
+        check("stashed license backup", !slcFiles(in: licenseStashDir()).isEmpty,   // en-only: the report
               slcFiles(in: licenseStashDir()).map(maskedLicenseName).joined(separator: ", "), fatal: false)
-        check("pressure file", fm.fileExists(atPath: "\(appPrefix)/drive_c/wt_pressure.txt"),
+        check("pressure file", fm.fileExists(atPath: "\(appPrefix)/drive_c/wt_pressure.txt"),   // en-only: the report
               "", fatal: false)
 
         // --- permission
-        check("Input Monitoring granted", inputMonitoringGranted(),
-              inputMonitoringGranted() ? "" : "System Settings → Privacy & Security → Input Monitoring")
+        check("Input Monitoring granted", inputMonitoringGranted(),   // en-only: the report
+              inputMonitoringGranted() ? "" : "System Settings → Privacy & Security → Input Monitoring")   // en-only: the report
 
         lines.append("")
         lines.append(problems == 0
-            ? "RESULT: everything checks out."
-            : "RESULT: \(problems) problem\(problems == 1 ? "" : "s") found. 'Install from scratch' fixes most of them.")
+            ? "RESULT: everything checks out."   // en-only: the report
+            : "RESULT: \(problems) problem\(problems == 1 ? "" : "s") found. 'Install from scratch' fixes most of them.")   // en-only: the report
         return lines.joined(separator: "\n")
     }
     func wakeLogLineCount() -> Int {
@@ -244,8 +245,8 @@ extension SetupController {
         recording = RecSnapshot(t: Date(), seq: seq, tabletPtr: g_evTabletPtr,
                                 tabletMouse: g_evTabletMouse, prox: g_evProx,
                                 plainMouse: g_evPlainMouse, wakeLines: wakeLogLineCount())
-        recBtn.title = "■ Stop recording"
-        console.string = "● Recording… reproduce the problem now, then press Stop."
+        recBtn.title = L("■ Stop recording")
+        console.string = "● " + L("Recording… reproduce the problem now, then press Stop.")
         let t = Timer(timeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
             guard let self = self, self.recording != nil else { return }
             let p = max(0, lastKeyP)
@@ -261,7 +262,7 @@ extension SetupController {
         wlog("=== RECORDING STOPPED ===")
         recTimer?.invalidate(); recTimer = nil
         recording = nil
-        recBtn.title = "● Record session"
+        recBtn.title = L("● Record session")
 
         let dur = Date().timeIntervalSince(r.t)
         // only the wake-log lines written during the window
@@ -269,9 +270,10 @@ extension SetupController {
         if let s = try? String(contentsOfFile: "/tmp/sai-wake.log", encoding: .utf8) {
             newLines = s.split(separator: "\n").map(String.init).dropFirst(r.wakeLines).map { $0 }
         }
-        let win = g_saiWindow.isEmpty ? "none on screen"
+        let win = g_saiWindow.isEmpty ? "none on screen"   // en-only: the report
             : "\(Int(g_saiWindow.width))x\(Int(g_saiWindow.height)) at (\(Int(g_saiWindow.minX)),\(Int(g_saiWindow.minY)))"
         let pct = Int((Double(recMaxPressure) / Double(PressureCore.maxPressure) * 100).rounded())
+        // en-only: the report
         var out = """
         === Pen session recording ===
         version   \(currentVersion())      duration  \(String(format: "%.1fs", dur))
@@ -301,16 +303,16 @@ extension SetupController {
 
         --- wake log during recording (\(newLines.count) lines) ---
         """
-        out += "\n" + (newLines.isEmpty ? "(nothing, no wake/auto-wake fired)" : newLines.joined(separator: "\n"))
+        out += "\n" + (newLines.isEmpty ? "(nothing, no wake/auto-wake fired)" : newLines.joined(separator: "\n"))   // en-only: the report
 
         // interpretation, so the numbers mean something without reading the code
         var notes: [String] = []
-        if seq - r.seq == 0 { notes.append("• No pen samples reached SAI. Either the pen wasn't used, or Input Monitoring is off.") }
+        if seq - r.seq == 0 { notes.append("• No pen samples reached SAI. Either the pen wasn't used, or Input Monitoring is off.") }   // en-only: the report
         if g_evPlainMouse - r.plainMouse > 0 && g_evTabletMouse - r.tabletMouse == 0 && g_penEverSeen {
-            notes.append("• Pen arrived as a PLAIN mouse. The Wacom driver demoted it: the app-switch freeze signature (issue #2).")
+            notes.append("• Pen arrived as a PLAIN mouse. The Wacom driver demoted it: the app-switch freeze signature (issue #2).")   // en-only: the report
         }
-        if recMaxPressure == 0 && seq - r.seq > 0 { notes.append("• Samples flowed but pressure never exceeded 0: hover only, no contact.") }
-        if !newLines.isEmpty { notes.append("• Wake activity fired during this window (see above).") }
+        if recMaxPressure == 0 && seq - r.seq > 0 { notes.append("• Samples flowed but pressure never exceeded 0: hover only, no contact.") }   // en-only: the report
+        if !newLines.isEmpty { notes.append("• Wake activity fired during this window (see above).") }   // en-only: the report
         if !notes.isEmpty { out += "\n\n--- notes ---\n" + notes.joined(separator: "\n") }
 
         console.string = out
@@ -324,7 +326,7 @@ extension SetupController {
         f.formatOptions = [.withYear, .withMonth, .withDay, .withTime]
         let path = "\(dir)/session-\(f.string(from: r.t).replacingOccurrences(of: ":", with: "-")).log"
         try? out.write(toFile: path, atomically: true, encoding: .utf8)
-        subtitle.stringValue = "Recording saved + copied to clipboard."
+        subtitle.stringValue = L("Recording saved + copied to clipboard.")
     }
     /// One button for someone with a problem, and deliberately NOT behind
     /// Developer mode.
@@ -336,14 +338,14 @@ extension SetupController {
     /// person reporting it could not have found them: they were behind a switch
     /// marked Developer.
     @objc func copyProblemReport() {
-        subtitle.stringValue = "Collecting the report…"
+        subtitle.stringValue = L("Collecting the report…")
         DispatchQueue.global().async {
             var out = self.diagnosticsText()
             out += "\n\n" + self.buildHealthReport()
             if let log = try? String(contentsOfFile: "/tmp/sai-wake.log", encoding: .utf8) {
                 let tail = log.components(separatedBy: .newlines).suffix(60)
                     .joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-                if !tail.isEmpty { out += "\n\n=== recent log ===\n" + tail }
+                if !tail.isEmpty { out += "\n\n=== recent log ===\n" + tail }   // en-only: the report
             }
             // The account name goes no further than this machine: everything
             // below is written to be pasted into a public issue. Advanced has a
@@ -354,8 +356,8 @@ extension SetupController {
             DispatchQueue.main.async {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(safe, forType: .string)
-                self.subtitle.stringValue = "Report copied to the clipboard."
-                alertUser("Copied.\n\nPaste it into your bug report. It says what this build is, what is installed, whether Wine loads our pressure bridge, and what SAI last received.")
+                self.subtitle.stringValue = L("Report copied to the clipboard.")
+                alertUser(L("Copied.\n\nPaste it into your bug report. It says what this build is, what is installed, whether Wine loads our pressure bridge, and what SAI last received."))
             }
         }
     }
@@ -370,7 +372,7 @@ extension SetupController {
             DispatchQueue.main.async {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(text, forType: .string)
-                alertUser("Diagnostics copied to the clipboard:\n\n\(text)")
+                alertUser(L("Diagnostics copied to the clipboard:") + "\n\n" + text)
             }
         }
     }
@@ -410,7 +412,7 @@ extension SetupController {
         #endif
         let translated = (sysctlInt("sysctl.proc_translated") ?? 0) == 1
         out.append("Mac: \(model) · \(cpu)")
-        out.append("this app: \(appArch)\(translated ? " (running under Rosetta)" : "")")
+        out.append("this app: \(appArch)\(translated ? " (running under Rosetta)" : "")")   // en-only: the report
         if let w = wineBin() {
             // Whether it STARTS, and if not why: "version unknown" was all a
             // report said about an Intel Wine on an Apple chip without Rosetta.
@@ -419,12 +421,12 @@ extension SetupController {
         }
         if let line = WineStartCore.rosettaReportLine(WineStartCore.rosettaInstalled()) { out.append(line) }
         let tablets = detectTablets()
-        out.append("tablets: " + (tablets.isEmpty ? "none detected"
+        out.append("tablets: " + (tablets.isEmpty ? "none detected"   // en-only: the report
             : tablets.map { t in
-                let range = t.fullScale.map { "\($0 + 1) levels" } ?? "range not reported"
+                let range = t.fullScale.map { "\($0 + 1) levels" } ?? "range not reported"   // en-only: the report
                 return "\(t.name) [\(t.transport)] \(range)"
               }.joined(separator: ", ")))
-        out.append("pressure levels in use: \(PressureCore.maxPressure + 1)")
+        out.append("pressure levels in use: \(PressureCore.maxPressure + 1)")   // en-only: the report
         return out
     }
 
@@ -433,27 +435,27 @@ extension SetupController {
         var os = ProcessInfo.processInfo.operatingSystemVersionString
         os = os.replacingOccurrences(of: "Version ", with: "")
         let lines = [
-            "Pen \(currentVersion())",
+            "Pen \(currentVersion())",   // en-only: the report
             "macOS: \(os)",
         ] + machineLines() + [
-            "Wine path: \(wineBin() ?? "NOT FOUND")",
-            "Prefix: \(appPrefix)  (exists: \(fm.fileExists(atPath: appPrefix)))",
-            "SAI source: \(savedSAIPath() ?? "none")",
-            "SAI installed from: \(installedSrcPath() ?? "unknown")",
-            "sai2.exe in prefix: \(saiInstalledInPrefix())",
-            "prefix stale: \(prefixIsStale())",
+            "Wine path: \(wineBin() ?? "NOT FOUND")",   // en-only: the report
+            "Prefix: \(appPrefix)  (exists: \(fm.fileExists(atPath: appPrefix)))",   // en-only: the report
+            "SAI source: \(savedSAIPath() ?? "none")",   // en-only: the report
+            "SAI installed from: \(installedSrcPath() ?? "unknown")",   // en-only: the report
+            "sai2.exe in prefix: \(saiInstalledInPrefix())",   // en-only: the report
+            "prefix stale: \(prefixIsStale())",   // en-only: the report
             "license: \(installedLicenseName().map(maskedLicenseName) ?? "none")",
             // "the file is there" was the ONLY thing this used to say about the
             // bridge, and #29 was a machine where the file was there, correct,
             // and never loaded. The next two lines are the ones that answer it.
-            "wintab32.dll: \(fm.fileExists(atPath: "\(appPrefix)/drive_c/windows/system32/wintab32.dll")) (\(bridgeDLLMatchesApp() ? "matches this app" : "DIFFERENT from this app, Repair"))",
-            "DLL override: \(BridgeCheck.overrideValue(inUserReg: readUserReg() ?? "") ?? "MISSING, Wine loads its own wintab32")",
-            "bridge in SAI: \(bridgeDiagnosticLine())",
-            "Input Monitoring: \(inputMonitoringGranted())",
-            "auto-wake: \(autoWake)",
+            "wintab32.dll: \(fm.fileExists(atPath: "\(appPrefix)/drive_c/windows/system32/wintab32.dll")) (\(bridgeDLLMatchesApp() ? "matches this app" : "DIFFERENT from this app, Repair"))",   // en-only: the report
+            "DLL override: \(BridgeCheck.overrideValue(inUserReg: readUserReg() ?? "") ?? "MISSING, Wine loads its own wintab32")",   // en-only: the report
+            "bridge in SAI: \(bridgeDiagnosticLine())",   // en-only: the report
+            "Input Monitoring: \(inputMonitoringGranted())",   // en-only: the report
+            "auto-wake: \(autoWake)",   // en-only: the report
             "keys: \(storedKeyMapping().summary)"
                 + (storedKeyMapping().mismatches(againstUserReg: readUserReg() ?? "").isEmpty
-                   ? "" : " (Wine has something else until SAI is relaunched)"),
+                   ? "" : " (Wine has something else until SAI is relaunched)"),   // en-only: the report
         ]
         return lines.joined(separator: "\n")
     }

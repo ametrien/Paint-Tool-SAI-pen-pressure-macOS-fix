@@ -54,10 +54,10 @@ func licenseLocations() -> [String] {
 }
 func licenseLocationSummary() -> String {
     let have = licenseLocations()
-    if have.count == licenseDirs.count { return "in both locations (works on old and new SAI builds)" }
-    if have.isEmpty { return "not installed" }
-    return have.contains(prefixSAIDir) ? "only next to sai2.exe (older builds)"
-                                       : "only in settings/ (Major Renovated build)"
+    if have.count == licenseDirs.count { return L("in both locations (works on old and new SAI builds)") }
+    if have.isEmpty { return L("not installed") }
+    return have.contains(prefixSAIDir) ? L("only next to sai2.exe (older builds)")
+                                       : L("only in settings/ (Major Renovated build)")
 }
 
 @discardableResult

@@ -371,6 +371,7 @@ clipboard, with your user name hidden by default.
 - **Your drawings in Finder:** a `.sai2` file shows its picture as its icon, and the space bar shows it bigger, without opening SAI
 - **Drawing statistics:** time and strokes by day, hour, weekday and a calendar of the year
 - **One app, no terminal:** Wine is installed for you, and SAI and the app update in place
+- **Pen in English or 日本語:** it follows your Mac's language, or choose in **Advanced › General › Pen's language**
 
 <details>
 <summary><b>The full list</b></summary>
@@ -390,6 +391,7 @@ clipboard, with your user name hidden by default.
 - **⌃⌥⌘Space** brings back a SAI window that has gone missing, and it can do that automatically when you switch back to SAI
 - **Sharp, full-resolution SAI on Retina screens**, without the drawing lag, with a Wine that has the fix (Setup installs one)
 - **Chinese, Japanese and Korean text instead of boxes**, with the fonts already on your Mac, and **SAI's menus in Japanese** if you like
+- **Pen itself in English or 日本語:** Japanese when your Mac's language list has it before English, English otherwise; **Advanced › General › Pen's language** picks one, and it applies after Pen restarts
 
 **[Canvas timelapse](#canvas-timelapse)** *(v0.2.0+)*
 

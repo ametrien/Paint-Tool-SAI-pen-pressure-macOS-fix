@@ -54,7 +54,7 @@ private func readTrimmed(_ path: String) -> String? {
 func storedRetinaSetting() -> Bool? {
     switch readTrimmed(retinaSettingFile()) {
     case "on": return true
-    case "off": return false
+    case "off": return false   // en-only: the settings file's word
     default: return nil
     }
 }
@@ -278,27 +278,27 @@ extension SetupController {
     /// The Display card on Advanced: sharp text, and SAI's language and font.
     /// The long explanations are behind ⓘ buttons (CardViews.swift).
     func buildDisplaySection() -> CardView {
-        let card = CardView("Display", width: rowWidth)
+        let card = CardView(L("Display"), width: rowWidth)
         retinaCheck = NSButton(checkboxWithTitle: "", target: self, action: #selector(retinaToggled))
-        retinaCheck.setAccessibilityLabel("Sharp text on Retina screens")
+        retinaCheck.setAccessibilityLabel(L("Sharp text on Retina screens"))
         // The warning about slower strokes is only true for a Wine WITHOUT the
         // fix (issue #39): with our patch or Wine 11.22+, sharp text draws
         // smoothly and is on by default. Reading the Wine's state costs a
         // version call, so it happens off the main thread and the ⓘ text
         // catches up a moment after the tab opens.
-        let scaling = "In SAI, set Window › Scaling of User Interface to 200% with sharp text and 100% without, "
-            + "then restart SAI.\n\nSome small panel icons stay small at 200%. That is SAI's own icon art."
-        displayInfo = "Sharper SAI on a Retina screen.\n\n" + scaling
-        card.addFull(cardRow("Sharp text on Retina screens", [retinaCheck],
-            info: InfoButton("Sharp text", text: { [weak self] in self?.displayInfo ?? "" })))
+        let scaling = L("In SAI, set Window › Scaling of User Interface to 200% with sharp text and 100% without, "
+            + "then restart SAI.\n\nSome small panel icons stay small at 200%. That is SAI's own icon art.")
+        displayInfo = L("Sharper SAI on a Retina screen.") + "\n\n" + scaling
+        card.addFull(cardRow(L("Sharp text on Retina screens"), [retinaCheck],
+            info: InfoButton(L("Sharp text"), text: { [weak self] in self?.displayInfo ?? "" })))
         DispatchQueue.global(qos: .utility).async { [weak self] in
             let hasFix = wineHasRetinaFix()
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.displayInfo = (hasFix
-                    ? "Sharper SAI on a Retina screen, with no slowdown: your Wine has the fix for it. On by default.\n\n"
-                    : "Better quality, but strokes will most likely show up slower with this Wine. "
-                      + "The Wine card below can fix that. Off by default.\n\n") + scaling
+                    ? L("Sharper SAI on a Retina screen, with no slowdown: your Wine has the fix for it. On by default.")
+                    : L("Better quality, but strokes will most likely show up slower with this Wine. "
+                      + "The Wine card below can fix that. Off by default.")) + "\n\n" + scaling
             }
         }
         card.addDivider()
@@ -311,12 +311,12 @@ extension SetupController {
         langPopup.autoenablesItems = false        // a font missing on this Mac is greyed out
         langPopup.target = self
         langPopup.action = #selector(languagePicked)
-        card.addFull(cardRow("Language", [langPopup],
-            info: InfoButton("Language",
-                "SAI's menus come in English and Japanese. Chinese, Japanese and Korean text, "
+        card.addFull(cardRow(L("Language"), [langPopup],
+            info: InfoButton(L("Language"),
+                L("SAI's menus come in English and Japanese. Chinese, Japanese and Korean text, "
                 + "like layer names, shows with your Mac's fonts in both.\n\n"
                 + "Uses fonts on your Mac, nothing is copied. A font you downloaded: Add a font.\n\n"
-                + "The line under the menu is the font file in use. SAI's Text tool is not affected.")))
+                + "The line under the menu is the font file in use. SAI's Text tool is not affected."))))
 
         let pathRow = NSStackView()
         pathRow.orientation = .horizontal
@@ -326,8 +326,8 @@ extension SetupController {
         fontPathLabel.isSelectable = true
         fontPathLabel.lineBreakMode = .byTruncatingMiddle
         fontPathLabel.widthAnchor.constraint(lessThanOrEqualToConstant: card.innerWidth - 90).isActive = true
-        fontPathLabel.setAccessibilityLabel("The font file used for Chinese, Japanese and Korean text")
-        fontCopyButton = NSButton(title: "Copy path", target: self, action: #selector(copyFontPath))
+        fontPathLabel.setAccessibilityLabel(L("The font file used for Chinese, Japanese and Korean text"))
+        fontCopyButton = NSButton(title: L("Copy path"), target: self, action: #selector(copyFontPath))
         fontCopyButton.controlSize = .small
         fontCopyButton.bezelStyle = .rounded
         pathRow.addArrangedSubview(fontPathLabel)
@@ -392,16 +392,16 @@ extension SetupController {
         }
         if !own.isEmpty {
             menu.addItem(.separator())
-            add("Your fonts", "", enabled: false)
+            add(L("Your fonts"), "", enabled: false)
             for o in own {
                 let missing = !FileManager.default.fileExists(atPath: o.path)
-                add(o.font.family + (missing ? " (not found)" : ""),
+                add(o.font.family + (missing ? " " + L("(not found)") : ""),
                     FontLinkCore.Choice.font(o.font, path: o.path).stored, enabled: !missing)
             }
         }
         menu.addItem(.separator())
-        add("Add a font…", "add")
-        add("Off", "off")
+        add(L("Add a font…"), "add")
+        add(L("Off"), "off")
 
         let key: String
         switch FontLinkCore.selection(saiLanguage: shownSAILanguage(), font: choice) {
@@ -430,7 +430,7 @@ extension SetupController {
         if displayNeedsSAIRestart && !saiProcessRunning() { displayNeedsSAIRestart = false }
         let show = displayNeedsSAIRestart
         displayRestartNote.stringValue = show
-            ? "SAI is open with the old display settings. Save your work, quit SAI and launch it again."
+            ? L("SAI is open with the old display settings. Save your work, quit SAI and launch it again.")
             : ""
         if displayRestartNote.isHidden == show {
             displayRestartNote.isHidden = !show
@@ -474,7 +474,7 @@ extension SetupController {
         panel.allowedContentTypes = [.font]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.message = "Choose a font with Chinese, Japanese or Korean characters"
+        panel.message = L("Choose a font with Chinese, Japanese or Korean characters")
         guard panel.runModal() == .OK, let url = panel.url else { refreshLanguageMenu(); return }
         let folder = url.deletingLastPathComponent().path
         let installed = (FontLinkCore.installedFontDirs(home: NSHomeDirectory())
@@ -482,9 +482,9 @@ extension SetupController {
         guard installed else {
             NSWorkspace.shared.open([url], withApplicationAt: URL(fileURLWithPath: "/System/Applications/Font Book.app"),
                                     configuration: NSWorkspace.OpenConfiguration())
-            note("Install the font first",
-                 "Wine can only use fonts that are installed on your Mac. Font Book is opening with this font. "
-                 + "Click Install there, then choose the font from the Language menu.")
+            note(L("Install the font first"),
+                 L("Wine can only use fonts that are installed on your Mac. Font Book is opening with this font. "
+                 + "Click Install there, then choose the font from the Language menu."))
             refreshLanguageMenu(); return
         }
         let wineOwn = FontLinkCore.wineEntries(FontLinkCore.systemLinks(systemReg: prefixSystemReg()),
@@ -492,12 +492,12 @@ extension SetupController {
         guard let data = try? Data(contentsOf: url, options: .alwaysMapped),
               let family = FontLinkCore.gdiFamilies(fontData: data).first,
               !url.lastPathComponent.contains(","), !url.lastPathComponent.contains("\\") else {
-            note("This font cannot be used", "Its name could not be read from the file.")
+            note(L("This font cannot be used"), L("Its name could not be read from the file."))
             refreshLanguageMenu(); return
         }
         let f = FontLinkCore.LinkFont(file: url.lastPathComponent, family: family)
         guard FontLinkCore.canOffer(f, wineEntries: wineOwn) else {
-            note("Wine already uses this font", "It is in Wine's own list for missing characters, so there is nothing to add.")
+            note(L("Wine already uses this font"), L("It is in Wine's own list for missing characters, so there is nothing to add."))
             refreshLanguageMenu(); return
         }
         applyLanguageChoice(saiLanguage: nil, font: .font(f, path: url.path))
@@ -507,7 +507,7 @@ extension SetupController {
         let a = NSAlert()
         a.messageText = title
         a.informativeText = text
-        a.addButton(withTitle: "OK")
+        a.addButton(withTitle: L("OK"))
         a.runModal()
     }
 
@@ -553,13 +553,13 @@ extension SetupController {
             return
         }
         let a = NSAlert()
-        a.messageText = "SAI has to restart for this"
-        a.informativeText = "Save your drawings in SAI first.\n\n"
+        a.messageText = L("SAI has to restart for this")
+        a.informativeText = L("Save your drawings in SAI first.\n\n"
             + "Close and reopen closes SAI like its own close button does, then opens it again. "
-            + "Later keeps SAI open and applies the change the next time it starts."
-        a.addButton(withTitle: "Close and reopen SAI")
-        a.addButton(withTitle: "Later")
-        a.addButton(withTitle: "Cancel")
+            + "Later keeps SAI open and applies the change the next time it starts.")
+        a.addButton(withTitle: L("Close and reopen SAI"))
+        a.addButton(withTitle: L("Later"))
+        a.addButton(withTitle: L("Cancel"))
         switch a.runModal() {
         case .alertFirstButtonReturn:
             apply()

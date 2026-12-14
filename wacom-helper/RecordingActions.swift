@@ -33,13 +33,13 @@ extension SetupController {
         let frames = timelapseFrameCount()
         let segments = timelapseSegmentCount()
         guard frames > 0 || segments > 0 else {
-            alertUser("Nothing recorded yet.\n\nTurn on “Record timelapse”, then launch SAI and draw. "
-                      + "Each finished stroke captures a frame.")
+            alertUser(L("Nothing recorded yet.\n\nTurn on “Record timelapse”, then launch SAI and draw. "
+                      + "Each finished stroke captures a frame."))
             return
         }
         guard let enc = Bundle.main.resourcePath.map({ "\($0)/sai-timelapse-encoder" }),
               FileManager.default.isExecutableFile(atPath: enc) else {
-            alertUser("The timelapse encoder is missing from the app bundle.")
+            alertUser(L("The timelapse encoder is missing from the app bundle."))
             return
         }
         libMakingVideo = true
@@ -78,14 +78,14 @@ extension SetupController {
                 if p.terminationStatus == 0, let first = made.first {
                     self.showPreview(first)
                     if made.count > 1 {
-                        alertUser("Made \(made.count) videos, one per canvas.\n\nIn \(prettyPath(timelapseOutputFolder()))")
+                        alertUser(L("Made %d videos, one per canvas.\n\nIn %@", made.count, prettyPath(timelapseOutputFolder())))
                     }
                     if revealInFinder {
                         NSWorkspace.shared.activateFileViewerSelecting(made.map { URL(fileURLWithPath: $0) })
                     }
                     self.askAboutPendingSessions(justFiled: filed)
                 } else {
-                    alertUser("Could not build the video.\n\n\(log)")
+                    alertUser(L("Could not build the video.") + "\n\n" + log)
                 }
                 self.libMakingVideo = false
                 self.refreshRecordingTab()
@@ -127,15 +127,15 @@ extension SetupController {
     @objc func discardTimelapseFrames() {
         let n = timelapseFrameCount()
         let segs = timelapseSegmentCount()
-        guard n > 0 || segs > 0 else { alertUser("Nothing recorded to discard."); return }
+        guard n > 0 || segs > 0 else { alertUser(L("Nothing recorded to discard.")); return }
         // Segments ARE the recording once the live encoder has been through, so
         // discarding only loose frames would leave the session behind.
         stopLiveEncoder()
         let a = NSAlert()
-        a.messageText = segs > 0 ? "Discard this recording?"
-                                 : "Discard \(n) recorded frame(s)?"
-        a.informativeText = "This only deletes the timelapse recording. Your artwork is untouched."
-        a.addButton(withTitle: "Discard"); a.addButton(withTitle: "Cancel")
+        a.messageText = segs > 0 ? L("Discard this recording?")
+                                 : n == 1 ? L("Discard 1 recorded frame?") : L("Discard %d recorded frames?", n)
+        a.informativeText = L("This only deletes the timelapse recording. Your artwork is untouched.")
+        a.addButton(withTitle: L("Discard")); a.addButton(withTitle: L("Cancel"))
         guard a.runModal() == .alertFirstButtonReturn else { return }
         for f in (try? FileManager.default.contentsOfDirectory(atPath: timelapseFramesDir)) ?? []
         where f.hasSuffix(".frame") {

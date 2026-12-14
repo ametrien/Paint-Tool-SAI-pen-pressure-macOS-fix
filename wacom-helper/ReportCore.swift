@@ -50,7 +50,7 @@ enum ReportCore {
         for m in re.matches(in: out, range: NSRange(location: 0, length: ns.length)) {
             let name = ns.substring(with: m.range(at: 1))
             result += ns.substring(with: NSRange(location: last, length: m.range.location - last))
-            result += (name == "Shared") ? ns.substring(with: m.range) : "/Users/\(placeholder)"
+            result += (name == "Shared") ? ns.substring(with: m.range) : "/Users/\(placeholder)"   // en-only: a name, not text
             last = m.range.location + m.range.length
         }
         result += ns.substring(from: last)

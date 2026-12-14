@@ -161,7 +161,7 @@ func timelapseUsage(_ dir: String) -> (total: Int64, canvases: [TLCanvasUsage]) 
         }
     }
     let list = frames.keys.sorted().map {
-        TLCanvasUsage(name: labels[$0] ?? String(format: "canvas-%llx", $0),
+        TLCanvasUsage(name: labels[$0] ?? String(format: "canvas-%llx", $0),   // en-only
                       frames: frames[$0] ?? 0, bytes: bytes[$0] ?? 0)
     }
     return (total, list)

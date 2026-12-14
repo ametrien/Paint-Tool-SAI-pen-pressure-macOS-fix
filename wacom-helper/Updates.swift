@@ -19,16 +19,16 @@ func unpackUpdate(zip: String, into dir: String) -> Result<UpdatePackage, Update
     // three, and a mangled signature fails verification, which would look like a
     // tampered download rather than the wrong tool.
     let p = runProc("/usr/bin/ditto", ["-x", "-k", zip, dir])
-    guard p.terminationStatus == 0 else { return .failure(UpdateProblem(reason: "couldn't expand the download")) }
+    guard p.terminationStatus == 0 else { return .failure(UpdateProblem(reason: L("couldn't expand the download"))) }
     guard let entries = try? fm.contentsOfDirectory(atPath: dir),
           let app = entries.first(where: { $0.hasSuffix(".app") }) else {
-        return .failure(UpdateProblem(reason: "no app inside the download"))
+        return .failure(UpdateProblem(reason: L("no app inside the download")))
     }
     let appPath = "\(dir)/\(app)"
     guard let plist = NSDictionary(contentsOfFile: "\(appPath)/Contents/Info.plist"),
           let v = plist["CFBundleShortVersionString"] as? String,
           let id = plist["CFBundleIdentifier"] as? String else {
-        return .failure(UpdateProblem(reason: "the app inside the download has no version"))
+        return .failure(UpdateProblem(reason: L("the app inside the download has no version")))
     }
     return .success(UpdatePackage(appPath: appPath, version: v, bundleID: id))
 }
@@ -49,7 +49,7 @@ func fetchWithRetry(_ url: URL, accept: String? = nil, timeout: TimeInterval,
         req.timeoutInterval = timeout
         // A cached 503 must not be served back to the retry.
         req.cachePolicy = .reloadIgnoringLocalCacheData
-        if let a = accept { req.setValue(a, forHTTPHeaderField: "Accept") }
+        if let a = accept { req.setValue(a, forHTTPHeaderField: "Accept") }   // en-only: a name, not text
         var data: Data?, status: Int?
         let done = DispatchSemaphore(value: 0)
         URLSession.shared.dataTask(with: req) { d, resp, err in
@@ -96,12 +96,12 @@ extension SetupController {
               let url = URL(string: "https://api.github.com/repos/\(repoSlug)/releases/latest") else { return }
         updateChecking = true
         if updateCheckFailed, updateLabel != nil {
-            updateLabel.stringValue = "· Checking…"
+            updateLabel.stringValue = L("· Checking…")
             updateLabel.textColor = .tertiaryLabelColor
             updateBtn.isEnabled = false
         }
         DispatchQueue.global(qos: .utility).async { [weak self] in
-            let r = fetchWithRetry(url, accept: "application/vnd.github+json", timeout: 8)
+            let r = fetchWithRetry(url, accept: "application/vnd.github+json", timeout: 8)   // en-only
             let j = r.data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
             DispatchQueue.main.async {
                 guard let self = self else { return }
@@ -127,22 +127,22 @@ extension SetupController {
         wlog("update: check failed after \(attempts) tries, \(status.map { "error \($0)" } ?? "no answer")")
         updateCheckFailed = true
         guard updateLabel != nil else { return }
-        updateLabel.stringValue = "· Couldn't check for updates"
+        updateLabel.stringValue = L("· Couldn't check for updates")
         updateLabel.toolTip = updateFailureText(status: status) + "."
         updateLabel.textColor = .secondaryLabelColor
-        updateBtn.title = "Check again"
+        updateBtn.title = L("Check again")
         updateBtn.isEnabled = true
         updateBtn.isHidden = false
-        notesBtn.title = "Releases page"
+        notesBtn.title = L("Releases page")
         notesBtn.isHidden = false
     }
     func showUpdateStatus(tag: String, notes: String) {
         latestTag = tag; latestNotes = notes
         guard updateLabel != nil else { return }
         updateCheckFailed = false
-        updateBtn.title = "Update now"
+        updateBtn.title = L("Update now")
         updateBtn.isEnabled = true
-        notesBtn.title = "What's new"
+        notesBtn.title = L("What's new")
         if isNewer(tag, than: currentVersion()) {
             // Keep the label SHORT — a release-notes teaser here overflowed the
             // row. The first meaningful line goes in the tooltip instead (with
@@ -152,7 +152,7 @@ extension SetupController {
                 .first { !$0.isEmpty && !$0.hasPrefix("#") && !$0.hasPrefix(">") } ?? ""
             let teaser = first.replacingOccurrences(of: "**", with: "")
                 .replacingOccurrences(of: "`", with: "")
-            updateLabel.stringValue = "· Update available: \(tag)"
+            updateLabel.stringValue = "· " + L("Update available: %@", tag)
             updateLabel.toolTip = teaser.isEmpty ? nil : teaser
             updateLabel.textColor = .controlAccentColor
             updateBtn.isHidden = false
@@ -164,7 +164,7 @@ extension SetupController {
                 installUpdate(auto: true)
             }
         } else {
-            updateLabel.stringValue = "· up to date"
+            updateLabel.stringValue = L("· up to date")
             updateLabel.toolTip = nil
             updateLabel.textColor = .tertiaryLabelColor
             updateBtn.isHidden = true
@@ -227,6 +227,7 @@ extension SetupController {
         // rather than destroyed until the new one is in place.
         let staged = (dest + ".update-staged").shellQuoted
         let backup = (dest + ".update-previous").shellQuoted
+        // en-only: a shell script
         let script = """
         #!/bin/bash
         while kill -0 \(ProcessInfo.processInfo.processIdentifier) 2>/dev/null; do sleep 0.2; done
@@ -272,7 +273,7 @@ extension SetupController {
         // The same button is "Check again" while the last check has no answer.
         if updateCheckFailed { wlog("update: Check again pressed"); checkForUpdates(); return }
         wlog("update: Update now pressed")
-        subtitle.stringValue = "Checking the update…"
+        subtitle.stringValue = L("Checking the update…")
         installUpdate(auto: false)
     }
 
@@ -280,8 +281,8 @@ extension SetupController {
         guard let tag = latestTag, isNewer(tag, than: currentVersion()) else {
             wlog("update: refused — nothing newer than \(currentVersion())")
             if !auto {
-                subtitle.stringValue = "You're on the newest version."
-                appAlert("You're on the newest version (\(currentVersion()).")
+                subtitle.stringValue = L("You're on the newest version.")
+                appAlert(L("You're on the newest version (%@).", currentVersion()))
             }
             return
         }
@@ -300,8 +301,8 @@ extension SetupController {
         if saiRunningInWine() {
             wlog("update: refused — SAI is on screen")
             if !auto {
-                subtitle.stringValue = "Close SAI, then press Update now again."
-                appAlert("Close SAI first, then press Update now again.")
+                subtitle.stringValue = L("Close SAI, then press Update now again.")
+                appAlert(L("Close SAI first, then press Update now again."))
             }
             return
         }
@@ -309,34 +310,34 @@ extension SetupController {
         guard FileManager.default.isWritableFile(atPath: (dest as NSString).deletingLastPathComponent) else {
             wlog("update: refused — cannot write next to \(dest)")
             if !auto {
-                subtitle.stringValue = "Can't update from this folder."
-                appAlert("Can't replace the app where it is:\n\n\(dest)\n\nMove it to /Applications and try again.")
+                subtitle.stringValue = L("Can't update from this folder.")
+                appAlert(L("Can't replace the app where it is:\n\n%@\n\nMove it to /Applications and try again.", dest))
             }
             return
         }
         wlog("update: downloading \(tag)")
         updateBtn.isEnabled = false
-        subtitle.stringValue = "Downloading \(tag)…"
+        subtitle.stringValue = L("Downloading %@…", tag)
         DispatchQueue.global().async { [weak self] in
             guard let self = self else { return }
             let work = NSTemporaryDirectory() + "saipp-update-\(UUID().uuidString)"
             try? FileManager.default.createDirectory(atPath: work, withIntermediateDirectories: true)
             let zipPath = "\(work)/update.zip"
             guard isOurReleaseURL(zip, slug: self.repoSlug) else {
-                DispatchQueue.main.async { self.updateFailed("that download isn't coming from this project's releases", auto: auto) }
+                DispatchQueue.main.async { self.updateFailed(L("that download isn't coming from this project's releases"), auto: auto) }
                 return
             }
             // GitHub now and then answers a download with 503 for a few
             // seconds. One such answer used to fail the whole update.
             let got = fetchWithRetry(url, timeout: 30, onRetry: { n, _ in
-                DispatchQueue.main.async { self.subtitle.stringValue = "Downloading \(tag)… (try \(n))" }
+                DispatchQueue.main.async { self.subtitle.stringValue = L("Downloading %@… (try %d)", tag, n) }
             })
             guard let data = got.data else {
                 DispatchQueue.main.async { self.updateFailed(updateFailureText(status: got.status), auto: auto, canRetry: true) }
                 return
             }
             guard (try? data.write(to: URL(fileURLWithPath: zipPath))) != nil else {
-                DispatchQueue.main.async { self.updateFailed("couldn't save the download", auto: auto) }
+                DispatchQueue.main.async { self.updateFailed(L("couldn't save the download"), auto: auto) }
                 return
             }
             let unpacked = unpackUpdate(zip: zipPath, into: "\(work)/x")
@@ -357,7 +358,7 @@ extension SetupController {
                     return
                 }
                 guard self.signatureIsIntact(pkg.appPath) else {
-                    DispatchQueue.main.async { self.updateFailed("the download arrived damaged", auto: auto) }
+                    DispatchQueue.main.async { self.updateFailed(L("the download arrived damaged"), auto: auto) }
                     return
                 }
                 DispatchQueue.main.async {
@@ -373,9 +374,9 @@ extension SetupController {
                                                                    atomically: true, encoding: .utf8)
                     wlog("update: swapping \(self.currentVersion()) -> \(pkg.version)")
                     guard self.swapAndRelaunch(newApp: pkg.appPath, dest: dest, scriptDir: work) else {
-                        self.updateFailed("couldn't start the swap", auto: auto); return
+                        self.updateFailed(L("couldn't start the swap"), auto: auto); return
                     }
-                    self.subtitle.stringValue = "Updating to \(pkg.version)…"
+                    self.subtitle.stringValue = L("Updating to %@…", pkg.version)
                     NSApp.terminate(nil)
                 }
             }
@@ -386,14 +387,15 @@ extension SetupController {
     func updateFailed(_ why: String, auto: Bool, canRetry: Bool = false) {
         wlog("update: failed — \(why)")
         updateBtn.isEnabled = true
-        subtitle.stringValue = "Update failed: \(why)"
+        subtitle.stringValue = L("Update failed: %@", why)
         guard !auto else { return }
         NSApp.activate(ignoringOtherApps: true)
-        let buttons = canRetry ? "{\"Close\", \"Open releases page\", \"Try again\"}" : "{\"OK\", \"Open releases page\"}"
-        let dflt = canRetry ? "Try again" : "Open releases page"
-        let c = osa("button returned of (display dialog \(osaQuote("Update failed: \(why).\n\nYou can always download it by hand from the releases page. Nothing of yours is involved either way.")) buttons \(buttons) default button \(osaQuote(dflt)) with icon caution)")
-        if c == "Open releases page" { openReleasePage() }
-        if c == "Try again" { installUpdate(auto: false) }
+        let buttons = canRetry ? [L("Close"), L("Open releases page"), L("Try again")] : [L("OK"), L("Open releases page")]
+        let dflt = canRetry ? L("Try again") : L("Open releases page")
+        let c = osa(dialogScript(L("Update failed: %@.\n\nYou can always download it by hand from the releases page. Nothing of yours is involved either way.", why),
+                                 buttons: buttons, default: dflt, icon: "caution"))
+        if c == L("Open releases page") { openReleasePage() }
+        if c == L("Try again") { installUpdate(auto: false) }
     }
 
     /// Called once at launch. Says what an update cost, at the moment it costs
@@ -415,10 +417,16 @@ extension SetupController {
         }
         wlog("update: now running \(currentVersion()), came from \(old), input monitoring = \(inputMonitoringGranted())")
         guard !inputMonitoringGranted() else {
-            subtitle.stringValue = "Updated to \(currentVersion()). Everything else was kept."
+            subtitle.stringValue = L("Updated to %@. Everything else was kept.", currentVersion())
             return
         }
-        let c = osa("button returned of (display dialog \"Updated to \(currentVersion()).\n\nmacOS has dropped the Input Monitoring permission, because every build of this app is signed differently and it sees a new app. Nothing else changed: SAI, your licence, brushes and settings are untouched.\n\nGrant it again and the pen works as before.\" buttons {\"Later\", \"Grant…\"} default button \"Grant…\" with icon note)")
-        if c == "Grant…" { grantInputMonitoring() }
+        // The buttons and the comparison are the same translated text: a Japanese window
+        // shows 許可…, and a check against "Grant…" would never be true.
+        let c = osa(dialogScript(L("Updated to %@.\n\nmacOS has dropped the Input Monitoring permission, because every "
+                                   + "build of this app is signed differently and it sees a new app. Nothing else changed: "
+                                   + "SAI, your licence, brushes and settings are untouched.\n\n"
+                                   + "Grant it again and the pen works as before.", currentVersion()),
+                                 buttons: [L("Later"), L("Grant…")], default: L("Grant…"), cancel: L("Later")))
+        if c == L("Grant…") { grantInputMonitoring() }
     }
 }

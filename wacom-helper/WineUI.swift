@@ -59,11 +59,11 @@ func wineInstallTarget() -> (version: WineVersion, url: String, patch: Bool) {
 extension SetupController {
 
     func buildWineSection() -> CardView {
-        let card = CardView("Wine", width: rowWidth)
-        card.setInfo(InfoButton("Wine",
-            "Wine is what runs SAI on the Mac. This says which Wine you have, and whether "
-            + "it draws smoothly with Sharp text on Retina screens turned on."))
-        wineStatusLabel = lbl("Checking…", 11, color: .secondaryLabelColor)
+        let card = CardView(L("Wine"), width: rowWidth)
+        card.setInfo(InfoButton(L("Wine"),
+            L("Wine is what runs SAI on the Mac. This says which Wine you have, and whether "
+            + "it draws smoothly with Sharp text on Retina screens turned on.")))
+        wineStatusLabel = lbl(L("Checking…"), 11, color: .secondaryLabelColor)
         wineStatusLabel.preferredMaxLayoutWidth = card.innerWidth
         wineStatusLabel.lineBreakMode = .byWordWrapping
         wineStatusLabel.usesSingleLineMode = false
@@ -130,23 +130,23 @@ extension SetupController {
         var text = "", button: String? = nil
         switch state {
         case .notInstalled:
-            text = "No Wine installed yet. Install it on the Setup tab."
+            text = L("No Wine installed yet. Install it on the Setup tab.")
         case .cannotStart:
             (text, button) = WineStartCore.advancedLine(g_wineStart.problem(for: wineBin()))
         case .fixedUpstream:
-            text = "\(name). This Wine has the fix for smooth drawing with sharp text built in."
+            text = L("%@. This Wine has the fix for smooth drawing with sharp text built in.", name)
         case .patched:
-            text = "\(name) with our patch: Wine's Mac display driver with the IOSurface fix "
-                 + "(Wine commit b77a5f9b60, backported). Smooth drawing with sharp text."
-            button = "Remove patch"
+            text = L("%@ with our patch: Wine's Mac display driver with the IOSurface fix "
+                 + "(Wine commit b77a5f9b60, backported). Smooth drawing with sharp text.", name)
+            button = L("Remove patch")
         case .patchable:
-            text = "\(name), original. Our patch for smooth drawing with sharp text can be added."
-            button = "Add patch"
+            text = L("%@, original. Our patch for smooth drawing with sharp text can be added.", name)
+            button = L("Add patch")
         case .needsUpdate:
-            text = "\(name). Drawing with sharp text can lag with this Wine."
-            button = "Update Wine for sharper, faster drawing"
+            text = L("%@. Drawing with sharp text can lag with this Wine.", name)
+            button = L("Update Wine for sharper, faster drawing")
         }
-        if case .patchable = state, !winePatchWanted() { text += " You removed it earlier." }
+        if case .patchable = state, !winePatchWanted() { text += " " + L("You removed it earlier.") }
         wineStatusLabel.stringValue = text
         wineActionBtn.title = button ?? ""
         wineActionBtn.isHidden = button == nil
@@ -172,7 +172,7 @@ extension SetupController {
         setWinePatchWanted(wanted)
         guard let wine = wineBin() else { return }
         if saiProcessRunning() {
-            alertUser("Done. It applies the next time SAI starts.")
+            alertUser(L("Done. It applies the next time SAI starts."))
         } else if syncWineMacDriver(wine, wantPatched: wanted) {
             stopWineForPrefix(wine)
         }
@@ -181,11 +181,11 @@ extension SetupController {
 
     private func updateWine() {
         guard !saiProcessRunning() else {
-            alertUser("Please quit SAI first (save your work), then press Update Wine again.")
+            alertUser(L("Please quit SAI first (save your work), then press Update Wine again."))
             return
         }
         wineActionBtn.isEnabled = false
-        showWineProgress("Looking for the newest Wine…", fraction: nil)
+        showWineProgress(L("Looking for the newest Wine…"), fraction: nil)
         DispatchQueue.global(qos: .userInitiated).async {
             let target = wineInstallTarget()
             let current = wineBin().flatMap(wineVersionString).flatMap(WineVersion.parse)
@@ -199,22 +199,22 @@ extension SetupController {
         let older = current.map { t.version < $0 } ?? false
         let what: String
         if t.patch && older {
-            what = "an older Wine (Wine Staging \(t.version.text), you have \(current!.text)) with our patch, "
-                 + "because Wine with the fix built in is not out yet"
+            what = L("This installs an older Wine (Wine Staging %@, you have %@) with our patch, "
+                 + "because Wine with the fix built in is not out yet.", t.version.text, current!.text)
         } else if t.patch {
-            what = "Wine Staging \(t.version.text) with our patch"
+            what = L("This installs Wine Staging %@ with our patch.", t.version.text)
         } else {
-            what = "Wine Staging \(t.version.text), which has the fix built in"
+            what = L("This installs Wine Staging %@, which has the fix built in.", t.version.text)
         }
         let a = NSAlert()
-        a.messageText = older ? "Install an older Wine with the fix?" : "Update Wine?"
-        a.informativeText = "This installs \(what). It is a download of about 230 MB.\n\n"
-            + "Your current Wine goes to the Trash, so you can put it back. "
-            + "Your SAI, licence, brushes and settings stay as they are."
-        a.addButton(withTitle: "Update Wine")
-        a.addButton(withTitle: "Cancel")
+        a.messageText = older ? L("Install an older Wine with the fix?") : L("Update Wine?")
+        a.informativeText = what + " " + L("It is a download of about 230 MB.") + "\n\n"
+            + L("Your current Wine goes to the Trash, so you can put it back. "
+            + "Your SAI, licence, brushes and settings stay as they are.")
+        a.addButton(withTitle: L("Update Wine"))
+        a.addButton(withTitle: L("Cancel"))
         guard a.runModal() == .alertFirstButtonReturn else { refreshWineSection(); return }
-        guard !saiProcessRunning() else { alertUser("Please quit SAI first."); refreshWineSection(); return }
+        guard !saiProcessRunning() else { alertUser(L("Please quit SAI first.")); refreshWineSection(); return }
 
         if let wine = wineBin() { stopWineForPrefix(wine) }
         let app = "/Applications/Wine Staging.app"
@@ -228,7 +228,7 @@ extension SetupController {
             // (WineTrash.swift, SetupController.putBackTrashedWine).
             var trashed: NSURL?
             do { try FileManager.default.trashItem(at: URL(fileURLWithPath: app), resultingItemURL: &trashed) }
-            catch { alertUser("Couldn't move the current Wine to the Trash:\n\n\(error.localizedDescription)"); refreshWineSection(); return }
+            catch { alertUser(L("Couldn't move the current Wine to the Trash:\n\n%@", error.localizedDescription)); refreshWineSection(); return }
             wineTrashedCopy = trashed as URL?
         }
         setWinePatchWanted(true)
@@ -236,7 +236,7 @@ extension SetupController {
             if t.patch, let wine = wineBin() { syncWineMacDriver(wine, wantPatched: true) }
             self?.refreshWineSection()
         }
-        installWineInApp(url: t.url, name: "Wine Staging \(t.version.text)")
+        installWineInApp(url: t.url, name: "Wine Staging \(t.version.text)")   // en-only: a name
     }
 }
 

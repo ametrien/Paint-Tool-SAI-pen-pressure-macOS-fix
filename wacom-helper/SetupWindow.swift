@@ -30,7 +30,7 @@ extension SetupController {
         let head = NSStackView(views: [icon, name])
         head.orientation = .horizontal; head.alignment = .centerY; head.spacing = 10
         content.addArrangedSubview(head)
-        subtitle = lbl("Let's get everything ready.", 13)
+        subtitle = lbl(L("Let's get everything ready."), 13)
         subtitle.lineBreakMode = .byWordWrapping
         subtitle.preferredMaxLayoutWidth = rowWidth
         content.addArrangedSubview(subtitle)
@@ -38,7 +38,7 @@ extension SetupController {
 
         // The checklist, in its own card. Built here, placed under the big
         // button further down.
-        stepsCard = CardView("Setup", width: rowWidth)
+        stepsCard = CardView(L("Setup"), width: rowWidth)
         for (i, r) in reqs.enumerated() {
             let row = NSStackView(); row.orientation = .horizontal; row.alignment = .centerY; row.spacing = 10
             let status = lbl("…", 13, bold: true)
@@ -78,7 +78,7 @@ extension SetupController {
         }
 
         // --- automatic setup: the one button that does the whole checklist ----
-        autoBtn = NSButton(title: "Set up everything automatically", target: self, action: #selector(autoSetup))
+        autoBtn = NSButton(title: L("Set up everything automatically"), target: self, action: #selector(autoSetup))
         autoBtn.bezelStyle = .rounded; autoBtn.controlSize = .large
         autoBtn.widthAnchor.constraint(equalToConstant: rowWidth).isActive = true
         content.addArrangedSubview(autoBtn)
@@ -95,7 +95,7 @@ extension SetupController {
         content.addArrangedSubview(wineRow)
 
         // --- primary action ---------------------------------------------------
-        launchBtn = NSButton(title: "Launch SAI with Pressure", target: self, action: #selector(launchTapped))
+        launchBtn = NSButton(title: L("Launch SAI with Pressure"), target: self, action: #selector(launchTapped))
         launchBtn.bezelStyle = .rounded; launchBtn.keyEquivalent = "\r"; launchBtn.controlSize = .large
         launchBtn.widthAnchor.constraint(equalToConstant: rowWidth).isActive = true
         content.addArrangedSubview(launchBtn)
@@ -103,28 +103,28 @@ extension SetupController {
         content.addArrangedSubview(stepsCard)
 
         // --- while SAI is open: Wake and Auto-wake, one card --------------------
-        wakeCard = CardView("While SAI is open", width: rowWidth)
-        let wakeBtn = NSButton(title: "Wake SAI", target: self, action: #selector(wakeSAI))
+        wakeCard = CardView(L("While SAI is open"), width: rowWidth)
+        let wakeBtn = NSButton(title: L("Wake SAI"), target: self, action: #selector(wakeSAI))
         wakeBtn.bezelStyle = .rounded; wakeBtn.controlSize = .small
-        wakeCard.addFull(cardRow("SAI stopped taking the pen", [wakeBtn],
-            info: InfoButton("Wake SAI",
-                "Brings SAI back when its window does not react to the pen, usually after switching apps.\n\n"
-                + "Also from the pen icon in the menu bar, the Dock icon's menu, or ⌃⌥⌘Space.")))
+        wakeCard.addFull(cardRow(L("SAI stopped taking the pen"), [wakeBtn],
+            info: InfoButton(L("Wake SAI"),
+                L("Brings SAI back when its window does not react to the pen, usually after switching apps.\n\n"
+                + "Also from the pen icon in the menu bar, the Dock icon's menu, or ⌃⌥⌘Space."))))
         wakeCard.addDivider()
         autoWakeCheck = NSButton(checkboxWithTitle: "", target: self,
                                  action: #selector(autoWakeCheckToggled))
-        autoWakeCheck.setAccessibilityLabel("Wake SAI by itself")
-        wakeCard.addFull(cardRow("Wake SAI by itself", [autoWakeCheck],
-            info: InfoButton("Auto-wake",
-                "Wakes SAI for you when you come back to it from another app, "
-                + "or when a click on it does nothing.")))
+        autoWakeCheck.setAccessibilityLabel(L("Wake SAI by itself"))
+        wakeCard.addFull(cardRow(L("Wake SAI by itself"), [autoWakeCheck],
+            info: InfoButton(L("Auto-wake"),
+                L("Wakes SAI for you when you come back to it from another app, "
+                + "or when a click on it does nothing."))))
         // advancedBtn goes in the tools row further down, with the other things
         // that are about the app rather than about SAI running right now.
-        advancedBtn = NSButton(title: "Show all steps ⌄", target: self, action: #selector(toggleAdvanced))
+        advancedBtn = NSButton(title: L("Show all steps ⌄"), target: self, action: #selector(toggleAdvanced))
         advancedBtn.bezelStyle = .rounded; advancedBtn.controlSize = .small
         content.addArrangedSubview(wakeCard)
 
-        testHint = lbl("Press your pen on the tablet. Both bars should move.", 10, color: .secondaryLabelColor)
+        testHint = lbl(L("Press your pen on the tablet. Both bars should move."), 10, color: .secondaryLabelColor)
         testHint.preferredMaxLayoutWidth = rowWidth
         testHint.isHidden = true
         barRow = NSStackView(); barRow.orientation = .horizontal; barRow.alignment = .centerY; barRow.spacing = 10
@@ -166,7 +166,7 @@ extension SetupController {
         pressurePopup.controlSize = .small
         pressurePopup.target = self
         pressurePopup.action = #selector(pressureChoiceChanged)
-        pressurePopup.addItem(withTitle: "Auto")
+        pressurePopup.addItem(withTitle: L("Auto"))
         for v in PressureCore.pressureChoices { pressurePopup.addItem(withTitle: "\(v + 1)") }
         // Which tablet and why this number, as refreshPressureUI() words it,
         // read when the ⓘ is clicked. On the tab itself it shows only when
@@ -175,13 +175,13 @@ extension SetupController {
         pressureInfo.lineBreakMode = .byWordWrapping
         pressureInfo.usesSingleLineMode = false
         pressureInfo.isHidden = true
-        let pressureCard = CardView("Pressure", width: rowWidth)
-        pressureCard.addFull(cardRow("Pressure levels", [pressurePopup],
-            info: InfoButton("Pressure levels", text: { [weak self] in
+        let pressureCard = CardView(L("Pressure"), width: rowWidth)
+        pressureCard.addFull(cardRow(L("Pressure levels"), [pressurePopup],
+            info: InfoButton(L("Pressure levels"), text: { [weak self] in
                 let now = (self?.pressureInfo.stringValue ?? "")
                     .replacingOccurrences(of: "⚠️ ", with: "")
                 return (now.isEmpty ? "" : now + ".\n\n")
-                    + "Auto uses what the tablet reports. A number above the tablet's own adds noise, not detail."
+                    + L("Auto uses what the tablet reports. A number above the tablet's own adds noise, not detail.")
             })))
         pressureInfo.preferredMaxLayoutWidth = pressureCard.innerWidth
         pressureCard.body.addArrangedSubview(pressureInfo)
@@ -197,10 +197,10 @@ extension SetupController {
         if let m = PenFeelCore.matchName(currentFeel(), profiles: penProfiles),
            penProfiles.contains(where: { $0.name == m }) { selectedProfile = m }
         pressureCard.addDivider()
-        pressureCard.addFull(cardRow("Pen feel", [feelPopup],
-            info: InfoButton("Pen feel",
-                "How the pen responds. A change applies right away, without restarting SAI.\n\n"
-                + "The sliders under Fine tuning are this same setting, in detail.")))
+        pressureCard.addFull(cardRow(L("Pen feel"), [feelPopup],
+            info: InfoButton(L("Pen feel"),
+                L("How the pen responds. A change applies right away, without restarting SAI.\n\n"
+                + "The sliders under Fine tuning are this same setting, in detail."))))
         settingsTab.addArrangedSubview(pressureCard)
 
         // --- one-button recovery, in Settings ---------------------------------
@@ -219,7 +219,7 @@ extension SetupController {
         // Visible, not in the menu, and outside Developer mode on purpose: the
         // person who needs it is the one reporting a fault, and in #29
         // everything worth pasting was behind a switch they had no reason to find.
-        let reportBtn = NSButton(title: "Copy problem report", target: self, action: #selector(copyProblemReport))
+        let reportBtn = NSButton(title: L("Copy problem report"), target: self, action: #selector(copyProblemReport))
         reportBtn.bezelStyle = .recessed; reportBtn.controlSize = .small
         scratchRow.addArrangedSubview(reportBtn)
         setupReportBtn = reportBtn
@@ -228,23 +228,23 @@ extension SetupController {
         // thing a stray click lands on.
         let more = NSPopUpButton(frame: .zero, pullsDown: true)
         more.bezelStyle = .recessed; more.controlSize = .small
-        more.addItem(withTitle: "More")             // a pull-down's title is item 0
+        more.addItem(withTitle: L("More"))             // a pull-down's title is item 0
         func item(_ t: String, _ sel: Selector, _ tip: String) {
             let i = NSMenuItem(title: t, action: sel, keyEquivalent: "")
             i.target = self; i.toolTip = tip
             more.menu?.addItem(i)
         }
-        item("Show app in Finder", #selector(revealThisApp),
-             "Open the folder this app is in, with the app selected.")
-        item("Show SAI folder", #selector(openSAIInWine),
-             "Open the copy of SAI that runs, inside Wine.")
-        item("Brushes & textures folder", #selector(openBrushesFolder),
-             "Open SAI's settings folder, where brush packs and presets go.")
-        item("Update SAI…", #selector(updateSAITapped),
-             "Point at a newer SAI folder. Keeps your licence, brushes and preferences.")
+        item(L("Show app in Finder"), #selector(revealThisApp),
+             L("Open the folder this app is in, with the app selected."))
+        item(L("Show SAI folder"), #selector(openSAIInWine),
+             L("Open the copy of SAI that runs, inside Wine."))
+        item(L("Brushes & textures folder"), #selector(openBrushesFolder),
+             L("Open SAI's settings folder, where brush packs and presets go."))
+        item(L("Update SAI…"), #selector(updateSAITapped),
+             L("Point at a newer SAI folder. Keeps your licence, brushes and preferences."))
         more.menu?.addItem(.separator())
-        item("Reset everything & reinstall…", #selector(installFromScratch), "Keeps your SAI folder and licence.")
-        item("Uninstall…", #selector(uninstallEverything), "Keeps your SAI folder and licence.")
+        item(L("Reset everything & reinstall…"), #selector(installFromScratch), L("Keeps your SAI folder and licence."))
+        item(L("Uninstall…"), #selector(uninstallEverything), L("Keeps your SAI folder and licence."))
         scratchRow.addArrangedSubview(more)
         // NOT appended to rowViews — that array is index-locked to `reqs` and an
         // extra entry would desync applyLayout()'s loop. It's Settings-only.
@@ -257,31 +257,47 @@ extension SetupController {
         // explained each control are behind ⓘ buttons (CardViews.swift).
         devSection = NSStackView(); devSection.orientation = .vertical
         devSection.alignment = .leading; devSection.spacing = 12
-        devSection.addArrangedSubview(lbl("Advanced", 18, bold: true))
+        devSection.addArrangedSubview(lbl(L("Advanced"), 18, bold: true))
 
-        let general = CardView("General", width: rowWidth)
+        let general = CardView(L("General"), width: rowWidth)
+        // Language first: someone who cannot read the window looks for it at
+        // the top. Its Japanese name says "Language" in English too, for the
+        // person who got Japanese without asking for it. "Pen's", because the
+        // Display card has a Language row of its own, for SAI's menus.
+        languagePopup = NSPopUpButton(frame: .zero, pullsDown: false)
+        languagePopup.controlSize = .small
+        for c in AppLanguage.allCases { languagePopup.addItem(withTitle: languageMenuTitle(c)) }
+        languagePopup.selectItem(at: AppLanguage.allCases.firstIndex(of: Localize.choice) ?? 0)
+        languagePopup.target = self; languagePopup.action = #selector(languageChosen)
+        languagePopup.setAccessibilityLabel(L("Pen's language"))
+        general.addFull(cardRow(L("Pen's language"), [languagePopup],
+            info: InfoButton(L("Pen's language"),
+                L("Same as the Mac: Japanese when Japanese comes before English in the Mac's languages "
+                + "(System Settings › General › Language & Region), English otherwise.\n\n"
+                + "A change applies after Pen restarts."))))
+        general.addDivider()
         // Updates live here rather than behind developer mode: this is a setting
         // people actually want, and the tab is called Advanced for that reason.
         autoUpdateCheck = NSButton(checkboxWithTitle: "", target: self, action: #selector(autoUpdateToggled))
-        autoUpdateCheck.setAccessibilityLabel("Install updates automatically")
+        autoUpdateCheck.setAccessibilityLabel(L("Install updates automatically"))
         autoUpdateCheck.state = autoUpdateEnabled() ? .on : .off
-        general.addFull(cardRow("Install updates automatically", [autoUpdateCheck], infoSpace: true))
+        general.addFull(cardRow(L("Install updates automatically"), [autoUpdateCheck], infoSpace: true))
         general.addDivider()
         // Shown without Developer mode: adding a brush pack is an everyday thing.
         // The steps are in the README; the button saves finding the folder.
-        let brushBtn = NSButton(title: "Open ▸", target: self, action: #selector(openBrushesFolder))
+        let brushBtn = NSButton(title: L("Open ▸"), target: self, action: #selector(openBrushesFolder))
         brushBtn.bezelStyle = .rounded; brushBtn.controlSize = .small
-        brushBtn.setAccessibilityLabel("Open the brushes and textures folder")
-        general.addFull(cardRow("Brushes and textures", [brushBtn],
-            info: InfoButton("Brushes and textures",
-                "Opens SAI's settings folder. Copy brush packs into the folders of the same name, "
-                + "with SAI closed.\n\nSettings from a PC go here the same way.")))
+        brushBtn.setAccessibilityLabel(L("Open the brushes and textures folder"))
+        general.addFull(cardRow(L("Brushes and textures"), [brushBtn],
+            info: InfoButton(L("Brushes and textures"),
+                L("Opens SAI's settings folder. Copy brush packs into the folders of the same name, "
+                + "with SAI closed.\n\nSettings from a PC go here the same way."))))
         general.addDivider()
         devCheck = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggleDevCheck))
-        devCheck.setAccessibilityLabel("Developer mode")
-        general.addFull(cardRow("Developer mode", [devCheck],
-            info: InfoButton("Developer mode",
-                "Shows folders, logs and tools for tracking down a problem, in a card below.")))
+        devCheck.setAccessibilityLabel(L("Developer mode"))
+        general.addFull(cardRow(L("Developer mode"), [devCheck],
+            info: InfoButton(L("Developer mode"),
+                L("Shows folders, logs and tools for tracking down a problem, in a card below."))))
         devSection.addArrangedSubview(general)
 
         // Here and not on its own tab: a test for issue #39, not a release feature yet.
@@ -290,19 +306,19 @@ extension SetupController {
         devSection.addArrangedSubview(buildDisplaySection())
         devSection.addArrangedSubview(buildWineSection())
 
-        devCard = CardView("Developer", width: rowWidth)
-        devCard.setInfo(InfoButton("Developer",
-            "Record session: press it, reproduce the problem, then press Stop.\n\n"
+        devCard = CardView(L("Developer"), width: rowWidth)
+        devCard.setInfo(InfoButton(L("Developer"),
+            L("Record session: press it, reproduce the problem, then press Stop.\n\n"
             + "Health check, Diagnostics and Copy problem report copy what they find to the clipboard.\n\n"
-            + "The box at the bottom follows the wake log."))
+            + "The box at the bottom follows the wake log.")))
         // A choice a person makes, not a diagnostic, but it only matters to
         // someone copying reports, and they are here.
         redactCheck = NSButton(checkboxWithTitle: "", target: self, action: #selector(redactToggled))
-        redactCheck.setAccessibilityLabel("Hide my user name in copied reports")
+        redactCheck.setAccessibilityLabel(L("Hide my user name in copied reports"))
         redactCheck.state = reportRedactEnabled() ? .on : .off
-        devCard.addFull(cardRow("Hide my user name in reports", [redactCheck],
-            info: InfoButton("Hide my user name",
-                "Paths become ~/… instead of /Users/you/… . Turn it off only if a full path is the problem.")))
+        devCard.addFull(cardRow(L("Hide my user name in reports"), [redactCheck],
+            info: InfoButton(L("Hide my user name"),
+                L("Paths become ~/… instead of /Users/you/… . Turn it off only if a full path is the problem."))))
         devCard.addDivider()
         func buttons(_ items: [(String, Selector)]) -> [NSButton] {
             items.map { (t, s) in
@@ -313,52 +329,52 @@ extension SetupController {
         }
         // Folders first: "where did my SAI actually go?" is the question the
         // whole copy-into-the-prefix model raises, so answer it with a button.
-        devCard.addFull(cardRow("Folders", buttons([("SAI in Wine ▸", #selector(openSAIInWine)),
-                                                    ("License ▸", #selector(revealLicense)),
-                                                    ("Wine prefix ▸", #selector(openWinePrefix)),
-                                                    ("App data ▸", #selector(openAppSupport))])))
-        devCard.addFull(cardRow("Logs", buttons([("Diagnostics", #selector(copyDiagnostics)),
-                                                 ("Helper log", #selector(openHelperLog)),
-                                                 ("Wake log", #selector(openWakeLog)),
-                                                 ("DLL log", #selector(openDLLLog))])))
-        recBtn = NSButton(title: "● Record session", target: self, action: #selector(toggleRecord))
+        devCard.addFull(cardRow(L("Folders"), buttons([(L("SAI in Wine ▸"), #selector(openSAIInWine)),
+                                                    (L("License ▸"), #selector(revealLicense)),
+                                                    (L("Wine prefix ▸"), #selector(openWinePrefix)),
+                                                    (L("App data ▸"), #selector(openAppSupport))])))
+        devCard.addFull(cardRow(L("Logs"), buttons([(L("Diagnostics"), #selector(copyDiagnostics)),
+                                                 (L("Helper log"), #selector(openHelperLog)),
+                                                 (L("Wake log"), #selector(openWakeLog)),
+                                                 (L("DLL log"), #selector(openDLLLog))])))
+        recBtn = NSButton(title: L("● Record session"), target: self, action: #selector(toggleRecord))
         recBtn.bezelStyle = .rounded; recBtn.controlSize = .small
-        let hc = NSButton(title: "Health check", target: self, action: #selector(healthCheckTapped))
+        let hc = NSButton(title: L("Health check"), target: self, action: #selector(healthCheckTapped))
         hc.bezelStyle = .rounded; hc.controlSize = .small
         // The same button as on Setup. Duplicated deliberately: this is where
         // someone already digging through logs expects to find it.
-        let devReportBtn = NSButton(title: "Copy problem report", target: self, action: #selector(copyProblemReport))
+        let devReportBtn = NSButton(title: L("Copy problem report"), target: self, action: #selector(copyProblemReport))
         devReportBtn.bezelStyle = .rounded; devReportBtn.controlSize = .small
-        devCard.addFull(cardRow("Tools", [recBtn, hc, devReportBtn]))
+        devCard.addFull(cardRow(L("Tools"), [recBtn, hc, devReportBtn]))
         devSection.addArrangedSubview(devCard)
 
         // Ko-fi, in its own card at the very bottom of the tab, below Developer
         // when that shows: for everyone, but not among the settings.
-        let supportCard = CardView("Other", width: rowWidth)
+        let supportCard = CardView(L("Other"), width: rowWidth)
         let kofiBtn = NSButton(title: "Ko-fi ♥", target: self, action: #selector(openKofi))
         kofiBtn.bezelStyle = .rounded; kofiBtn.controlSize = .small
         kofiBtn.toolTip = kofiURL
-        kofiBtn.setAccessibilityLabel("Support ametrien on Ko-fi")
-        supportCard.addFull(cardRow("Support ametrien", [kofiBtn],
-            info: InfoButton("Support ametrien",
-                "This app is free. If it helps you, you can buy me a matcha on Ko-fi.")))
+        kofiBtn.setAccessibilityLabel(L("Support ametrien on Ko-fi"))
+        supportCard.addFull(cardRow(L("Support ametrien"), [kofiBtn],
+            info: InfoButton(L("Support ametrien"),
+                L("This app is free. If it helps you, you can buy me a matcha on Ko-fi."))))
         devSection.addArrangedSubview(supportCard)
 
         // Pen feel, precisely: the dropdown picks five presets, these expose
         // the three knobs of the feel (PressureCore.feel) with a live plot of
         // all three together. Press the pen while the test is running and the
         // dot tracks the mapping, which beats reasoning about a number.
-        let tuneCard = CardView("Fine tuning", width: rowWidth)
+        let tuneCard = CardView(L("Fine tuning"), width: rowWidth)
         // One ⓘ for the three knobs, on the heading's line: three ⓘ in a row
         // could not reach the card's right edge past the plot, and the
         // three are easier to understand side by side anyway.
-        tuneCard.setInfo(InfoButton("Fine tuning",
-            "Curve: 1.00 is what the tablet reports. Lower, a light touch goes further. "
+        tuneCard.setInfo(InfoButton(L("Fine tuning"),
+            L("Curve: 1.00 is what the tablet reports. Lower, a light touch goes further. "
             + "Higher, you press harder for the same line. 0, no pressure at all.\n\n"
             + "Light touch: pressure below this is ignored, so a line does not start with a thin hair.\n\n"
             + "Full width at: from this much force on, the line is at full width, "
             + "so you do not have to press all the way.\n\n"
-            + "The square shows the result: how hard you press, across, and what SAI gets, up."))
+            + "The square shows the result: how hard you press, across, and what SAI gets, up.")))
         // Columns sized for the longest value, "0.00 (no pressure)" (about
         // 95 pt in 11 pt): name, slider and value add up to 350, the plot is
         // 84, and the card's 472 leaves the gap between them.
@@ -372,18 +388,18 @@ extension SetupController {
             let row = cardRow(title, [s, l], titleWidth: 100)
             return (row, s, l)
         }
-        let (gRow, gs, gl) = feelRow("Curve", 0.0, 2.50, #selector(gammaSliderMoved))
+        let (gRow, gs, gl) = feelRow(L("Curve"), 0.0, 2.50, #selector(gammaSliderMoved))
         gammaSlider = gs; gammaLabel = gl
         gammaSlider.doubleValue = PressureCore.pressureGamma
         let fl: NSStackView, fa: NSStackView
-        (fl, floorSlider, floorLabel) = feelRow("Light touch", 0.0, 0.30, #selector(feelSliderMoved))
-        (fa, fullAtSlider, fullAtLabel) = feelRow("Full width at", 0.50, 1.0, #selector(feelSliderMoved))
+        (fl, floorSlider, floorLabel) = feelRow(L("Light touch"), 0.0, 0.30, #selector(feelSliderMoved))
+        (fa, fullAtSlider, fullAtLabel) = feelRow(L("Full width at"), 0.50, 1.0, #selector(feelSliderMoved))
         let knobs = NSStackView(views: [gRow, fl, fa])
         knobs.orientation = .vertical; knobs.alignment = .leading; knobs.spacing = 8
         curveView = GammaCurveView()
         curveView.widthAnchor.constraint(equalToConstant: 84).isActive = true
         curveView.heightAnchor.constraint(equalToConstant: 84).isActive = true
-        curveView.setAccessibilityLabel("Pen feel curve")
+        curveView.setAccessibilityLabel(L("Pen feel curve"))
         let tuneRow = NSStackView(views: [knobs, NSView(), curveView])
         tuneRow.orientation = .horizontal; tuneRow.alignment = .centerY; tuneRow.spacing = 12
         tuneCard.addFull(tuneRow)
@@ -394,19 +410,19 @@ extension SetupController {
         // follows the first, and only one stroke seen in both places answers
         // it. In #29 the top bar moved perfectly and the bottom one would have
         // sat at zero, which is the entire report in one glance.
-        let testCard = CardView("Test", width: rowWidth)
-        testBtn = NSButton(title: "Test pen", target: self, action: #selector(testTapped))
+        let testCard = CardView(L("Test"), width: rowWidth)
+        testBtn = NSButton(title: L("Test pen"), target: self, action: #selector(testTapped))
         testBtn.bezelStyle = .rounded; testBtn.controlSize = .small
-        testCard.addFull(cardRow("From the pen to SAI", [testBtn],
-            info: InfoButton("Test pen",
-                "Press Test pen and draw on the tablet. The first bar is what this app sends, "
+        testCard.addFull(cardRow(L("From the pen to SAI"), [testBtn],
+            info: InfoButton(L("Test pen"),
+                L("Press Test pen and draw on the tablet. The first bar is what this app sends, "
                 + "the second what SAI receives. If the second stays empty while the first moves, "
-                + "a line under the bars says why.")))
-        sentCaption = lbl("sending", 9, color: .tertiaryLabelColor)
+                + "a line under the bars says why."))))
+        sentCaption = lbl(L("sending"), 9, color: .tertiaryLabelColor)
         sentCaption.isHidden = true
         testCard.body.addArrangedSubview(sentCaption)
         testCard.body.addArrangedSubview(barRow)
-        recvCaption = lbl("receiving", 9, color: .tertiaryLabelColor)
+        recvCaption = lbl(L("receiving"), 9, color: .tertiaryLabelColor)
         recvCaption.isHidden = true
         testCard.body.addArrangedSubview(recvCaption)
         recvRow = NSStackView(); recvRow.orientation = .horizontal
@@ -453,7 +469,7 @@ extension SetupController {
 
         // --- version + update check ------------------------------------------
         let verRow = NSStackView(); verRow.orientation = .horizontal; verRow.alignment = .centerY; verRow.spacing = 8
-        versionLabel = lbl("Version \(currentVersion())", 10, color: .tertiaryLabelColor)
+        versionLabel = lbl(L("Version %@", currentVersion()), 10, color: .tertiaryLabelColor)
         updateLabel = lbl("", 10, color: .secondaryLabelColor)
         // if the label ever gets long again, truncate it with "…" instead of
         // stretching the row / squeezing the button off the window
@@ -462,9 +478,9 @@ extension SetupController {
         // Two buttons, because they answer different questions: "install it"
         // and "what is it". One button that did both meant the only way to
         // update was to go and read a web page first.
-        notesBtn = NSButton(title: "What's new", target: self, action: #selector(openReleasePage))
+        notesBtn = NSButton(title: L("What's new"), target: self, action: #selector(openReleasePage))
         notesBtn.bezelStyle = .rounded; notesBtn.controlSize = .small; notesBtn.isHidden = true
-        updateBtn = NSButton(title: "Update now", target: self, action: #selector(updateNowTapped))
+        updateBtn = NSButton(title: L("Update now"), target: self, action: #selector(updateNowTapped))
         updateBtn.bezelStyle = .rounded
         updateBtn.controlSize = .small
         updateBtn.isHidden = true
@@ -473,10 +489,10 @@ extension SetupController {
         verRow.addArrangedSubview(notesBtn)
         verRow.addArrangedSubview(updateBtn)
         verRow.addArrangedSubview(InfoButton("Pen", text: {
-            "SAI runs from a copy in \((appPrefix as NSString).abbreviatingWithTildeInPath). "
+            L("SAI runs from a copy in %@. "
             + "The folder you chose is only needed to install it again.\n\n"
             + "PaintTool SAI is by SYSTEMAX. This app is not made by them: "
-            + "bring your own licence (systemax.jp)."
+            + "bring your own licence (systemax.jp).", (appPrefix as NSString).abbreviatingWithTildeInPath)
         }))
         content.addArrangedSubview(verRow)
 
@@ -502,15 +518,17 @@ extension SetupController {
         // accumulated. Keeping them apart matters because the recording status
         // line is the most important text in the window and should not have to
         // compete with a scrolling list.
-        for (label, view) in [("Setup", content!),
-                              ("Pen", settingsTab!),
-                              // Its own tab, not a corner of Pen or Advanced:
-                              // it is where people look when Alt does nothing.
-                              ("Keys", buildKeysTab()),
-                              ("Recording", recordingTab!),
-                              ("Videos", buildLibraryTab()),
-                              ("Statistics", buildStatsTab()),
-                              ("Advanced", devSection!)] {
+        // The identifier stays English: tabViewDidSelect and friends
+        // (main.swift) know the tabs by it. Only the title is translated.
+        for (id, title, view) in [("Setup", L("Setup"), content!),            // en-only: identifiers
+                                  ("Pen", "Pen", settingsTab!),               // en-only
+                                  // Its own tab, not a corner of Pen or Advanced:
+                                  // it is where people look when Alt does nothing.
+                                  ("Keys", L("Keys"), buildKeysTab()),        // en-only
+                                  ("Recording", L("Recording"), recordingTab!),   // en-only
+                                  ("Videos", L("Videos"), buildLibraryTab()),     // en-only
+                                  ("Statistics", L("Statistics"), buildStatsTab()), // en-only
+                                  ("Advanced", L("Advanced"), devSection!)] {     // en-only
             // NSTabViewItem positions its view (now the scroll view from
             // tabScroll) with the autoresizing mask, not constraints. Leaving translatesAutoresizingMaskIntoConstraints
             // false gave every tab a zero-sized stack: the controls were all
@@ -520,8 +538,8 @@ extension SetupController {
             // so it drew over the whole window.
             // The tab item holds a scroll view, and the scroll view the stack
             // (tabScroll below), so a tab taller than the screen scrolls.
-            let item = NSTabViewItem(identifier: label)
-            item.label = label
+            let item = NSTabViewItem(identifier: id)
+            item.label = title
             item.view = tabScroll(view)
             tabView.addTabViewItem(item)
         }
@@ -577,13 +595,13 @@ extension SetupController {
         // the status line and Launch, nothing to scroll past. Its heading
         // counts what is ready, which the green line under it used to say.
         stepsCard.isHidden = rowViews.allSatisfy { $0.isHidden }
-        stepsCard.heading.stringValue = "SETUP · \(done) OF \(reqs.count) READY"
+        stepsCard.heading.stringValue = L("SETUP · %d OF %d READY", done, reqs.count)
         // devSection lives in its own tab now; never hide it wholesale.
         devCheck.state = devMode ? .on : .off
         consoleScroll.isHidden = !devMode
         devCard.isHidden = !devMode
         autoWakeCheck?.state = autoWake ? .on : .off
-        advancedBtn.title = advanced ? "Show all steps ⌃" : "Show all steps ⌄"
+        advancedBtn.title = advanced ? L("Show all steps ⌃") : L("Show all steps ⌄")
         if devMode && advanced { updateConsole() }
         window.layoutIfNeeded()
         // Measure the tab actually on screen: the tabs differ a lot in height,
@@ -676,7 +694,7 @@ extension SetupController {
     /// Tail of the wake log — the one that records setup, wake and auto-wake.
     func updateConsole() {
         guard let s = try? String(contentsOfFile: "/tmp/sai-wake.log", encoding: .utf8) else {
-            console.string = "(no log yet. It appears once SAI is launched or a wake fires)"; return
+            console.string = L("(no log yet. It appears once SAI is launched or a wake fires)"); return
         }
         let tail = s.split(separator: "\n").suffix(150).joined(separator: "\n")
         guard tail != console.string else { return }

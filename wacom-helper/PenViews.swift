@@ -128,7 +128,7 @@ final class PenScratchView: NSView {
             let a: [NSAttributedString.Key: Any] = [
                 .font: NSFont.systemFont(ofSize: 11),
                 .foregroundColor: NSColor.tertiaryLabelColor]
-            let t = "Draw here with your pen. Strokes taper with pressure, then fade"
+            let t = L("Draw here with your pen. Strokes taper with pressure, then fade")
             let sz = t.size(withAttributes: a)
             t.draw(at: NSPoint(x: (bounds.width - sz.width) / 2,
                                y: (bounds.height - sz.height) / 2), withAttributes: a)

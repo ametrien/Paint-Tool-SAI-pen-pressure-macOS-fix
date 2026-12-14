@@ -37,20 +37,16 @@ enum FinderPreviewCore {
     /// cause: opening the app from Applications registers the extensions
     /// (FinderPreview.repair), and qlmanage makes Quick Look start over.
     static func afterRepair(_ row: Row) -> String? {
-        guard !row.ok, row.detail != "Checking…", row.detail != "Repairing…" else { return nil }
-        return """
-            Finder previews still don't work after Repair.
-
-            Things to try by hand:
-            1. Put Pen in your Applications folder and open it from there once.
-            2. In System Settings, turn Pen on for Quick Look: General › Login Items & Extensions on macOS 15 and later, Privacy & Security › Extensions on older macOS.
-            3. Paste this into Terminal and press Return, so Quick Look starts over:
-                \(quickLookResetCommand)
-
-            Then press Repair again.
-            """
+        guard !row.ok, row.detail != L("Checking…"), row.detail != L("Repairing…") else { return nil }
+        return L("Finder previews still don't work after Repair.") + "\n\n"
+            + L("Things to try by hand:") + "\n"
+            + L("1. Put Pen in your Applications folder and open it from there once.") + "\n"
+            + L("2. In System Settings, turn Pen on for Quick Look: General › Login Items & Extensions on macOS 15 and later, Privacy & Security › Extensions on older macOS.") + "\n"
+            + L("3. Paste this into Terminal and press Return, so Quick Look starts over:") + "\n"
+            + "    " + quickLookResetCommand + "\n\n"
+            + L("Then press Repair again.")
     }
-    static let quickLookResetCommand = "qlmanage -r && qlmanage -r cache"
+    static let quickLookResetCommand = "qlmanage -r && qlmanage -r cache"   // en-only: a command
 
     /// The row. `check` is nil until the first test is back. Only the picture
     /// decides green. What pluginkit says is used only to word the reason
@@ -60,13 +56,13 @@ enum FinderPreviewCore {
     /// is not held against a picture either: SAI2 Quick Look, the standalone
     /// app, may be the one answering.
     static func row(check: Check?, thumbnail: Registration, repairing: Bool = false) -> Row {
-        if repairing { return Row(ok: false, detail: "Repairing…") }
-        guard let check = check else { return Row(ok: false, detail: "Checking…") }
-        if check == .works { return Row(ok: true, detail: "Your drawings show their pictures in Finder") }
+        if repairing { return Row(ok: false, detail: L("Repairing…")) }
+        guard let check = check else { return Row(ok: false, detail: L("Checking…")) }
+        if check == .works { return Row(ok: true, detail: L("Your drawings show their pictures in Finder")) }
         switch thumbnail {
-        case .missing: return Row(ok: false, detail: "Not set up in macOS yet. Repair sets it up.")
-        case .off:     return Row(ok: false, detail: "Turned off in System Settings. Repair turns it on.")
-        case .on:      return Row(ok: false, detail: "On, but macOS made no picture of a test drawing.")
+        case .missing: return Row(ok: false, detail: L("Not set up in macOS yet. Repair sets it up."))
+        case .off:     return Row(ok: false, detail: L("Turned off in System Settings. Repair turns it on."))
+        case .on:      return Row(ok: false, detail: L("On, but macOS made no picture of a test drawing."))
         }
     }
 
@@ -81,11 +77,13 @@ enum FinderPreviewCore {
     static func shouldAnnounce(setUp: Bool, told: Bool) -> Bool { setUp && !told }
 
     /// The one-time dialog.
-    static let announcement = """
+    static var announcement: String {
+        L("""
         New in Pen: your drawings show in Finder.
 
         A .sai2 file now shows its picture as its icon. Select it and press the space bar to see it bigger, without opening SAI. It comes with Pen, there is nothing to install.
 
         No pictures? Press Repair on the Finder previews row in Setup.
-        """
+        """)
+    }
 }

@@ -97,7 +97,7 @@ enum WineStatusCore {
     static let releasesPage = "https://github.com/Gcenx/macOS_Wine_builds/releases"
     /// After Wine was downloaded by hand: macOS will not start a browser
     /// download until this flag is gone. install-wine.sh does the same.
-    static let unquarantineCommand = "xattr -dr com.apple.quarantine \"/Applications/Wine Staging.app\""
+    static let unquarantineCommand = "xattr -dr com.apple.quarantine \"/Applications/Wine Staging.app\""   // en-only: a command
 
     /// How to install Wine by hand. `commandBelow`: the dialog shows
     /// unquarantineCommand in a field of its own under the text, where it can
@@ -105,15 +105,13 @@ enum WineStatusCore {
     static func manualSteps(commandBelow: Bool) -> String {
         let example = (fallbackFixedURL as NSString).lastPathComponent
         let last = commandBelow
-            ? "4. Copy the line below into Terminal and press Return, so macOS lets that Wine start. Then reopen Pen."
-            : "4. Paste this into Terminal and press Return, so macOS lets that Wine start:\n"
-              + "    " + unquarantineCommand + "\n5. Reopen Pen."
-        return """
-            To install it by hand:
-            1. Open \(releasesPage)
-            2. Under the newest release, download the file whose name has "staging" and "x64" (for example \(example)).
-            3. Double-click it in Downloads, then move "Wine Staging.app" into Applications.
-            """ + "\n" + last
+            ? L("4. Copy the line below into Terminal and press Return, so macOS lets that Wine start. Then reopen Pen.")
+            : L("4. Paste this into Terminal and press Return, so macOS lets that Wine start:") + "\n"
+              + "    " + unquarantineCommand + "\n" + L("5. Reopen Pen.")
+        return L("To install it by hand:") + "\n"
+            + L("1. Open %@", releasesPage) + "\n"
+            + L("2. Under the newest release, download the file whose name has \"staging\" and \"x64\" (for example %@).", example) + "\n"
+            + L("3. Double-click it in Downloads, then move \"Wine Staging.app\" into Applications.") + "\n" + last
     }
 
     enum InstallFailure: Equatable {
@@ -127,8 +125,9 @@ enum WineStatusCore {
 
     /// What went wrong, from what install-wine.sh printed.
     static func installFailureKind(output: String) -> InstallFailure {
-        if output.contains("ERROR: GitHub says this file is not there (404)") { return .gone }
-        if output.contains("ERROR: the download stopped") { return .stopped }
+        // en-only: what install-wine.sh prints, not text for the window
+        if output.contains("ERROR: GitHub says this file is not there (404)") { return .gone }   // en-only
+        if output.contains("ERROR: the download stopped") { return .stopped }   // en-only
         return .other
     }
 
@@ -141,7 +140,7 @@ enum WineStatusCore {
                                    previousWineRestored: Bool = false) -> String {
         let file = url.map { ($0 as NSString).lastPathComponent } ?? "Wine"
         let back = previousWineRestored
-            ? "\n\nYour previous Wine is back in place, so SAI works as it did. You can try Update Wine again later."
+            ? "\n\n" + L("Your previous Wine is back in place, so SAI works as it did. You can try Update Wine again later.")
             : ""
         return installFailureReason(file: file, output: output) + back + "\n\n" + manualSteps(commandBelow: true)
     }
@@ -150,8 +149,8 @@ enum WineStatusCore {
     /// the AppleScript that asks Terminal to run install-wine.sh failed.
     static func noTerminalText(url: String?) -> String {
         let file = url.map { ($0 as NSString).lastPathComponent } ?? "Wine"
-        return "Pen couldn't open Terminal to install \(file). macOS may be keeping Pen from controlling "
-            + "Terminal: System Settings › Privacy & Security › Automation is where that is allowed."
+        return L("Pen couldn't open Terminal to install %@. macOS may be keeping Pen from controlling "
+            + "Terminal: System Settings › Privacy & Security › Automation is where that is allowed.", file)
             + "\n\n" + manualSteps(commandBelow: true)
     }
 
@@ -160,39 +159,38 @@ enum WineStatusCore {
     /// the same download in Terminal would fail the same way, so the releases
     /// page is the default button there.
     static func failureDialogScript(text: String, gone: Bool) -> String {
-        let dflt = gone ? "Open releases page" : "Try in Terminal"
-        return "button returned of (display dialog \(osaQuote(text)) "
-            + "default answer \(osaQuote(unquarantineCommand)) "
-            + "buttons {\"Close\", \"Try in Terminal\", \"Open releases page\"} "
-            + "default button \(osaQuote(dflt)) with title \"Couldn't install Wine\" with icon caution)"
+        let dflt = gone ? L("Open releases page") : L("Try in Terminal")
+        return dialogScript(text, buttons: [L("Close"), L("Try in Terminal"), L("Open releases page")],
+                            default: dflt, title: L("Couldn't install Wine"),
+                            answer: unquarantineCommand, icon: "caution")
     }
 
     /// When Pen cannot install Wine itself at all (no Terminal, no installer).
     static func manualInstallDialogScript(text: String) -> String {
-        "button returned of (display dialog \(osaQuote(text)) "
-            + "default answer \(osaQuote(unquarantineCommand)) "
-            + "buttons {\"Close\", \"Open releases page\"} default button \"Open releases page\" "
-            + "with title \"Install Wine by hand\" with icon caution)"
+        dialogScript(text, buttons: [L("Close"), L("Open releases page")], default: L("Open releases page"),
+                     title: L("Install Wine by hand"), answer: unquarantineCommand, icon: "caution")
     }
 
     /// The app has no install-wine.sh in its Resources (a broken copy).
-    static let noInstallerText = "This copy of Pen is missing its Wine installer, so it can't install Wine "
-        + "by itself.\n\n" + manualSteps(commandBelow: true)
+    static var noInstallerText: String {
+        L("This copy of Pen is missing its Wine installer, so it can't install Wine by itself.")
+            + "\n\n" + manualSteps(commandBelow: true)
+    }
 
     private static func installFailureReason(file: String, output: String) -> String {
         let why: String
         switch installFailureKind(output: output) {
         case .gone:
-            why = "Pen tried to download \(file) from Gcenx's Wine builds, but GitHub says that file is "
+            why = L("Pen tried to download %@ from Gcenx's Wine builds, but GitHub says that file is "
                 + "not there (404). Gcenx has probably renamed its files again, so this Pen asks for "
-                + "a name that no longer exists."
+                + "a name that no longer exists.", file)
         case .stopped:
-            why = "The download of \(file) stopped before it finished. Check the internet connection "
-                + "and try again."
+            why = L("The download of %@ stopped before it finished. Check the internet connection "
+                + "and try again.", file)
         case .other:
             let said = output.components(separatedBy: CharacterSet(charactersIn: "\r\n"))
                 .last { $0.hasPrefix("ERROR:") }
-            why = "Installing \(file) didn't finish." + (said.map { "\n\nThe installer said: \($0)" } ?? "")
+            why = L("Installing %@ didn't finish.", file) + (said.map { "\n\n" + L("The installer said: %@", $0) } ?? "")
         }
         return why
     }
@@ -271,12 +269,13 @@ enum WineStatusCore {
         guard !t.isEmpty else { return nil }
         if let p = percent(in: t), t.contains("#") || t.hasSuffix("%") {
             let f = min(max(p / 100, 0), 1)
-            return ("Downloading \(name ?? "Wine")… " + String(format: "%.1f%%", p), f)
+            return (L("Downloading %@…", name ?? "Wine") + " " + String(format: "%.1f%%", p), f)
         }
-        if t.contains("Extracting") { return ("Extracting…", nil) }
-        if t.contains("Installing to") { return ("Installing to /Applications…", nil) }
-        if t.contains("Finding the latest") { return ("Finding the latest Wine build…", nil) }
-        if t.contains("Done!") { return ("Wine installed.", 1) }
+        // The contains() strings are what install-wine.sh prints: en-only.
+        if t.contains("Extracting") { return (L("Extracting…"), nil) }
+        if t.contains("Installing to") { return (L("Installing to /Applications…"), nil) }   // en-only match
+        if t.contains("Finding the latest") { return (L("Finding the latest Wine build…"), nil) }   // en-only match
+        if t.contains("Done!") { return (L("Wine installed."), 1) }
         return nil
     }
 
@@ -284,8 +283,9 @@ enum WineStatusCore {
     /// `wine --version`, so it names what was really installed, not what was
     /// asked for. "wine-11.23 (Staging)" -> "Wine Staging 11.23 installed".
     static func installedLine(versionOutput: String?) -> String {
-        guard let out = versionOutput, let v = WineVersion.parse(out) else { return "Wine installed" }
-        return (out.localizedCaseInsensitiveContains("staging") ? "Wine Staging " : "Wine ") + v.text + " installed"
+        guard let out = versionOutput, let v = WineVersion.parse(out) else { return L("Wine installed") }
+        let name = (out.localizedCaseInsensitiveContains("staging") ? "Wine Staging " : "Wine ") + v.text   // en-only: a name
+        return L("%@ installed", name)
     }
 
     /// - version: `wine --version` output, nil if no Wine.
@@ -348,6 +348,6 @@ enum WineStatusCore {
         let run = "bash '\(script)'"
         guard let u = url, u.hasPrefix("https://"),
               !u.contains(where: { "'\"\\ $`\n".contains($0) }) else { return run }
-        return "WINE_URL='\(u)' \(run)"
+        return "WINE_URL='\(u)' \(run)"   // en-only: a command
     }
 }

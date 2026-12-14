@@ -31,3 +31,25 @@ func osaQuote(_ s: String) -> String {
 func alertScript(_ msg: String) -> String {
     "display dialog \(osaQuote(msg)) buttons {\"OK\"} with icon note"
 }
+
+/// The script of a dialog with buttons; osa() of it answers with the title of
+/// the button pressed. Every title is passed already in the app's language
+/// (L()), and the code compares the answer with the same L(): an English
+/// title compared with a Japanese answer would never match, and the button
+/// would do nothing.
+///
+/// `cancel`: the button that Escape presses, and whose press ends the dialog
+/// with no answer (nil). AppleScript only knows a button named exactly
+/// "Cancel" by itself; in Japanese it is キャンセル and has to be named.
+/// `answer`: a text field under the message, filled with this text, so a
+/// command can be copied from it.
+func dialogScript(_ text: String, buttons: [String], default dflt: String? = nil, cancel: String? = nil,
+                  title: String? = nil, answer: String? = nil, icon: String = "note") -> String {
+    var s = "button returned of (display dialog \(osaQuote(text))"
+    if let a = answer { s += " default answer \(osaQuote(a))" }
+    s += " buttons {" + buttons.map(osaQuote).joined(separator: ", ") + "}"
+    if let d = dflt { s += " default button \(osaQuote(d))" }
+    if let c = cancel { s += " cancel button \(osaQuote(c))" }
+    if let t = title { s += " with title \(osaQuote(t))" }
+    return s + " with icon \(icon))"
+}

@@ -19,7 +19,7 @@ import Foundation
 /// export dialog have to agree, and they drifted apart when they each had their
 /// own list.
 enum LibraryExport {
-    static let choiceTitles = ["30 seconds", "1 minute", "2 minutes", "Full length"]
+    static var choiceTitles: [String] { [L("30 seconds"), L("1 minute"), L("2 minutes"), L("Full length")] }
     static func seconds(at index: Int) -> Int {
         [30, 60, 120, 0][max(0, min(index, 3))]
     }
@@ -176,7 +176,7 @@ extension SetupController {
         tab.alignment = .leading
         tab.spacing = 12
         tab.edgeInsets = NSEdgeInsets(top: 18, left: 24, bottom: 18, right: 24)
-        tab.addArrangedSubview(lbl("Videos", 18, bold: true))
+        tab.addArrangedSubview(lbl(L("Videos"), 18, bold: true))
 
         // Two cards, as on the other tabs: the session being recorded now (only
         // while there is one), and the videos. The sentence that sat under the
@@ -198,15 +198,15 @@ extension SetupController {
         liveText.spacing = 2
         let liveSpacer = NSView()
         liveSpacer.setContentHuggingPriority(NSLayoutConstraint.Priority(1), for: .horizontal)
-        libLiveButton = NSButton(title: "Make video now", target: self, action: #selector(libMakeVideoNow))
+        libLiveButton = NSButton(title: L("Make video now"), target: self, action: #selector(libMakeVideoNow))
         libLiveButton.bezelStyle = .rounded
         libLiveButton.controlSize = .small
         libLiveButton.font = NSFont.systemFont(ofSize: 11)
         libLiveDot = lbl("●", 12, color: .systemRed)
         libLiveDot.wantsLayer = true
         libLiveRow = NSStackView(views: [libLiveDot, liveText, liveSpacer, libLiveButton,
-            InfoButton("Make video now",
-                "Makes the video of what is recorded so far. Recording carries on afterwards.")])
+            InfoButton(L("Make video now"),
+                L("Makes the video of what is recorded so far. Recording carries on afterwards."))])
         libLiveRow.orientation = .horizontal
         libLiveRow.alignment = .centerY
         libLiveRow.spacing = 8
@@ -217,10 +217,10 @@ extension SetupController {
 
         // The videos. The heading carries the totals ("3 DRAWINGS · 5 SESSIONS ·
         // 120 MB"), which read as a summary of what is under it.
-        let libCard = CardView("Videos", width: SetupController.libListWidth)
-        libCard.setInfo(InfoButton("Videos",
-            "One video per drawing. Hover over a still to play it, double-click to open it.\n\n"
-            + "Right-click a video to rename it, see its sessions or rebuild it."))
+        let libCard = CardView(L("Videos"), width: SetupController.libListWidth)
+        libCard.setInfo(InfoButton(L("Videos"),
+            L("One video per drawing. Hover over a still to play it, double-click to open it.\n\n"
+            + "Right-click a video to rename it, see its sessions or rebuild it.")))
         libFooter = libCard.heading
 
         let grid = LibraryGridView()
@@ -286,10 +286,10 @@ extension SetupController {
             bar.addArrangedSubview(b)
             return b
         }
-        libPlayButton = barButton("Play", #selector(libPlaySelected))
-        libExportButton = barButton("Export…", #selector(libExportSelected))
-        libRevealButton = barButton("Show in Finder", #selector(libRevealSelected))
-        libDeleteButton = barButton("Delete…", #selector(libDeleteSelected))
+        libPlayButton = barButton(L("Play"), #selector(libPlaySelected))
+        libExportButton = barButton(L("Export…"), #selector(libExportSelected))
+        libRevealButton = barButton(L("Show in Finder"), #selector(libRevealSelected))
+        libDeleteButton = barButton(L("Delete…"), #selector(libDeleteSelected))
         libCard.addFull(bar)
         // Hidden while there is nothing to select: four greyed-out buttons
         // under "Nothing recorded yet" only say the same thing again.
@@ -325,10 +325,10 @@ extension SetupController {
         if !loose.isEmpty {
             // The why is behind the ⓘ; the heading alone says these are different.
             let older = NSStackView(views: [
-                lbl("Older recordings", 13, bold: true, color: .secondaryLabelColor),
-                InfoButton("Older recordings",
-                    "Made before drawings were grouped, so each is a video of its own. "
-                    + "Recordings from now on are grouped by drawing.")])
+                lbl(L("Older recordings"), 13, bold: true, color: .secondaryLabelColor),
+                InfoButton(L("Older recordings"),
+                    L("Made before drawings were grouped, so each is a video of its own. "
+                    + "Recordings from now on are grouped by drawing."))])
             older.orientation = .horizontal
             older.alignment = .centerY
             older.spacing = 4
@@ -344,9 +344,9 @@ extension SetupController {
         refreshLibraryLive(fresh: true)
         if drawings.isEmpty && loose.isEmpty {
             libStack.addArrangedSubview(
-                lbl("Nothing recorded yet. Draw in SAI with recording on.", 12,
+                lbl(L("Nothing recorded yet. Draw in SAI with recording on."), 12,
                     color: .secondaryLabelColor))
-            libFooter.stringValue = "VIDEOS"
+            libFooter.stringValue = L("VIDEOS")
             for v in libBarViews { v.isHidden = true }
             return
         }
@@ -354,14 +354,15 @@ extension SetupController {
         let pieces = drawings.reduce(0) { $0 + $1.pieces.count }
         var parts: [String] = []
         if !drawings.isEmpty {
-            parts.append(counted(drawings.count, "drawing"))
-            parts.append(counted(pieces, "session"))
+            parts.append(counted(drawings.count, L("1 drawing"), L("%d drawings")))
+            parts.append(counted(pieces, L("1 session"), L("%d sessions")))
         }
-        if !loose.isEmpty { parts.append(counted(loose.count, "older video")) }
+        if !loose.isEmpty { parts.append(counted(loose.count, L("1 older video"), L("%d older videos"))) }
         let size = prettyFileSize(folderSize(store.videosDir))
         if !size.isEmpty { parts.append(size) }
         if !store.lib.pending.isEmpty {
-            parts.append(counted(store.lib.pending.count, "session") + " to confirm")
+            parts.append(store.lib.pending.count == 1 ? L("1 session to confirm")
+                         : L("%d sessions to confirm", store.lib.pending.count))
         }
         libFooter.stringValue = parts.joined(separator: " · ").uppercased()
         for v in libBarViews { v.isHidden = false }
@@ -412,7 +413,7 @@ extension SetupController {
         guard libLiveRow != nil else { return }
         let sessions = liveSessions(fresh: fresh)
         let rec = recording ?? (g_liveEncoder?.isRunning ?? false)
-        let note = libMakingVideo ? "Making the video" : LibraryCore.liveNote(sessions, recording: rec)
+        let note = libMakingVideo ? L("Making the video") : LibraryCore.liveNote(sessions, recording: rec)
         let hint = libMakingVideo ? "" : LibraryCore.liveHint(sessions, recording: rec)
         let shown = note + "\n" + hint
         guard shown != libLiveShown else { return }
@@ -494,8 +495,8 @@ extension SetupController {
 
     /// "1 session", "3 sessions". "session(s)" is what software says when it
     /// could not be bothered, and the number is right there.
-    func counted(_ n: Int, _ noun: String) -> String {
-        "\(n) \(noun)\(n == 1 ? "" : "s")"
+    func counted(_ n: Int, _ one: String, _ many: String) -> String {
+        LibrarySelection.counted(n, one, many)
     }
 
     private var libCardWidth: CGFloat {
@@ -506,7 +507,8 @@ extension SetupController {
     /// One drawing: its still, its name, and two short lines of facts.
     private func card(for d: Drawing, store: LibraryStore) -> LibraryCardView {
         let url = store.videoURL(d)
-        var first = [counted(d.pieces.count, "session"), counted(d.totalFrames, "frame")]
+        var first = [counted(d.pieces.count, L("1 session"), L("%d sessions")),
+                     counted(d.totalFrames, L("1 frame"), L("%d frames"))]
         let length = prettyDuration(videoSeconds(url))
         if !length.isEmpty { first.append(length) }
         var second: [String] = []
@@ -519,7 +521,7 @@ extension SetupController {
         var warning: String?
         if let p = store.lib.pending.first(where: { $0.drawingId == d.id }),
            let other = store.lib.drawing(id: p.candidateId) {
-            warning = "Might continue “\(other.title)”"
+            warning = L("Might continue “%@”", other.title)
         }
         let c = LibraryCardView(key: LibrarySelection.drawingKey(d.id), url: url, image: poster(for: url),
                                 title: d.title.isEmpty ? d.folder : d.title,
@@ -584,7 +586,7 @@ extension SetupController {
         libExportButton?.isEnabled = sel.count == 1 && LibrarySelection.drawingId(sel[0]) != nil
         libRevealButton?.isEnabled = !sel.isEmpty
         libDeleteButton?.isEnabled = !sel.isEmpty
-        libDeleteButton?.title = sel.count > 1 ? "Delete \(sel.count)…" : "Delete…"
+        libDeleteButton?.title = sel.count > 1 ? L("Delete %d…", sel.count) : L("Delete…")
     }
 
     /// Right-click. Several selected: what can be done to all of them. One:
@@ -602,25 +604,25 @@ extension SetupController {
         }
         let sel = libSelection.ordered(libOrder)
         if sel.count > 1 {
-            item("Show \(sel.count) in Finder", #selector(libRevealSelected))
+            item(L("Show %d in Finder", sel.count), #selector(libRevealSelected))
             menu.addItem(.separator())
-            item("Delete \(sel.count) Videos…", #selector(libDeleteSelected))
+            item(L("Delete %d Videos…", sel.count), #selector(libDeleteSelected))
             return menu
         }
         if let id = LibrarySelection.drawingId(card.key) {
-            item("Play", #selector(libPlay(_:)), id)
-            item("Export…", #selector(libExport(_:)), id)
-            item("Show in Finder", #selector(libRevealSelected))
+            item(L("Play"), #selector(libPlay(_:)), id)
+            item(L("Export…"), #selector(libExport(_:)), id)
+            item(L("Show in Finder"), #selector(libRevealSelected))
             menu.addItem(.separator())
-            item("Rename…", #selector(libRename(_:)), id)
-            item("Sessions…", #selector(libSessions(_:)), id)
-            item("Rebuild video", #selector(libRebuild(_:)), id)
+            item(L("Rename…"), #selector(libRename(_:)), id)
+            item(L("Sessions…"), #selector(libSessions(_:)), id)
+            item(L("Rebuild video"), #selector(libRebuild(_:)), id)
         } else if let path = LibrarySelection.filePath(card.key) {
-            item("Play", #selector(libPlayFile(_:)), path)
-            item("Show in Finder", #selector(libRevealSelected))
+            item(L("Play"), #selector(libPlayFile(_:)), path)
+            item(L("Show in Finder"), #selector(libRevealSelected))
         }
         menu.addItem(.separator())
-        item("Delete…", #selector(libDeleteSelected))
+        item(L("Delete…"), #selector(libDeleteSelected))
         return menu
     }
 
@@ -682,11 +684,11 @@ extension SetupController {
                                                      older: files.count)
             if names.count > 1 {
                 let shown = names.prefix(6).joined(separator: ", ")
-                text += "\n\n" + shown + (names.count > 6 ? ", and \(names.count - 6) more" : "")
+                text += "\n\n" + shown + (names.count > 6 ? L(", and %d more", names.count - 6) : "")
             }
             alert.informativeText = text
-            alert.addButton(withTitle: "Move to Trash")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: L("Move to Trash"))
+            alert.addButton(withTitle: L("Cancel"))
             guard alert.runModal() == .alertFirstButtonReturn else { return [] }
         }
         var failed: [String] = []
@@ -700,7 +702,7 @@ extension SetupController {
         // Only said out loud when a person asked: `ask: false` is the tests'
         // path, and a modal alert there would hang the run.
         if !failed.isEmpty && ask {
-            alertUser("Could not move these to the Trash: " + failed.joined(separator: ", ") + ".")
+            alertUser(L("Could not move these to the Trash: %@.", failed.joined(separator: ", ")))
         }
         return failed
     }
@@ -718,8 +720,8 @@ extension SetupController {
     func prettyDuration(_ s: Double) -> String {
         guard s > 0 else { return "" }
         let total = Int(s.rounded())
-        if total < 60 { return "\(max(1, total))s" }
-        return "\(total / 60)m \(total % 60)s"
+        if total < 60 { return L("%ds", max(1, total)) }
+        return L("%dm %ds", total / 60, total % 60)
     }
 
     /// prettyBytes() reports whole megabytes, which is right for a folder of raw
@@ -808,7 +810,7 @@ extension SetupController {
         guard let store = libStore else { return }
         let url = store.videoURL(d)
         guard FileManager.default.fileExists(atPath: url.path) else {
-            alertUser("This drawing has no video yet. Right-click it and choose Rebuild video to make one from its sessions.")
+            alertUser(L("This drawing has no video yet. Right-click it and choose Rebuild video to make one from its sessions."))
             return
         }
         // The system player, not one built here: it already does scrubbing,
@@ -823,7 +825,7 @@ extension SetupController {
         DispatchQueue.global(qos: .userInitiated).async {
             let ok = store.rebuild(d.id, encoder: enc)
             DispatchQueue.main.async {
-                if !ok { alertUser("Could not rebuild “\(d.title)”.") }
+                if !ok { alertUser(L("Could not rebuild “%@”.", d.title)) }
                 self.refreshLibraryTab()
             }
         }
@@ -839,13 +841,13 @@ extension SetupController {
     func exportDrawing(_ d: Drawing) {
         guard let store = libStore, let res = Bundle.main.resourcePath else { return }
         let alert = NSAlert()
-        alert.messageText = "Export “\(d.title)”"
-        alert.informativeText = "The drawing keeps its full-length video; this makes a separate copy."
+        alert.messageText = L("Export “%@”", d.title)
+        alert.informativeText = L("The drawing keeps its full-length video; this makes a separate copy.")
         let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 200, height: 26))
         popup.addItems(withTitles: LibraryExport.choiceTitles)
         popup.selectItem(at: storedTimelapseLengthIndex())
         alert.accessoryView = popup
-        alert.addButton(withTitle: "Export…"); alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: L("Export…")); alert.addButton(withTitle: L("Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         // Remembered for next time, in place of the separate "Export length"
         // setting this dialog used to start from.
@@ -861,7 +863,7 @@ extension SetupController {
             let ok = store.export(d.id, seconds: seconds, to: out, encoder: enc)
             DispatchQueue.main.async {
                 if ok { NSWorkspace.shared.activateFileViewerSelecting([out]) }
-                else { alertUser("Could not export “\(d.title)”.") }
+                else { alertUser(L("Could not export “%@”.", d.title)) }
             }
         }
     }
@@ -873,17 +875,17 @@ extension SetupController {
         let f = DateFormatter(); f.dateStyle = .medium; f.timeStyle = .short
         let ordered = d.ordered
         let alert = NSAlert()
-        alert.messageText = "Sessions in “\(d.title)”"
-        alert.informativeText = "Each is one evening's recording. Taking one out makes it a "
-            + "drawing of its own. Nothing is deleted."
+        alert.messageText = L("Sessions in “%@”", d.title)
+        alert.informativeText = L("Each is one evening's recording. Taking one out makes it a "
+            + "drawing of its own. Nothing is deleted.")
         let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 280, height: 26))
-        popup.addItems(withTitles: ordered.map { "\(f.string(from: $0.startedAt)) · \($0.frames) frames" })
+        popup.addItems(withTitles: ordered.map { f.string(from: $0.startedAt) + " · " + counted($0.frames, L("1 frame"), L("%d frames")) })
         alert.accessoryView = popup
-        alert.addButton(withTitle: "Close")
-        alert.addButton(withTitle: "Take out of this drawing")
+        alert.addButton(withTitle: L("Close"))
+        alert.addButton(withTitle: L("Take out of this drawing"))
         guard alert.runModal() == .alertSecondButtonReturn else { return }
         guard ordered.count > 1 else {
-            alertUser("This drawing has only one session. Taking it out would leave nothing behind.")
+            alertUser(L("This drawing has only one session. Taking it out would leave nothing behind."))
             return
         }
         let piece = ordered[popup.indexOfSelectedItem]
@@ -895,12 +897,12 @@ extension SetupController {
     @objc func libRename(_ sender: Any?) {
         guard let d = drawing(from: sender), let store = libStore else { return }
         let alert = NSAlert()
-        alert.messageText = "Rename this drawing"
-        alert.informativeText = "This is a label only. It does not change which sessions belong together."
+        alert.messageText = L("Rename this drawing")
+        alert.informativeText = L("This is a label only. It does not change which sessions belong together.")
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
         field.stringValue = d.title
         alert.accessoryView = field
-        alert.addButton(withTitle: "Rename"); alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: L("Rename")); alert.addButton(withTitle: L("Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         let name = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return }
@@ -937,20 +939,20 @@ extension SetupController {
               let other = store.lib.drawing(id: p.candidateId) else { return }
 
         let f = DateFormatter(); f.dateStyle = .medium; f.timeStyle = .none
-        let when = other.lastDrawn.map { f.string(from: $0) } ?? "earlier"
+        let when = other.lastDrawn.map { f.string(from: $0) } ?? L("earlier")
 
         let alert = NSAlert()
-        alert.messageText = "Is this the same drawing?"
-        alert.informativeText = "Tonight's session looks like it carries on “\(other.title)”, "
-            + "last drawn \(when). If it does, they become one video."
+        alert.messageText = L("Is this the same drawing?")
+        alert.informativeText = L("Tonight's session looks like it carries on “%@”, "
+            + "last drawn %@. If it does, they become one video.", other.title, when)
         // Two pictures, side by side. An artist recognises their own work
         // instantly; a question about canvas names is a question about our
         // bookkeeping, which is not something anyone should have to reason about.
         alert.accessoryView = comparison(left: store.videoURL(other), leftLabel: other.title,
-                                         right: store.videoURL(mine), rightLabel: "Tonight")
-        alert.addButton(withTitle: "Same drawing")
-        alert.addButton(withTitle: "Separate drawings")
-        alert.addButton(withTitle: "Decide later")
+                                         right: store.videoURL(mine), rightLabel: L("Tonight"))
+        alert.addButton(withTitle: L("Same drawing"))
+        alert.addButton(withTitle: L("Separate drawings"))
+        alert.addButton(withTitle: L("Decide later"))
 
         switch alert.runModal() {
         case .alertFirstButtonReturn:
@@ -1097,7 +1099,7 @@ final class LibraryCardView: NSView {
 
         // A tick in the corner of a selected still, as in Photos: the tinted
         // background alone is easy to miss on a pale drawing.
-        badge.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: "Selected")
+        badge.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: L("Selected"))
         badge.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
             .applying(.init(paletteColors: [.white, .controlAccentColor]))
         badge.isHidden = true
