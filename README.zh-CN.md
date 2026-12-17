@@ -15,12 +15,6 @@
 **PaintTool SAI Ver.2** macOS 版：一款适用于连接数位板的 Mac 的应用，可将**真实的笔压**传递给 SAI，
 并能在您绘画时录制**画布延时摄影**；在访达（Finder）中，您的 **`.sai2` 作品会直接显示画面**。免费、开源。
 
-> [!TIP]
-> ☕ **喜欢 Pen 吗？欢迎在 [Ko-fi](https://ko-fi.com/ametrien) 上支持这个项目。** 它是免费的，由一个人
-> 利用业余时间制作，每一杯咖啡都是很大的鼓励。谢谢！
->
-> [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ametrien)
-
 <p align="center">
   <img src="docs/assets/screenshots/sai-on-mac.png" alt="在 MacBook 上运行的 PaintTool SAI Ver.2，旁边是 Pen，画布上有一笔带压感的笔触" width="88%">
 </p>
@@ -177,3 +171,9 @@ https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 压感桥来自 Pen by ametrien：
 https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 ```
+
+> [!TIP]
+> ☕ **喜欢 Pen 吗？欢迎在 [Ko-fi](https://ko-fi.com/ametrien) 上支持这个项目。** 它是免费的，由一个人
+> 利用业余时间制作，每一杯咖啡都是很大的鼓励。谢谢！
+>
+> [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ametrien)

@@ -30,12 +30,6 @@
 **PaintTool SAI Ver.2** を macOS で：ペンタブレットをつないだ Mac で、SAI に**本物の筆圧**を伝えるアプリです。
 描いている間に**キャンバスのタイムラプス**も録画でき、Finder では **`.sai2` の作品が絵で表示されます**。無料・オープンソースです。
 
-> [!TIP]
-> ☕ **Pen を気に入っていただけたら、[Ko-fi](https://ko-fi.com/ametrien) で応援していただけるとうれしいです。**
-> 無料で、一人で空いた時間に作っています。コーヒー一杯でも大きな励みになります。ありがとうございます！
->
-> [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ametrien)
-
 <p align="center">
   <img src="docs/assets/screenshots/sai-on-mac.png" alt="MacBook で動く PaintTool SAI Ver.2 と Pen。キャンバスには筆圧のついたストローク" width="88%">
 </p>
@@ -210,3 +204,9 @@ https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 筆圧ブリッジは Pen by ametrien によるものです：
 https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix
 ```
+
+> [!TIP]
+> ☕ **Pen を気に入っていただけたら、[Ko-fi](https://ko-fi.com/ametrien) で応援していただけるとうれしいです。**
+> 無料で、一人で空いた時間に作っています。コーヒー一杯でも大きな励みになります。ありがとうございます！
+>
+> [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ametrien)

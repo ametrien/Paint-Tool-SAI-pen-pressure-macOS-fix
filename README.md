@@ -31,12 +31,6 @@
 Run **PaintTool SAI Ver.2** on a Mac with **real pen pressure**, and record a **timelapse of your
 canvas** while you draw. In Finder, your **`.sai2` drawings show their pictures**. Free and open source.
 
-> [!TIP]
-> ☕ **Like Pen? You can support it on [Ko-fi](https://ko-fi.com/ametrien).** It's free, and one
-> person makes it in their free time, so every coffee really helps. Thank you!
->
-> [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ametrien)
-
 On an Android? The same, also by me:
 **[Pen for Android](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-Android)**.
 
@@ -1126,3 +1120,9 @@ any license certificate. You get those from SYSTEMAX yourself:
 
 The Wine Mac driver in [wine-patch/](wine-patch/) is a modified part of Wine and stays under
 Wine's own licence, the GNU LGPL 2.1 or later.
+
+> [!TIP]
+> ☕ **Like Pen? You can support it on [Ko-fi](https://ko-fi.com/ametrien).** It's free, and one
+> person makes it in their free time, so every coffee really helps. Thank you!
+>
+> [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ametrien)
