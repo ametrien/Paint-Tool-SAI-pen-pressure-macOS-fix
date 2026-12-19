@@ -764,9 +764,9 @@ names and presets came through) and the Brush Collection from r/PaintToolSAI.
    organised by how to tell which problem you have.
 2. If pressure is the problem, the **Pen** tab's **Test pen** shows what the app sends and what
    arrives inside Wine. If the top bar moves and the bottom stays flat, the app tells you what to press.
-3. Still stuck? **[Comment on the Reddit post](https://www.reddit.com/r/PaintToolSAI/comments/1usoz18/i_built_a_tool_that_makes_pen_pressure_work_for/)**
+3. Still stuck? **[Report it on the bug report page](https://ametrien.dev/bug-report)**
    (GitHub issues are closed for now, and I'm on a break, so replies may take a while) and paste
-   **Copy problem report** from the Setup tab.
+   **Copy problem report** from the Setup tab into the Logs field.
 
 **Please write reports in English.** A machine translation (DeepL, Google Translate, ChatGPT) is
 completely fine. You're welcome to paste your original text underneath.
@@ -776,7 +776,7 @@ completely fine. You're welcome to paste your original text underneath.
 <summary>Diagram: finding a pressure problem with Test pen, and what the report contains</summary>
 
 <p align="center">
-  <img src="docs/assets/test-pen.svg" alt="Finding a pressure problem with Test pen. Strokes come out all one width, or there is no pressure: on the Pen tab press Test pen, press the pen on the tablet and watch both bars. Neither bar moves: macOS isn't passing the pen on, so turn on Input Monitoring for Pen in System Settings and reopen the app. Top moves, bottom stays flat: Wine isn't loading the bridge, so press Repair in the Pressure bridge row on the Setup tab. Both bars move: the fault is inside SAI, so turn on Use WinTab API, quit SAI fully and reopen it, and keep the brush's Min Size below 100%. Still stuck: Copy problem report on the Setup tab and open an issue." width="100%">
+  <img src="docs/assets/test-pen.svg" alt="Finding a pressure problem with Test pen. Strokes come out all one width, or there is no pressure: on the Pen tab press Test pen, press the pen on the tablet and watch both bars. Neither bar moves: macOS isn't passing the pen on, so turn on Input Monitoring for Pen in System Settings and reopen the app. Top moves, bottom stays flat: Wine isn't loading the bridge, so press Repair in the Pressure bridge row on the Setup tab. Both bars move: the fault is inside SAI, so turn on Use WinTab API, quit SAI fully and reopen it, and keep the brush's Min Size below 100%. Still stuck: Copy problem report on the Setup tab and send it on the bug report page." width="100%">
 </p>
 
 **Copy problem report** collects everything needed to help: your Mac and chip, macOS and Wine
