@@ -441,10 +441,7 @@ func liveConsume(_ files: [URL]) {
         let (ew, eh) = EncoderCore.evenSize(hdr.width, hdr.height)
 
         let w = liveWriters[hdr.canvasId] ?? {
-            let bad = CharacterSet(charactersIn: "/\\:?%*|\"<>")
-            let clean = hdr.name.components(separatedBy: bad).joined()
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            let label = clean.isEmpty ? String(format: "canvas-%llx", hdr.canvasId) : clean
+            let label = EncoderCore.fileLabel(canvasName: hdr.name, canvasId: hdr.canvasId)
             let nw = LiveWriter(base: URL(fileURLWithPath: outPath), label: label,
                                 fps: fps, maxFramesPerSegment: segmentFrames > 0 ? segmentFrames : 500)
             nw.title = hdr.name
@@ -502,9 +499,12 @@ func finalizeSegments() -> Int {
     // meant an app update in the middle of a recording lost it.
     _ = stem
     var groups: [String: [(Int, URL)]] = [:]
-    for n in names where n.hasSuffix(".mp4") {
+    // A numbered video with a sidecar of its own is a finished one (0.4.2 left
+    // such videos behind): never joined again (LibraryCore.isUnfinishedPart).
+    let all = Set(names)
+    for n in names where LibraryCore.isUnfinishedPart(n, in: all) {
         let parts = n.dropLast(4).split(separator: ".")
-        guard parts.count >= 2, let idx = Int(parts[parts.count - 1]) else { continue }
+        guard let idx = Int(parts[parts.count - 1]) else { continue }
         let prefix = parts[0...(parts.count - 2)].joined(separator: ".")
         groups[prefix, default: []].append((idx, dir.appendingPathComponent(n)))
     }

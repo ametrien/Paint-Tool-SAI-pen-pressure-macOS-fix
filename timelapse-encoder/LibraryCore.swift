@@ -499,6 +499,70 @@ extension LibraryCore {
     }
 }
 
+// MARK: - the staging folder's file names
+
+extension LibraryCore {
+    /// A part number as the encoder writes it ("%03d"): plain ASCII digits.
+    static func isPartNumber<S: StringProtocol>(_ s: S) -> Bool {
+        !s.isEmpty && s.allSatisfy { $0.isASCII && $0.isNumber }
+    }
+
+    /// Whether the last dot-separated part of `name` is such a number.
+    static func lastPartIsNumber(_ name: String) -> Bool {
+        guard let last = name.split(separator: ".").last else { return false }
+        return isPartNumber(last)
+    }
+
+    /// Whether `file` in the staging folder is an unfinished part of a
+    /// recording, given everything in that folder (`names`).
+    ///
+    /// While SAI is open the encoder writes a canvas's recording as numbered
+    /// parts, "<prefix>.000.mp4", "<prefix>.001.mp4", with the session's
+    /// sidecar "<prefix>.json" beside them. --finalize joins the parts into
+    /// "<prefix>.mp4", which therefore has a sidecar under its own name; a
+    /// part never has one.
+    ///
+    /// THE TRAP: the number alone is not enough. Up to 0.4.2 a canvas whose
+    /// name was only a number once the DLL had written its non-English
+    /// letters as '?' (新規キャンバス1 -> "???????1" -> "1") finished as
+    /// "<stem>.1.mp4". Read as part 1 of "<stem>", it was never filed, Make
+    /// video said it could not build the video, and the next Make video
+    /// joined it into "<stem>.mp4", away from its sidecar. The encoder no
+    /// longer names a video like that (EncoderCore.fileLabel); its own
+    /// sidecar tells the ones left over apart.
+    static func isUnfinishedPart(_ file: String, in names: Set<String>) -> Bool {
+        guard file.hasSuffix(".mp4") else { return false }
+        let base = String(file.dropLast(4))
+        guard base.split(separator: ".").count >= 2, lastPartIsNumber(base) else { return false }
+        return !names.contains(base + ".json")
+    }
+
+    /// The sidecar of the finished video `video` among the staging folder's
+    /// `names`: "<base>.json" for "<base>.mp4"; nil when it has none.
+    ///
+    /// One more, for what 0.4.2 and older left behind (see isUnfinishedPart):
+    /// "<stem>.1.mp4" joined into "<stem>.mp4" by a later Make video, its
+    /// sidecar still "<stem>.1.json". When exactly one such numbered sidecar
+    /// is left, with nothing else of "<stem>.1" beside it, it is this video's.
+    /// With two (two canvases joined into one video) nobody guesses: the video
+    /// stays for a human, as before.
+    static func sidecarName(forVideo video: String, in names: Set<String>) -> String? {
+        guard video.hasSuffix(".mp4") else { return nil }
+        let base = String(video.dropLast(4))
+        if names.contains(base + ".json") { return base + ".json" }
+        let head = base + "."
+        var orphans: [String] = []
+        for n in names where n.hasPrefix(head) && n.hasSuffix(".json") {
+            let middle = n.dropFirst(head.count).dropLast(5)
+            guard isPartNumber(middle) else { continue }
+            let prefix = head + middle + "."
+            if names.contains(where: { $0 != n && $0.hasPrefix(prefix) }) { continue }
+            orphans.append(n)
+        }
+        return orphans.count == 1 ? orphans[0] : nil
+    }
+}
+
 // MARK: - naming
 
 extension LibraryCore {

@@ -430,7 +430,7 @@ iw_run stall IW_RELEASES="$IW/dec12.json" IW_DL_FAIL=stall && rc=0 || rc=$?
 
 echo ""
 echo "== Swift core (EncoderCore.swift) =="
-swiftc -o "$WORK/encoder-tests" "$REPO/timelapse-encoder/EncoderCore.swift" "$REPO/tests/EncoderTests.swift"
+swiftc -o "$WORK/encoder-tests" "$REPO/timelapse-encoder/EncoderCore.swift" "$REPO/timelapse-encoder/LibraryCore.swift" "$REPO/wacom-helper/Localize.swift" "$REPO/tests/EncoderTests.swift"
 "$WORK/encoder-tests"
 
 echo ""
@@ -1816,6 +1816,93 @@ probe=$("$WORK/enc-live" --probe "$E2E/videos/$folder/$folder.mp4" 2>/dev/null)
 
 [ "$e2e_fail" = 0 ] || exit 1
 echo "All end-to-end tests passed."
+
+echo ""
+echo "== A canvas named only a number (新規キャンバス1 -> ???????1) is filed =="
+# Up to 0.4.2 such a canvas finished as "<stem>.1.mp4", which every reader
+# took for unfinished part 1: never filed, and Make video said it failed.
+# THE TRAP: the old rule "last dot-part is a number => part" must not return.
+NN="$WORK/numname"; nn_fail=0
+nn_reset() { rm -rf "$NN"; mkdir -p "$NN/videos/.recording" "$NN/frames"; }
+nn_file() { TZ=UTC SAIPP_SELFTEST_LIBRARY="$NN/videos" "$WORK/helper-lib"; }
+
+# New recordings, the way the app makes them: --watch writes live parts named
+# for the canvas, then Make video runs --finalize. The file name is checked on
+# its own: filing alone does not catch the old label, because the new part rule
+# files a "<stem>.1.mp4" that has its own sidecar anyway.
+nn_reset
+NNOUT="$NN/videos/.recording/session 2026-12-20 1623.mp4"
+mkart 1 6 BEEF '???????1' 64 48 "$NN/frames"
+"$WORK/enc-live" --frames "$NN/frames" --out "$NNOUT" --fps 5 --watch > "$NN/log" 2>&1 &
+nn_pid=$!; WATCHERS="$WATCHERS $nn_pid"
+wait_until 10 no_frames "$NN/frames" || { echo "  FAIL number-name: the frames were not read"; nn_fail=1; }
+stop_watcher "$nn_pid" || nn_fail=1
+"$WORK/enc-live" --frames "$NN/frames" --out "$NNOUT" --fps 5 --finalize >> "$NN/log" 2>&1
+# The finished video must not end in ".<number>.mp4": that is what read as an
+# unfinished part. The encoder names it for the canvas id instead.
+[ -f "$NN/videos/.recording/session 2026-12-20 1623.canvas-beef.mp4" ] \
+  && echo "  ok   number-name: the finished video is named for the canvas id" \
+  || { echo "  FAIL number-name: finished as: $(ls "$NN/videos/.recording")"; nn_fail=1; }
+out=$(nn_file)
+echo "$out" | grep -q "^filed " && [ -z "$(ls -A "$NN/videos/.recording")" ] \
+  && echo "  ok   number-name: a new recording is filed and staging is empty" \
+  || { echo "  FAIL number-name: new recording: $out / left: $(ls "$NN/videos/.recording")"; nn_fail=1; }
+
+# Stuck state A, left by 0.4.2: "<stem>.1.mp4" beside its own "<stem>.1.json".
+nn_reset
+SESSION_DIR="$NN/videos/.recording" mksession "session 2026-12-20 1623.1" "1" "2026-12-20T16:23:00Z" 7 5 40
+out=$(nn_file)
+echo "$out" | grep -q "^filed " && [ -z "$(ls -A "$NN/videos/.recording")" ] \
+  && echo "  ok   number-name: stuck state A (X.1.mp4 + X.1.json) is filed" \
+  || { echo "  FAIL number-name: state A: $out / left: $(ls "$NN/videos/.recording")"; nn_fail=1; }
+
+# Stuck state B: a second Make video joined it into "<stem>.mp4"; the sidecar
+# is still "<stem>.1.json".
+nn_reset
+SESSION_DIR="$NN/videos/.recording" mksession "session 2026-12-20 1623.1" "1" "2026-12-20T16:23:00Z" 7 5 40
+mv "$NN/videos/.recording/session 2026-12-20 1623.1.mp4" "$NN/videos/.recording/session 2026-12-20 1623.mp4"
+out=$(nn_file)
+echo "$out" | grep -q "^filed " && [ -z "$(ls -A "$NN/videos/.recording")" ] \
+  && echo "  ok   number-name: stuck state B (X.mp4 + X.1.json) is filed" \
+  || { echo "  FAIL number-name: state B: $out / left: $(ls "$NN/videos/.recording")"; nn_fail=1; }
+
+# Two lost sidecars: nobody can tell whose it is, so it is left for a human.
+nn_reset
+SESSION_DIR="$NN/videos/.recording" mksession "session 2026-12-20 1623.1" "1" "2026-12-20T16:23:00Z" 7 5 40
+SESSION_DIR="$NN/videos/.recording" mksession "session 2026-12-20 1623.2" "2" "2026-12-20T16:23:00Z" 9 5 40
+rm "$NN/videos/.recording/session 2026-12-20 1623.2.mp4"
+mv "$NN/videos/.recording/session 2026-12-20 1623.1.mp4" "$NN/videos/.recording/session 2026-12-20 1623.mp4"
+nn_file > /dev/null
+[ -f "$NN/videos/.recording/session 2026-12-20 1623.mp4" ] \
+  && echo "  ok   number-name: with two lost sidecars the video is left alone" \
+  || { echo "  FAIL number-name: an ambiguous video was filed"; nn_fail=1; }
+
+# What Pen does at launch: the real fileLeftoverSessions (filing, then the
+# rebuild) on a REAL video under the names 0.4.2 leaves. Checked on 2026-12-20
+# by running the v0.4.2 encoder and filing code: Make video left
+# "<stem>.1.mp4" + "<stem>.1.json" (state A), a second Make video turned that
+# into "<stem>.mp4" + "<stem>.1.json" (state B), and 0.4.2 filed neither.
+for state in A B; do
+  nn_reset
+  mkart 1 6 7F3A2B10 '???????1' 64 48 "$NN/frames"
+  "$WORK/enc-live" --frames "$NN/frames" --out "$NN/videos/.recording/real.mp4" \
+      --fps 5 --finalize >/dev/null 2>&1
+  stem="$NN/videos/.recording/session 2026-12-20 1623"
+  mv "$NN/videos/.recording/real.canvas-7f3a2b10.json" "$stem.1.json"
+  if [ "$state" = A ]; then mv "$NN/videos/.recording/real.canvas-7f3a2b10.mp4" "$stem.1.mp4"
+  else mv "$NN/videos/.recording/real.canvas-7f3a2b10.mp4" "$stem.mp4"; fi
+  out=$(TZ=UTC SAIPP_SELFTEST_LEFTOVERS="$NN/videos" SAIPP_SELFTEST_ENCODER="$WORK/enc-live" \
+        "$WORK/helper-lib")
+  folder=$(echo "$out" | sed -n 's/^drawing \(.*\) \[.*/\1/p' | head -1)
+  p=$(probe_of "$NN/videos/$folder/$folder.mp4")
+  echo "$out" | grep -q "^leftovers: timelapse: filed 1 session" && [ "$p" = "64x48 1.20s" ] \
+      && [ -z "$(ls -A "$NN/videos/.recording")" ] \
+    && echo "  ok   number-name: at launch, 0.4.2's state $state comes back with a video that plays ($p)" \
+    || { echo "  FAIL number-name: at launch, state $state: $out / video '$p' / left: $(ls "$NN/videos/.recording")"; nn_fail=1; }
+done
+
+[ "$nn_fail" = 0 ] || exit 1
+echo "All number-name tests passed."
 
 echo ""
 echo "== Make video now, keep drawing, Make video now: still one drawing =="

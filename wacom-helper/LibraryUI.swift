@@ -756,16 +756,17 @@ extension SetupController {
     /// per session, named for the day it was made. Newest first, like the
     /// drawings above them.
     ///
-    /// Numbered files are skipped: `.NNN.mp4` is an unfinished segment, not a
-    /// video, and offering to play one would offer something unplayable.
+    /// Unfinished parts are skipped: `.NNN.mp4` without a sidecar of its own is
+    /// a segment, not a video, and offering to play one would offer something
+    /// unplayable. A numbered video WITH its sidecar ("<stem>.1.mp4", from a
+    /// canvas named only a number) is a finished video and is listed
+    /// (LibraryCore.isUnfinishedPart).
     private func looseVideos(in dir: String) -> [URL] {
         let fm = FileManager.default
-        let names = ((try? fm.contentsOfDirectory(atPath: dir)) ?? [])
+        let all = Set((try? fm.contentsOfDirectory(atPath: dir)) ?? [])
+        let names = all
             .filter { $0.hasSuffix(".mp4") && !$0.hasPrefix(".") }
-            .filter { n in
-                let parts = n.dropLast(4).split(separator: ".")
-                return !(parts.count >= 2 && Int(parts[parts.count - 1]) != nil)
-            }
+            .filter { !LibraryCore.isUnfinishedPart($0, in: all) }
         return names.map { URL(fileURLWithPath: dir).appendingPathComponent($0) }
             .sorted { a, b in
                 let da = (try? a.resourceValues(forKeys: [.contentModificationDateKey]))?

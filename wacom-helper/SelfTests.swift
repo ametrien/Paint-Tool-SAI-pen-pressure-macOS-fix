@@ -643,6 +643,20 @@ func runSelfTestIfAsked() {
         exit(0)
     }
 
+    if let dir = ProcessInfo.processInfo.environment["SAIPP_SELFTEST_LEFTOVERS"],
+       let enc = ProcessInfo.processInfo.environment["SAIPP_SELFTEST_ENCODER"] {
+        // What Pen does at launch for videos 0.4.2 and older left in staging:
+        // the real fileLeftoverSessions, filing and rebuilding, on `dir`.
+        let store = LibraryStore(videosDir: dir, indexPath: dir + "/.library.json")
+        print("leftovers: \(fileLeftoverSessions(store: store, encoder: enc))")
+        let onDisk = LibraryStore(videosDir: dir, indexPath: dir + "/.library.json")
+        for d in onDisk.lib.drawings.sorted(by: { $0.folder < $1.folder }) {
+            let made = FileManager.default.fileExists(atPath: onDisk.videoURL(d).path)
+            print("drawing \(d.folder) [\(d.title)] video:\(made ? "yes" : "no")")
+        }
+        exit(0)
+    }
+
     if let dir = ProcessInfo.processInfo.environment["SAIPP_SELFTEST_LIBRARY"] {
         // SAIPP_SELFTEST_STALE_ANSWER plays the Videos tab: its copy of the
         // library was read BEFORE this filing, and it answers the waiting

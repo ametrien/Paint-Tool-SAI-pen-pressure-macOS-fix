@@ -674,6 +674,19 @@ do {
            "ask after filing: nothing filed, nothing asked")
 }
 
+// MARK: - staging names: parts against finished videos
+do {
+    let s: Set<String> = ["a.Sketch.000.mp4", "a.Sketch.json", "b.1.mp4", "b.1.json", "c.mp4", "c.1.json",
+                          "d.mp4", "d.1.json", "d.2.json", "e.mp4", "e.1.json", "e.1.000.mp4"]
+    expect(LibraryCore.isUnfinishedPart("a.Sketch.000.mp4", in: s), "staging: a numbered part")
+    expect(!LibraryCore.isUnfinishedPart("b.1.mp4", in: s), "staging: 0.4.2's b.1.mp4 has its own sidecar: finished")
+    expect(!LibraryCore.isUnfinishedPart("1.mp4", in: s), "staging: a lone number is no part")
+    expect(LibraryCore.sidecarName(forVideo: "b.1.mp4", in: s) == "b.1.json", "staging: own sidecar")
+    expect(LibraryCore.sidecarName(forVideo: "c.mp4", in: s) == "c.1.json", "staging: the one sidecar a joined leftover lost")
+    expect(LibraryCore.sidecarName(forVideo: "d.mp4", in: s) == nil, "staging: two lost sidecars, nobody guesses")
+    expect(LibraryCore.sidecarName(forVideo: "e.mp4", in: s) == nil, "staging: a sidecar with parts beside it is theirs")
+}
+
 if failures > 0 {
     print("FAILED: \(failures) test(s)")
     exit(1)

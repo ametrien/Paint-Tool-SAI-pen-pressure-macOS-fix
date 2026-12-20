@@ -739,6 +739,13 @@ final class SetupController: NSObject, NSApplicationDelegate, NSTabViewDelegate 
         // permission we already have and fires globally, even while SAI is
         // frontmost. It only OBSERVES the key, so nothing else is affected.
         g_onWakeHotKey = { [weak self] in self?.wakeSAI() }
+        // Videos 0.4.2 and older finished but never filed come back by themselves.
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let summary = fileLeftoverSessions()
+            guard !summary.isEmpty else { return }
+            wlog(summary)
+            DispatchQueue.main.async { self?.refreshLibraryTab() }
+        }
     }
 
     // ---- auto-wake (issue #2) ------------------------------------------------

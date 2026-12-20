@@ -105,6 +105,23 @@ func fileAndRebuildSessions() -> String {
     return "timelapse: filed \(filed.count) session(s)"   // en-only
         + (asks > 0 ? ", \(asks) to confirm" : "")   // en-only
 }
+/// At launch: file what an earlier run left finished in staging (0.4.2 and
+/// older left videos of canvases named like 新規キャンバス1 there). Not
+/// remembered as this run's canvases: their ids are addresses from another
+/// run of SAI. Returns a line for the log, "" when there was nothing.
+/// `store` and `encoder` are there for the self-test (SAIPP_SELFTEST_LEFTOVERS),
+/// which runs this very function on a throwaway folder.
+func fileLeftoverSessions(store: LibraryStore = makeLibraryStore(),
+                          encoder: String? = Bundle.main.resourcePath
+                              .map { "\($0)/sai-timelapse-encoder" }) -> String {
+    guard let enc = encoder else { return "" }
+    g_runCanvasesLock.lock()
+    let filed = store.fileFinishedSessions()
+    g_runCanvasesLock.unlock()
+    guard !filed.isEmpty else { return "" }
+    for id in Set(filed.map(\.drawingId)) { store.rebuild(id, encoder: enc) }
+    return "timelapse: filed \(filed.count) session(s) left from before"   // en-only
+}
 /// Turn whatever has been recorded into finished videos, now, and wait for it.
 ///
 /// Called when SAI closes, so a session always ends with a video rather than
@@ -125,12 +142,9 @@ func finalizeTimelapseNow() -> Bool {
     let hasFrames = ((try? FileManager.default.contentsOfDirectory(atPath: frames)) ?? [])
         .contains { $0.hasSuffix(".frame") }
     let outDir = timelapseStagingFolder()
-    let hasSegments = ((try? FileManager.default.contentsOfDirectory(atPath: outDir)) ?? [])
-        .contains { n in
-            guard n.hasSuffix(".mp4") else { return false }
-            let parts = n.dropLast(4).split(separator: ".")
-            return parts.count >= 2 && Int(parts[parts.count - 1]) != nil
-        }
+    let staged = (try? FileManager.default.contentsOfDirectory(atPath: outDir)) ?? []
+    let stagedSet = Set(staged)
+    let hasSegments = staged.contains { LibraryCore.isUnfinishedPart($0, in: stagedSet) }
     guard hasFrames || hasSegments else { return false }
 
     let p = Process()

@@ -265,6 +265,17 @@ do {
            "segments: anything that is not plain ASCII digits is not a segment number")
 }
 
+// MARK: - labels never end in a number (0.4.2: 新規キャンバス1 -> "1")
+do {
+    let id: UInt64 = 0x1234abcd
+    expect(EncoderCore.fileLabel(canvasName: "NewCanvas1", canvasId: id) == "NewCanvas1", "label: a plain name stays")
+    expect(EncoderCore.fileLabel(canvasName: "新規キャンバス1", canvasId: id) == "新規キャンバス1", "label: a Japanese name stays")
+    expect(EncoderCore.fileLabel(canvasName: "???????1", canvasId: id) == "canvas-1234abcd", "label: only a number left falls back to the id")
+    expect(EncoderCore.fileLabel(canvasName: "2024", canvasId: id) == "canvas-1234abcd", "label: a number name falls back to the id")
+    expect(EncoderCore.fileLabel(canvasName: "v1.2", canvasId: id) == "canvas-1234abcd", "label: a name ending in .number falls back")
+    expect(EncoderCore.fileLabel(canvasName: "cat 1", canvasId: id) == "cat 1", "label: words with a number stay")
+}
+
 if failures > 0 {
     print("FAILED: \(failures) test(s)")
     exit(1)

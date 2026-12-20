@@ -240,16 +240,30 @@ extension EncoderCore {
         return next
     }
 
+    /// A canvas name as the part of its files' names that says which canvas
+    /// they are ("<stem>.<label>.000.mp4", "<stem>.<label>.mp4"). What a file
+    /// name cannot hold goes. An empty name falls back to the canvas id, and
+    /// so does a name whose last part is a number: otherwise the finished
+    /// "<stem>.<label>.mp4" reads as an unfinished part
+    /// (LibraryCore.isUnfinishedPart). That was 0.4.2's bug: the DLL wrote
+    /// 新規キャンバス1 as "???????1", '?' is not allowed, "1" was left.
+    static func fileLabel(canvasName: String, canvasId: UInt64) -> String {
+        let bad = CharacterSet(charactersIn: "/\\:?%*|\"<>")
+        let cleaned = canvasName.components(separatedBy: bad).joined()
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        if cleaned.isEmpty || LibraryCore.lastPartIsNumber(cleaned) {
+            return String(format: "canvas-%llx", canvasId)
+        }
+        return cleaned
+    }
+
     /// Turn a canvas name into something safe for a filename. Empty or
     /// all-punctuation names fall back to the id so two canvases can never
     /// collide on disk.
     static func outputName(base: URL, canvasName: String, canvasId: UInt64,
                            multipleCanvases: Bool) -> URL {
         guard multipleCanvases else { return base }
-        let bad = CharacterSet(charactersIn: "/\\:?%*|\"<>")
-        let cleaned = canvasName.components(separatedBy: bad).joined()
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        let label = cleaned.isEmpty ? String(format: "canvas-%llx", canvasId) : cleaned
+        let label = fileLabel(canvasName: canvasName, canvasId: canvasId)
         let ext = base.pathExtension.isEmpty ? "mp4" : base.pathExtension
         return base.deletingPathExtension()
             .appendingPathExtension("\(label).\(ext)")

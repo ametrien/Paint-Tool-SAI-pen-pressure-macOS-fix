@@ -105,11 +105,8 @@ extension SetupController {
         // wrote it. Keying this to the current session name meant a recording
         // from before an app update became invisible — still on disk, but with
         // no way to turn it into a video.
-        return names.filter { n in
-            guard n.hasSuffix(".mp4") else { return false }
-            let parts = n.dropLast(4).split(separator: ".")
-            return parts.count >= 2 && Int(parts[parts.count - 1]) != nil
-        }.count
+        let all = Set(names)
+        return names.filter { LibraryCore.isUnfinishedPart($0, in: all) }.count
     }
     @objc func revealTimelapseVideos() {
         let dir = timelapseOutputFolder()

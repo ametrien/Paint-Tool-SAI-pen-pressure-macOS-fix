@@ -178,20 +178,19 @@ final class LibraryStore {
         reloadBeforeChange()
         let fm = FileManager.default
         let staging = stagingDir
-        let names = ((try? fm.contentsOfDirectory(atPath: staging)) ?? [])
-            .filter { $0.hasSuffix(".mp4") }
-            .filter { n in
-                // Numbered files are unfinished segments — --finalize has not
-                // stitched them yet, and filing one would file a fragment.
-                let parts = n.dropLast(4).split(separator: ".")
-                return !(parts.count >= 2 && Int(parts[parts.count - 1]) != nil)
-            }
+        // Unfinished parts are not filed: --finalize has not joined them yet,
+        // and filing one would file a fragment (LibraryCore.isUnfinishedPart).
+        let all = Set((try? fm.contentsOfDirectory(atPath: staging)) ?? [])
+        let names = all
+            .filter { $0.hasSuffix(".mp4") && !LibraryCore.isUnfinishedPart($0, in: all) }
             .sorted()
 
         var filed: [Filed] = []
         for n in names {
             let mp4 = URL(fileURLWithPath: staging).appendingPathComponent(n)
-            let sidecarURL = mp4.deletingPathExtension().appendingPathExtension("json")
+            // Its sidecar, or the one a video left by 0.4.2 lost (LibraryCore.sidecarName).
+            guard let sideName = LibraryCore.sidecarName(forVideo: n, in: all) else { continue }
+            let sidecarURL = URL(fileURLWithPath: staging).appendingPathComponent(sideName)
             guard let data = try? Data(contentsOf: sidecarURL),
                   let side = try? LibraryStore.decoder.decode(SessionSidecar.self, from: data)
             else { continue }        // no fingerprints: leave it for a human
