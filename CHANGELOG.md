@@ -8,6 +8,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versioning: [SemVer](ht
 Not in a build yet. Move this under the next version number when it is released,
 and mention it in the release notes.
 
+## [0.4.3] — 2026-12-20
+
+### Fixed
+- **Timelapses of canvases named only a number, once the non-English letters are left out
+  (新規キャンバス1, 新建画布1, 2024), are made and filed again.** The finished video was named
+  `<session>.1.mp4` and taken for an unfinished part, so it was never filed and Make video said
+  it could not build the video. Videos left in the hidden `.recording` folder that way are filed
+  when Pen starts, including the ones a second Make video renamed. One kind stays there: a video
+  0.4.2 joined from two such canvases, since nothing tells which drawing it belongs to.
+- **Timelapses keep the canvas's name in any language.** The DLL wrote every non-English letter
+  of a canvas name as "?", so 新規キャンバス1 was recorded as `???????1`. Names now reach the
+  video and the drawing as they are in SAI. Only the timelapse's name reading changed in
+  wintab32.dll; pressure is untouched.
+
 ## [0.4.2] — 2026-12-14
 
 ### Added
