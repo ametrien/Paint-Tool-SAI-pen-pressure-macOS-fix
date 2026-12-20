@@ -290,6 +290,55 @@ int main(void) {
         EXPECT(tlc_canvas_next(fake_read, &f, L, nxt, &nxt) && nxt == 0, "list: terminates at zero");
     }
 
+    /* --- canvas name as UTF-8 --------------------------------------------- *
+     * Japanese, Cyrillic, Korean and an emoji (a surrogate pair) come out as
+     * UTF-8, not '?'; ASCII and control characters come out as before. The
+     * name field of c2 is borrowed and put back afterwards. */
+    {
+        static const uint16_t ja[] = { 0x3042, 0x3044, 0x3046, '1', 0 };   /* hiragana a-i-u, "1" */
+        static const uint16_t mix[] = { 0x420, 0x438, 0x441, ' ', 0xadf8, 0xb9bc, 0xd83c, 0xdfa8, 0 };
+        static const uint16_t ctl[] = { 'a', 0x09, 'b', 0x7f, 'c', 0 };
+        static const uint16_t lone[] = { 'x', 0xdc00, 'y', 0 };
+        uint16_t big[70] = { 0 };
+        char nm[64], tiny[8];
+        size_t k;
+#define PUTW(arr) do { size_t q_; for (q_ = 0; q_ < sizeof(arr) / 2; q_++) \
+        memcpy(f.buf + (c2 + L->c_name - FAKE_ORIGIN) + q_ * 2, &(arr)[q_], 2); } while (0)
+        PUTW(ja);
+        EXPECT(tlc_canvas_name(fake_read, &f, L, c2, nm, sizeof nm) &&
+               !strcmp(nm, "\xe3\x81\x82\xe3\x81\x84\xe3\x81\x86" "1"), "name: Japanese as UTF-8");
+        PUTW(mix);
+        EXPECT(tlc_canvas_name(fake_read, &f, L, c2, nm, sizeof nm) &&
+               !strcmp(nm, "\xd0\xa0\xd0\xb8\xd1\x81 \xea\xb7\xb8\xeb\xa6\xbc\xf0\x9f\x8e\xa8"),
+               "name: Cyrillic, Korean and a surrogate pair as UTF-8");
+        PUTW(ctl);
+        EXPECT(tlc_canvas_name(fake_read, &f, L, c2, nm, sizeof nm) && !strcmp(nm, "a?b?c"),
+               "name: control characters still '?'");
+        PUTW(lone);
+        EXPECT(tlc_canvas_name(fake_read, &f, L, c2, nm, sizeof nm) && !strcmp(nm, "x?y"),
+               "name: a lone surrogate is '?'");
+        /* 3 bytes per kana and 7 bytes of room: two kana, never half of one. */
+        PUTW(ja);
+        EXPECT(tlc_canvas_name(fake_read, &f, L, c2, tiny, sizeof tiny) &&
+               !strcmp(tiny, "\xe3\x81\x82\xe3\x81\x84"), "name: cut at a whole character");
+        /* A pair cut in half by the unit limit (7 units for 8 bytes) loses the half. */
+        for (k = 0; k < 6; k++) big[k] = 'a';
+        big[6] = 0xd83c; big[7] = 0xdfa8; big[8] = 0;
+        PUTW(big);
+        EXPECT(tlc_canvas_name(fake_read, &f, L, c2, tiny, sizeof tiny) && !strcmp(tiny, "aaaaaa"),
+               "name: half a pair at the limit is dropped");
+        /* Longer than the label: cut, as before, not refused. */
+        for (k = 0; k < 69; k++) big[k] = 0x3042;
+        big[69] = 0;
+        PUTW(big);
+        EXPECT(tlc_canvas_name(fake_read, &f, L, c2, nm, sizeof nm) && strlen(nm) == 63,
+               "name: a long name is cut to 21 kana");
+#undef PUTW
+        putname(&f, c2 + L->c_name, "MyDrawing");
+        EXPECT(tlc_canvas_name(fake_read, &f, L, c2, nm, sizeof nm) && !strcmp(nm, "MyDrawing"),
+               "name: ASCII unchanged");
+    }
+
     /* --- plausibility guards ---------------------------------------------- */
     {
         TLC_CANVAS cv;

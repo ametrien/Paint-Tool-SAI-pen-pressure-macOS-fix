@@ -182,21 +182,65 @@ static int tlc_canvas_next(TLC_READ_FN rd, void *ctx, const TLC_LAYOUT *L,
     return tlc_u64(rd, ctx, canvas + L->c_next, out);
 }
 
-/* Canvas name as ASCII (SAI stores UTF-16LE). Non-ASCII code units become '?'
- * — this is for logging and matching, never for display. Always NUL-terminates
- * when cap > 0. */
+/* UTF-16 to UTF-8 (a lone surrogate becomes '?', tab and line breaks a
+ * space), cut at a whole character to fit cap bytes with the NUL. */
+static size_t tlc_u16len(const uint16_t *s, size_t max) {
+    size_t n = 0;
+    if (!s) return 0;
+    while (n < max && s[n]) n++;
+    return n;
+}
+
+static size_t tlc_utf8(const uint16_t *s, char *out, size_t cap) {
+    size_t o = 0, i, n = tlc_u16len(s, 1024);
+    if (!out || cap == 0) return 0;
+    for (i = 0; i < n; i++) {
+        uint32_t c = s[i];
+        char b[4];
+        size_t k, len;
+        if (c >= 0xd800 && c <= 0xdbff && i + 1 < n && s[i + 1] >= 0xdc00 && s[i + 1] <= 0xdfff) {
+            c = 0x10000 + ((c - 0xd800) << 10) + (s[i + 1] - 0xdc00);
+            i++;
+        } else if (c >= 0xd800 && c <= 0xdfff) c = '?';
+        if (c == '\t' || c == '\n' || c == '\r') c = ' ';
+        if (c < 0x80) { b[0] = (char)c; len = 1; }
+        else if (c < 0x800) { b[0] = (char)(0xc0 | (c >> 6)); b[1] = (char)(0x80 | (c & 0x3f)); len = 2; }
+        else if (c < 0x10000) { b[0] = (char)(0xe0 | (c >> 12)); b[1] = (char)(0x80 | ((c >> 6) & 0x3f));
+                                b[2] = (char)(0x80 | (c & 0x3f)); len = 3; }
+        else { b[0] = (char)(0xf0 | (c >> 18)); b[1] = (char)(0x80 | ((c >> 12) & 0x3f));
+               b[2] = (char)(0x80 | ((c >> 6) & 0x3f)); b[3] = (char)(0x80 | (c & 0x3f)); len = 4; }
+        if (o + len + 1 > cap) break;
+        for (k = 0; k < len; k++) out[o++] = b[k];
+    }
+    out[o] = 0;
+    return o;
+}
+
+/* Canvas name as UTF-8 (SAI stores UTF-16LE): the label in every frame's
+ * header, which the Mac encoder and the Android app read as UTF-8. A Japanese
+ * name used to come out as "????1" here. ASCII comes out exactly as before:
+ * printable characters as they are, control characters as '?'. A long name is
+ * cut at a whole character, never inside one. Always NUL-terminates when
+ * cap > 0. */
+#define TLC_LABEL_UNITS 128
 static int tlc_canvas_name(TLC_READ_FN rd, void *ctx, const TLC_LAYOUT *L,
                            uint64_t canvas, char *out, size_t cap) {
-    size_t i;
+    uint16_t w[TLC_LABEL_UNITS + 1];
+    size_t i, max;
     if (!cap) return 0;
     out[0] = 0;
-    for (i = 0; i + 1 < cap; i++) {
+    /* Every character is at least one byte, so cap - 1 units always fill out. */
+    max = cap - 1 < TLC_LABEL_UNITS ? cap - 1 : TLC_LABEL_UNITS;
+    for (i = 0; i < max; i++) {
         uint16_t u = 0;
         if (!rd(ctx, canvas + L->c_name + i * 2, &u, 2)) return 0;
         if (!u) break;
-        out[i] = (u >= 32 && u < 127) ? (char)u : '?';
+        w[i] = (u < 32 || u == 127) ? (uint16_t)'?' : u;
     }
-    out[i] = 0;
+    /* Cut between the two halves of a pair: drop the half rather than write '?'. */
+    if (i == max && i > 0 && w[i - 1] >= 0xd800 && w[i - 1] <= 0xdbff) i--;
+    w[i] = 0;
+    tlc_utf8(w, out, cap);
     return 1;
 }
 
