@@ -31,6 +31,9 @@ echo "== C core (wintab_core.h) — under AddressSanitizer + UBSanitizer =="
 cc -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all \
    -o "$WORK/test_wintab_core" "$REPO/tests/test_wintab_core.c"
 "$WORK/test_wintab_core"
+cc -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all \
+   -o "$WORK/test_wine_redirect" "$REPO/tests/test_wine_redirect.c"
+"$WORK/test_wine_redirect"
 
 echo ""
 echo "== wiring: zoom and wake on the pen port, files only as a fallback =="
@@ -85,6 +88,16 @@ else echo "  FAIL wired: install_rename_fix is no longer called from both DllMai
 if echo "$wrapper" | grep -q 'wtc_rename_is_bare_name(' && echo "$wrapper" | grep -q 'wtc_rename_full_path('; then
   echo "  ok   wired: the rename wrapper decides and builds the path with the tested core"
 else echo "  FAIL wired: fixed_set_info no longer uses wtc_rename_is_bare_name and wtc_rename_full_path"; ctl_fail=1; fi
+# Nothing of SAI is written to: not its code, its import table or its data. Where the DLL has
+# to answer one of Windows' functions itself, it changes Wine's, through wine_redirect.h alone,
+# and that refuses the program's own module. tests/wine/run.sh compares SAI's place in memory
+# before and after, in a real Wine.
+if grep -nE 'WriteProcessMemory|FlushInstructionCache|VirtualProtect|VirtualAlloc[^;]*EXECUTE|IMAGE_IMPORT_DESCRIPTOR' \
+     "$W" "$REPO"/wintab-src/wintab_core.h "$REPO"/wintab-src/timelapse_*.h; then
+  echo "  FAIL wired: something can write to SAI's memory (above)"; ctl_fail=1
+elif ! grep -q 'if (!p || wine == GetModuleHandleW(NULL) || !wr_inside(wine, p)' "$REPO/wintab-src/wine_redirect.h"; then
+  echo "  FAIL wired: wine_redirect.h no longer refuses SAI's own module"; ctl_fail=1
+else echo "  ok   wired: nothing writes to SAI's memory"; fi
 [ "$ctl_fail" = 0 ] || exit 1
 
 echo ""

@@ -24,6 +24,7 @@
 #include <stddef.h>   /* offsetof, for the wire-format assertions */
 
 #include "wintab_core.h"   /* the pure logic (parse/map/conflate) — unit-tested natively */
+#include "wine_redirect.h"  /* Pen's own version of a few of Wine's functions */
 
 #define SAMPLE_PORT 47800   /* UDP; the mac helper sends every pen sample here */
 
@@ -249,13 +250,8 @@ static void bump_posted(void) { InterlockedIncrement((LONG volatile *)&g_posted)
  * the log ("SAI re-read its context"). WT_NO_CTX_NOTIFY=1 turns the messages
  * off, should SAI ever react badly to them. */
 #define WT_CTXUPDATE  (WT_DEFBASE+3)
-#define WT_CTXOVERLAP (WT_DEFBASE+WTC_CTXOVERLAP_OFFSET)
 #define WT_INFOCHANGE (WT_DEFBASE+6)
-#define CXS_ONTOP     0x0004
 static int g_notify_ctx = 1;
-/* the window SAI gave WTOpenW is its WinTab control window, the only place
- * SAI re-reads its tablet area (see wtc_sai_rereads_on_overlap) */
-static int g_ctx_rereads;
 /* self-check: the tolerance and sample count live in wintab_core.h
  * (WTC_SELFCHECK_TOL / _NEED) next to the decision, so the tests use the same
  * numbers. WT_NO_SELFCHECK=1 turns it off. */
@@ -433,14 +429,8 @@ static void refresh_virtual(void) {
     if (g_notify_ctx && g_open && g_hwnd) {
         PostMessageW(g_hwnd, WT_INFOCHANGE, 0, 0);
         PostMessageW(g_hwnd, WT_CTXUPDATE, (WPARAM)0xC0FFEE01, 0);
-        log_line("SCREENS: told SAI (WT_INFOCHANGE + WT_CTXUPDATE)");
-        if (g_ctx_rereads) {
-            PostMessageW(g_hwnd, WT_CTXOVERLAP, (WPARAM)0xC0FFEE01, CXS_ONTOP);
-            log_line("SCREENS: asked SAI's WinTab window to re-read its area (WT_CTXOVERLAP)");
-        } else {
-            log_line("SCREENS: SAI's context is on its main window, which never re-reads; "
-                     "a new screen needs a restart for pressure");
-        }
+        log_line("SCREENS: told SAI (WT_INFOCHANGE + WT_CTXUPDATE); if it does not read its "
+                 "context again, a new screen needs a restart for pressure");
     }
 }
 
@@ -1450,14 +1440,6 @@ HANDLE WINAPI WTOpenW(HWND hwnd, LOGCONTEXTW *lc, BOOL enable) {
     log_line("WTOpenW hwnd=%p enable=%d", hwnd, enable);
     g_hwnd = hwnd;
     install_rename_fix("at WTOpen");
-    {
-        char cls[64] = "";
-        if (!hwnd || !GetClassNameA(hwnd, cls, (int)sizeof cls)) cls[0] = 0;
-        g_ctx_rereads = wtc_sai_rereads_on_overlap(cls);
-        log_line("WTOpenW window class=%s: %s", cls[0] ? cls : "?",
-                 g_ctx_rereads ? "SAI re-reads its area when told (WT_CTXOVERLAP)"
-                               : "SAI keeps its area until restarted");
-    }
     g_open = enable ? TRUE : FALSE;
     if (lc) {
         log_ctx("WTOpenW ctx from SAI", lc);
@@ -1647,16 +1629,12 @@ __declspec(dllexport) const char * WINAPI SAIPP_BridgeBuild(void) { return WT_BU
  * The rewrite itself, and why, is in wintab_core.h (wtc_rename_is_bare_name,
  * wtc_rename_full_path). This is how the wrapper gets in front of SAI's call.
  *
- * SAI does not import NtSetInformationFile, so there is no import entry to
- * patch: it calls GetProcAddress(ntdll, "NtSetInformationFile") once while
- * starting up and keeps the address in its own data. By the time SAI loads
- * this DLL that is done, so watching GetProcAddress would be too late. Instead
- * we look through the host's own writable sections for that exact 8-byte
- * address and swap it for the wrapper. Nothing else in SAI holds that number,
- * no SAI version's offsets are written down here, and Wine's own code is not
- * touched: the wrapper calls the real function for every call, rewritten or
- * not. If a future SAI stops keeping the pointer, the scan finds nothing and
- * SAI behaves exactly as without this fix.
+ * The bug is Wine's, so the way round it is put into Wine: calls of ntdll's
+ * NtSetInformationFile come to the wrapper first (wine_redirect.h). SAI keeps
+ * the address it asked for when it started, and nothing of SAI is written to.
+ * The wrapper calls Wine's own function for every call, rewritten or not, and
+ * looks only at calls that come from SAI itself. If a future Wine begins that
+ * function in another way, nothing is changed and SAI behaves as without this fix.
  *
  * Off with WT_NO_RENAME_FIX=1, to see SAI's error come back for comparison. */
 typedef LONG (WINAPI *set_info_fn)(HANDLE, PVOID, PVOID, ULONG, int);
@@ -1672,6 +1650,7 @@ _Static_assert(offsetof(FILE_RENAME_INFO, FileName) == 20,       "rename info: n
 static LONG WINAPI fixed_set_info(HANDLE h, PVOID io, PVOID info, ULONG len, int cls) {
     const FILE_RENAME_INFO *ri = (const FILE_RENAME_INFO *)info;
     const size_t head = offsetof(FILE_RENAME_INFO, FileName);
+    if (!wr_from_program(__builtin_return_address(0))) return g_real_set_info(h, io, info, len, cls);
     if ((cls == WTC_FILE_RENAME_INFORMATION || cls == WTC_FILE_RENAME_INFORMATION_EX)
         && ri && len >= head
         && (ri->FileNameLength & 1) == 0 && head + (size_t)ri->FileNameLength <= len
@@ -1708,48 +1687,14 @@ static LONG WINAPI fixed_set_info(HANDLE h, PVOID io, PVOID info, ULONG len, int
     return g_real_set_info(h, io, info, len, cls);
 }
 
-/* Find SAI's stored pointer and swap it. Called at load and again at WTOpen
- * (SAI's window exists by then, so its startup lookups are done); a pointer
- * already swapped no longer matches, so a second call changes nothing. */
+/* Called at load and again at WTOpen: ntdll is there from the start, so the
+ * second call finds it done. */
 static void install_rename_fix(const char *when) {
-    if (g_no_rename_fix) return;
-    if (!g_real_set_info) {
-        HMODULE nt = GetModuleHandleW(L"ntdll.dll");
-        g_real_set_info = nt ? (set_info_fn)(void *)GetProcAddress(nt, "NtSetInformationFile") : NULL;
-        if (!g_real_set_info) { log_line("rename fix: ntdll has no NtSetInformationFile?"); return; }
-    }
-    BYTE *base = (BYTE *)GetModuleHandleW(NULL);
-    const IMAGE_DOS_HEADER *dos = (const IMAGE_DOS_HEADER *)base;
-    if (!base || dos->e_magic != IMAGE_DOS_SIGNATURE) return;
-    const IMAGE_NT_HEADERS *nth = (const IMAGE_NT_HEADERS *)(base + dos->e_lfanew);
-    if (nth->Signature != IMAGE_NT_SIGNATURE) return;
-    const IMAGE_SECTION_HEADER *sec = IMAGE_FIRST_SECTION(nth);
-    void *real = (void *)g_real_set_info, *mine = (void *)fixed_set_info;
-    int swapped = 0;
-    for (WORD i = 0; i < nth->FileHeader.NumberOfSections; i++, sec++) {
-        if (!(sec->Characteristics & IMAGE_SCN_MEM_WRITE) ||
-            (sec->Characteristics & IMAGE_SCN_MEM_EXECUTE)) continue;   /* data only */
-        BYTE *p = base + sec->VirtualAddress, *end = p + (sec->Misc.VirtualSize & ~(DWORD)7);
-        while (p < end) {
-            /* Read only what is really there and writable, one region at a time. */
-            MEMORY_BASIC_INFORMATION mbi;
-            if (!VirtualQuery(p, &mbi, sizeof mbi)) break;
-            BYTE *rend = (BYTE *)mbi.BaseAddress + mbi.RegionSize;
-            if (rend > end) rend = end;
-            int ok = mbi.State == MEM_COMMIT && !(mbi.Protect & PAGE_GUARD) &&
-                     (mbi.Protect & (PAGE_READWRITE | PAGE_WRITECOPY));
-            if (ok)
-                for (void **slot = (void **)p; (BYTE *)(slot + 1) <= rend; slot++)
-                    if (*slot == real &&
-                        InterlockedCompareExchangePointer(slot, mine, real) == real) swapped++;
-            p = rend;
-        }
-    }
-    if (swapped)
-        log_line("rename fix: in place (%s): %d stored pointer(s) to NtSetInformationFile now go "
-                 "through the same-folder rename fix", when, swapped);
-    else
-        log_line("rename fix: nothing to swap (%s)", when);
+    static int done;
+    if (g_no_rename_fix || done) return;
+    done = wr_redirect("ntdll.dll", "NtSetInformationFile", (void *)fixed_set_info, (void **)&g_real_set_info);
+    log_line("rename fix (%s): %s", when, done ? "in place, in Wine's NtSetInformationFile"
+             : "NOT in place, this Wine's NtSetInformationFile begins in an unknown way");
 }
 
 BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID r) {

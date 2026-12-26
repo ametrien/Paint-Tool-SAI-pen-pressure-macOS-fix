@@ -69,9 +69,8 @@ stroke is a fact we are told, not one guessed at from mouse movement. By default
 once the pen has rested for a second, because reading the canvas mid-stroke made SAI fall behind
 the pen; *Every stroke separately* takes one right after each stroke instead.
 
-SAI stores the canvas as a pyramid of 256×256 tiles, one level per zoom step. The reader walks the
-smallest level still larger than the target size, stitches the tiles into a single image, and hashes
-it: if a stroke changed nothing — an undo, a pan, a toolbar click — no frame is written. Frames go to
+The reader takes the canvas at the smallest size that is still larger than the target, and hashes it:
+if a stroke changed nothing — an undo, a pan, a toolbar click — no frame is written. Frames go to
 disk as raw images, and a small bundled encoder turns them into H.264 with AVFoundation.
 
 The one cost of living inside SAI is that a bad pointer would take SAI down, along with unsaved work.
@@ -83,8 +82,8 @@ the session rather than trying again.
 
 A canvas's identity inside a session is its address in SAI's memory — exact, and meaningless once
 SAI quits. So joining up sessions needs a different signal, and every obvious one fails: titles get
-renamed and default to `NewCanvas1` for every new document; the document's path would help but is
-not among the offsets we read; thousands of drawings are 1000×700.
+renamed and default to `NewCanvas1` for every new document; the document's path would help, but we
+do not have it; thousands of drawings are 1000×700.
 
 What survives is the picture. Each session records a 16×16 fingerprint of the canvas as it opened
 and as it closed, and a new session is compared against where each drawing was last left.
@@ -100,9 +99,9 @@ Merging happens only on strong evidence. Plausible evidence produces a question 
 anything weaker starts a new drawing — because a wrong merge puts two people's evenings into one
 video, and a wrong split only makes a longer list.
 
-The offsets those structures live at are specific to each SAI build, and change with every release.
-They are recorded in a table, and there is a scanner in the repository that derives them from a
-running SAI — which is how support for a new build gets added.
+Where SAI keeps its canvases can change with every release, so in a version it does not know yet the
+reader looks for them again by itself. If it cannot find them, the Recording tab says that nothing is
+being recorded.
 
 ## Where your files actually go
 

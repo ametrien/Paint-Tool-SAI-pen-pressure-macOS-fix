@@ -7,7 +7,7 @@
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/ametrien)
 
 > [!IMPORTANT]
-> **Pen（原名 SAI Pen）是一个小小的、非官方的 PaintTool SAI macOS 移植版，不包含 PaintTool SAI 本体和 SAI 授权**，
+> **Pen（原名 SAI Pen）是一个小小的非官方应用，用来在 macOS 上运行 Windows 版 PaintTool SAI，不包含 PaintTool SAI 本体和 SAI 授权**，
 > 没有授权也无法解锁 SAI：您需要自备 SAI，以及从 SYSTEMAX 购买的授权。
 > 请只从 [SYSTEMAX 官方网站](https://www.systemax.jp/en/sai/devdept.html) 下载 SAI；如果您还没有授权，
 > 请[购买正版授权](https://www.systemax.jp/en/sai/purchase/purchase.php)，支持 SYSTEMAX。

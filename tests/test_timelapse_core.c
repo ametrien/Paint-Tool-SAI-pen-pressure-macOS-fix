@@ -24,9 +24,9 @@ static int failures = 0;
 /* --- a fake address space ------------------------------------------------- */
 
 #define FAKE_ORIGIN 0x100000000ULL
-/* Must comfortably exceed session_offset (0x471380), since the test writes the
- * list-head pointer at image_base + session_offset. Sized at 4 MB first, which
- * put that write past the end of the buffer. */
+/* Must comfortably exceed session_offset, since the test writes the list-head
+ * pointer at image_base + session_offset. Sized at 4 MB first, which put that
+ * write past the end of the buffer. */
 #define FAKE_SIZE   (8u << 20)
 
 typedef struct { uint8_t *buf; size_t len; } FAKE;
@@ -351,11 +351,11 @@ int main(void) {
                "guard: unmapped address fails instead of crashing");
 
         /* THE TRAP: a struct that merely holds two plausible int32s where the
-         * dimensions live. During offset derivation the navigator panel cached
-         * the canvas size and looked exactly like this. Only the tile-grid
-         * cross-check rejects it — delete the ceil_div comparisons in
-         * tlc_canvas_read and this goes green while the reader starts walking
-         * whatever a UI struct happens to hold at +0x048. */
+         * dimensions live. One of SAI's panels keeps the canvas size too and
+         * looked exactly like this. Only the tile-grid cross-check rejects it —
+         * delete the ceil_div comparisons in tlc_canvas_read and this goes green
+         * while the reader starts walking whatever a UI struct happens to hold
+         * where the tile maps would be. */
         put32(&f, FAKE_ORIGIN + 0x9000 + L->c_width,  300);
         put32(&f, FAKE_ORIGIN + 0x9000 + L->c_height, 140);
         put32(&f, FAKE_ORIGIN + 0x9000 + L->c_tile_count_x, 7);   /* should be 2 */
@@ -916,15 +916,13 @@ int main(void) {
         char sb[64];
         int n;
 
-        /* 07.27's numbers, read from the real sai2.exe with md5 96b7a5b2…:
-         * TimeDateStamp 0x6a66dba6, SizeOfImage 0x51d000. */
+        /* 07.27's time stamp and size */
         kb = tlc_known_build(0x6a66dba6u, 0x51d000u);
         EXPECT(kb && kb->session_offset == 0x471380u && kb->session_offset == TLC_LAYOUT_2026_07_27.session_offset,
                "known: Alpha.2026.07.27 maps to the verified 0x471380");
-        /* 10.19: stamp 0x6ad549f7, size 0x527000. Its row went in after the
-         * search found +0x47a380 in a real SAI 10.19 and recording worked
-         * there; that the search itself still works is tested above on
-         * made-up memory, which no table row can stand in for. */
+        /* 10.19's. Its row went in after the search had found the list there and
+         * recording worked; that the search itself still works is tested above
+         * on made-up memory, which no table row can stand in for. */
         kb = tlc_known_build(0x6ad549f7u, 0x527000u);
         EXPECT(kb && kb->session_offset == 0x47a380u && !strcmp(kb->name, "Alpha.2026.10.19"),
                "known: Alpha.2026.10.19 maps to the 0x47a380 the search found");

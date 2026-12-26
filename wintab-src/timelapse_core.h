@@ -34,10 +34,9 @@
  * ---------------------------------------------------------------------------
  * OFFSETS ARE DATA, NOT CONSTANTS
  * ---------------------------------------------------------------------------
- * SAI moves these every release, so they live in a TLC_LAYOUT table rather than
- * being baked into the code. A new build should be a table entry (ultimately a
- * line in sai_offsets.ini), never a code change. Derive new values with
- * tools/sai-offset-scan; see TIMELAPSE-PLAN.md.
+ * SAI can move these with every release, so they live in a TLC_LAYOUT table
+ * rather than being baked into the code. The one that does move is looked for
+ * while SAI runs (tlc_find_session), so a new build needs no code change.
  */
 #ifndef TIMELAPSE_CORE_H
 #define TIMELAPSE_CORE_H
@@ -58,9 +57,9 @@
 
 /* Level-0 tile size, used ONLY by the plausibility check to cross-validate the
  * tile counts against the canvas dimensions. The actual size used for reading
- * is read from the tile map at +0x20 (SAI states it explicitly), so a build that
- * changes it still reads correctly — it would merely trip this guard and disable
- * the feature, which is the failure mode we want. */
+ * is read from the tile map itself, so a build that changes it still reads
+ * correctly — it would merely trip this guard and disable the feature, which is
+ * the failure mode we want. */
 #define TLC_TILE_ASSUMED 256
 
 typedef int (*TLC_READ_FN)(void *ctx, uint64_t addr, void *dst, size_t len);
@@ -91,10 +90,8 @@ typedef struct {
     uint32_t t_tile_h;
 } TLC_LAYOUT;
 
-/* sai2.exe Ver.2 (64bit) Alpha.2026.07.27, md5 96b7a5b218b6953647405874528936e1.
- * Derived with tools/sai-offset-scan against a live process and confirmed on
- * five canvases of deliberately awkward geometry (99x12121, 7777x33, 3331x779,
- * 1291x579, 199x878) so the tile-grid match could not be coincidence. */
+/* SAI Ver.2 (64bit) Alpha.2026.07.27, checked with five canvases of different
+ * sizes. */
 static const TLC_LAYOUT TLC_LAYOUT_2026_07_27 = {
     /* session_offset */ 0x471380,
     /* c_next        */ 0x000,
@@ -750,9 +747,9 @@ fail:
  *      tlc_canvas_read, has a level-0 tile map of exactly its own size and a
  *      name, and every node's prev points back at the node before it.
  *   2. Nothing comes before what it points at (tlc_is_list_head). SAI also
- *      keeps statics for the CURRENT canvas (TIMELAPSE-PLAN.md lists four in
- *      07.27). One pointing at an open drawing passes test 1 as a shorter
- *      list, but that drawing's prev is a canvas whose next is the drawing.
+ *      keeps statics for the CURRENT canvas. One pointing at an open drawing
+ *      passes test 1 as a shorter list, but that drawing's prev is a canvas
+ *      whose next is the drawing.
  *      Walking from there would skip the drawing as if it were the scratch
  *      pad, which is why this rule exists.
  *   3. Of the slots left, the one with the longest list wins.
@@ -875,8 +872,8 @@ static int tlc_find_session(TLC_READ_FN rd, void *ctx, const TLC_LAYOUT *L,
 
 /* Is `canvas` one of the open canvases in the list at `head`? A "current
  * canvas" hint is used only when it is: a canvas that was closed but not yet
- * freed still validates on its own (TIMELAPSE-PLAN.md, "How the anchor was
- * confirmed"), and a hint read from the wrong place could point anywhere. */
+ * freed still validates on its own, and a hint read from the wrong place could
+ * point anywhere. */
 static int tlc_list_contains(TLC_READ_FN rd, void *ctx, const TLC_LAYOUT *L,
                              uint64_t head, uint64_t canvas) {
     int n;
@@ -903,10 +900,9 @@ typedef struct {
 } TLC_KNOWN_BUILD;
 
 static const TLC_KNOWN_BUILD TLC_KNOWN_BUILDS[] = {
-    /* md5 96b7a5b218b6953647405874528936e1; see TLC_LAYOUT_2026_07_27 */
+    /* see TLC_LAYOUT_2026_07_27 */
     { 0x6a66dba6u, 0x51d000u, 0x471380u, "Alpha.2026.07.27" },
-    /* Found by tlc_find_session in a real 10.19 and recorded there
-     * (2026-11-18); the same offset art-timelapse uses, found independently. */
+    /* found by tlc_find_session, and recorded with it (2026-11-18) */
     { 0x6ad549f7u, 0x527000u, 0x47a380u, "Alpha.2026.10.19" },
 };
 

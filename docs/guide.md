@@ -54,8 +54,7 @@ It also does not:
 - **phone home.** No accounts, no analytics. The only network use is GitHub: checking for new
   versions of the app and of Wine, and downloading them.
 - **forward tilt, rotation or the eraser.** Pressure only.
-- **run on Windows or Linux.** For a timelapse there, use
-  [art-timelapse](https://github.com/cromachina/art-timelapse).
+- **run on Windows or Linux.**
 
 The full list, including the limits that belong to SAI or Wine, is in the
 [README](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-macOS-fix#what-it-does-not-do).
@@ -149,8 +148,8 @@ font engine, which does not support these fonts yet.
 
 ## Canvas timelapse
 
-*Requires v0.3.0 or later for drawings that span sessions. macOS only — on Windows or Linux use
-[art-timelapse](https://github.com/cromachina/art-timelapse), which is where this idea came from.*
+*Requires v0.3.0 or later for drawings that span sessions. macOS only. The idea
+came from art-timelapse by cromachina.*
 
 <p align="center">
   <img src="assets/demo/timelapse-example.gif" alt="A short canvas timelapse: handwriting appearing stroke by stroke" width="600">

@@ -12,7 +12,7 @@
 >
 > 本プロジェクトは、約15年にわたりPaintTool SAIを愛用させていただいている一ファンが、SAIへの深い愛情から個人的に制作いたしました、非公式のファンプロジェクトでございます。SAIをmacOSやAndroidでも使わせていただけたら、というのが長年の夢であり、本プロジェクトはその夢を形にしようとした、ささやかな試みにすぎません。
 >
-> 本プロジェクトは、Windows版のPaintTool SAIをmacOSやAndroid上で動かすための、ささやかな移植版でございます。PaintTool SAI本体やそのファイル、ライセンスは一切含まれておりません。ご利用の皆様には、SAIをSYSTEMAX様の公式サイトから入手し、正規のライセンスをご購入いただくようお願いしております。
+> 本プロジェクトは、ご利用の皆様がお持ちのWindows版PaintTool SAIを、macOSやAndroid上で動かすための、ささやかな非公式アプリでございます。PaintTool SAI本体やそのファイル、ライセンスは一切含まれておりません。ご利用の皆様には、SAIをSYSTEMAX様の公式サイトから入手し、正規のライセンスをご購入いただくようお願いしております。
 >
 > このような素晴らしいソフトウェアを生み出し、長年にわたり大切に開発を続けてくださっているSYSTEMAX様に、心より御礼申し上げます。
 >
@@ -21,7 +21,7 @@
 > </details>
 
 > [!IMPORTANT]
-> **Pen（旧称 SAI Pen）は、PaintTool SAI を macOS で使えるようにする、ささやかな非公式の移植版です。
+> **Pen（旧称 SAI Pen）は、Windows 版の PaintTool SAI を macOS で動かす、ささやかな非公式アプリです。
 > PaintTool SAI 本体も SAI のライセンスも含まれていません**。ライセンスなしで SAI のロックを解除することも
 > できません。ご自身の SAI と、SYSTEMAX で購入したライセンスをご用意ください。SAI は必ず [SYSTEMAX の公式サイト](https://www.systemax.jp/ja/sai/devdept.html)から
 > ダウンロードしてください。ライセンスをまだお持ちでない方は、ぜひ[正規のライセンスをご購入](https://www.systemax.jp/ja/sai/purchase/purchase.php)いただき、

@@ -14,7 +14,7 @@
 >
 > 本プロジェクトは、約15年にわたりPaintTool SAIを愛用させていただいている一ファンが、SAIへの深い愛情から個人的に制作いたしました、非公式のファンプロジェクトでございます。SAIをmacOSやAndroidでも使わせていただけたら、というのが長年の夢であり、本プロジェクトはその夢を形にしようとした、ささやかな試みにすぎません。
 >
-> 本プロジェクトは、Windows版のPaintTool SAIをmacOSやAndroid上で動かすための、ささやかな移植版でございます。PaintTool SAI本体やそのファイル、ライセンスは一切含まれておりません。ご利用の皆様には、SAIをSYSTEMAX様の公式サイトから入手し、正規のライセンスをご購入いただくようお願いしております。
+> 本プロジェクトは、ご利用の皆様がお持ちのWindows版PaintTool SAIを、macOSやAndroid上で動かすための、ささやかな非公式アプリでございます。PaintTool SAI本体やそのファイル、ライセンスは一切含まれておりません。ご利用の皆様には、SAIをSYSTEMAX様の公式サイトから入手し、正規のライセンスをご購入いただくようお願いしております。
 >
 > このような素晴らしいソフトウェアを生み出し、長年にわたり大切に開発を続けてくださっているSYSTEMAX様に、心より御礼申し上げます。
 >
@@ -23,7 +23,7 @@
 > </details>
 
 > [!IMPORTANT]
-> **Pen (formerly SAI Pen) is a humble, unofficial port of PaintTool SAI to macOS. It does not include
+> **Pen (formerly SAI Pen) is a humble, unofficial app that runs the Windows version of PaintTool SAI on macOS. It does not include
 > PaintTool SAI or a SAI licence**, and it cannot unlock SAI without one: you bring your own copy
 > of SAI and the licence you bought from SYSTEMAX. Download SAI only from [SYSTEMAX's official site](https://www.systemax.jp/en/sai/devdept.html), and if you don't
 > have a licence yet, please support SYSTEMAX and [buy one](https://www.systemax.jp/en/sai/purchase/purchase.php).
@@ -347,8 +347,7 @@ is in [KNOWN_ISSUES](KNOWN_ISSUES.md#4-wine-runs-under-rosetta-and-rosetta-ends-
 <summary><b>Windows, Linux, Android, iPad?</b></summary>
 
 - **Android:** yes, [Pen for Android](https://github.com/ametrien/Paint-Tool-SAI-pen-pressure-Android).
-- **Windows and Linux:** SAI already has pen pressure there. For a timelapse, use
-  [art-timelapse](https://github.com/cromachina/art-timelapse).
+- **Windows and Linux:** SAI already has pen pressure there.
 - **iPad:** sadly no. iPad apps may not make code while they run (JIT), and a Windows program
   needs that to run fast enough for painting.
 
@@ -443,8 +442,8 @@ mid-session.
 
 It records the artwork alone: no panels, no cursor, and no camera movement when you zoom, pan or
 rotate. Layer opacity and blend modes come through, and several open canvases each get their own
-video. On Windows or Linux use [art-timelapse](https://github.com/cromachina/art-timelapse), which
-is where this idea came from (see [credit](#credit)).
+video. The idea came from
+art-timelapse by cromachina (see [credit](#credit)).
 
 <details>
 <summary>More: which SAI builds, and how it records</summary>
@@ -892,9 +891,9 @@ Swift cores, and the end-to-end checks on a real filesystem. CI runs the same sc
 ## Credit
 
 **The canvas timelapse is our own implementation, inspired by
-[cromachina/art-timelapse](https://github.com/cromachina/art-timelapse).** The insight that SAI's
+art-timelapse by cromachina** (its page on GitHub is gone). The insight that SAI's
 canvas can be read out of the running process, so a timelapse can show the artwork rather than a
-recording of the application, is theirs. **On Windows or Linux, go and use it.**
+recording of the application, is theirs.
 
 **The app icon** is "Pen" by gravisio from Flaticon:
 [Drawing icons created by gravisio - Flaticon](https://www.flaticon.com/free-icons/drawing).
@@ -904,16 +903,13 @@ It is used under Flaticon's free licence, which asks for this credit, and is not
 <summary>More: how our timelapse differs from art-timelapse</summary>
 
 art-timelapse has been doing this on Windows and Linux for a while, and the knowledge of roughly
-where to look inside a canvas structure is theirs too. How we built ours, step by step:
-[TIMELAPSE-PLAN.md](TIMELAPSE-PLAN.md).
+where to look is theirs too. How ours is built: [TIMELAPSE-PLAN.md](TIMELAPSE-PLAN.md).
 
 The implementations differ substantially. art-timelapse reads SAI from *outside* the process, which
 on macOS would need a debugger entitlement and a permission prompt; this reads it from *inside*,
 because a tablet bridge already runs in there for pressure — which also means a finished brush
 stroke is something we are told rather than something inferred from mouse events. No code was
-copied. The memory offsets are facts about SAI's binary and were verified here against a live
-process, though the field layout was informed by theirs rather than found blind; the full account is
-in [TIMELAPSE-PLAN.md](TIMELAPSE-PLAN.md).
+copied.
 
 </details>
 

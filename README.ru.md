@@ -7,7 +7,7 @@
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/ametrien)
 
 > [!IMPORTANT]
-> **Pen (ранее SAI Pen) — скромный неофициальный порт PaintTool SAI на macOS. Он не содержит ни
+> **Pen (ранее SAI Pen) — скромное неофициальное приложение, которое запускает Windows-версию PaintTool SAI на macOS. Оно не содержит ни
 > PaintTool SAI, ни лицензии SAI** и не может разблокировать SAI без лицензии: нужны ваша
 > собственная копия SAI и лицензия, купленная у SYSTEMAX. Скачивайте SAI только с [официального сайта SYSTEMAX](https://www.systemax.jp/en/sai/devdept.html), а если
 > у вас ещё нет лицензии, пожалуйста, поддержите SYSTEMAX и [купите её](https://www.systemax.jp/en/sai/purchase/purchase.php).

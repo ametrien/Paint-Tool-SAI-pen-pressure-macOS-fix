@@ -147,12 +147,11 @@ static TLC_TILECACHE  g_tl_cache;
 static unsigned long  g_tl_captures = 0;
 static int            g_tl_ptrs_unreliable = 0;
 
-/* A static that tracks the CURRENT canvas sits right after the list head
- * (0x471388 in 07.27). The exact semantics ("active" vs "most recently
- * opened") were never pinned down, so it is a HINT only: used when it points
- * at a canvas in the open list, else the first user canvas is recorded. In a
- * build we found by search, +8 is a guess, and the list check is what keeps a
- * wrong guess harmless. */
+/* A static that tracks the CURRENT canvas sits right after the list head. The
+ * exact semantics ("active" vs "most recently opened") were never pinned down,
+ * so it is a HINT only: used when it points at a canvas in the open list, else
+ * the first user canvas is recorded. In a build we found by search, +8 is a
+ * guess, and the list check is what keeps a wrong guess harmless. */
 #define TL_ACTIVE_AFTER_HEAD 8
 
 /* --- validated read ------------------------------------------------------ */

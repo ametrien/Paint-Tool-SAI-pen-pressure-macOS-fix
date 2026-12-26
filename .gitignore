@@ -8,7 +8,6 @@
 wintab-src/wintab32_res.o
 wacom-helper/wacom-pressure-helper
 make-icon
-tools/sai-offset-scan
 
 # The app icon's source picture is from Flaticon, whose licence does not let it
 # be passed on by itself: download it (see tools/make-icon.swift), never commit

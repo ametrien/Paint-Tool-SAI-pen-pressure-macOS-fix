@@ -189,30 +189,6 @@ static int wtc_cursor_streak(int streak, int32_t ourX, int32_t ourY,
     return streak < 1000000 ? streak + 1 : streak;
 }
 
-/* GETTING SAI TO RE-READ ITS TABLET AREA AFTER A SCREEN CHANGE (#37).
- *
- * Read from sai2.exe (static disassembly, SAI2 build of 5,171,200 bytes; see
- * MULTI-MONITOR-FINDINGS.md for addresses). SAI copies the tablet area out of
- * WTGetW() into its own fields and maps every packet with those copies. It
- * calls WTGetW() at start-up and in exactly one other place: on WT_CTXOVERLAP
- * (base + 4) arriving at its WinTab control window, class
- * "sflWintabCtrlWindow". SAI only opens its context on that window in one of
- * its WinTab modes; in the other it hands WTOpenW() its main window
- * ("sflRootWindow"), where WT_CTXUPDATE and WT_INFOCHANGE are ignored and
- * WT_CTXOVERLAP merely clears a flag.
- *
- * So the extra message goes out only when the window SAI gave us is the
- * control window. THE TRAP: the message number and the class name are what
- * SAI's code compares against; "tidying" either (base + 3, a different
- * spelling, a case-insensitive guess at another class) silently brings back
- * "restart SAI for pressure there" with nothing failing at build time. */
-#define WTC_CTXOVERLAP_OFFSET 4
-#define WTC_SAI_WINTAB_WINDOW "sflWintabCtrlWindow"
-
-static int wtc_sai_rereads_on_overlap(const char *window_class) {
-    return window_class && strcmp(window_class, WTC_SAI_WINTAB_WINDOW) == 0;
-}
-
 /* How far (Windows pixels) our pen may sit from Wine's cursor, and for how
  * many consecutive hover samples, before the DLL stops trusting its own
  * position. Generous on purpose: the cursor trails the tablet by a frame or

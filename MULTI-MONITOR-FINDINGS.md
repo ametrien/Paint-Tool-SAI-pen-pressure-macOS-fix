@@ -48,23 +48,8 @@ what a real Wacom driver relies on. Nobody has drawn in that layout yet.
 - It re-reads the screens about once a second and tells SAI where the desktop really starts.
 - When the screens change it sends SAI the standard WinTab messages (`WT_INFOCHANGE`,
   `WT_CTXUPDATE`). If SAI then re-reads its context, the new area is used and every screen keeps
-  pressure without a restart. **SAI ignores both (read from `sai2.exe`, not run).** Static
-  disassembly of the SAI2 build in use (5,171,200 bytes): SAI loads WinTab with `GetProcAddress`
-  and calls `WTGetW` from one wrapper (`0x14027c980`), which copies `lcOutOrg/Ext` and
-  `lcSysOrg/Ext`. That wrapper runs at start-up and on `WT_CTXOVERLAP` (0x7FF4), and only in the
-  handler of SAI's own WinTab window, class `sflWintabCtrlWindow` (`0x14027dcd0`, case at
-  `0x14027e0ca`). The window SAI gave `WTOpenW` here (`0x20122`, it receives clicks) is its main
-  window, class `sflRootWindow` (`0x140245610`). There `WT_CTXUPDATE` only returns,
-  `WT_INFOCHANGE` goes to the default handler, and `WT_CTXOVERLAP` only clears a flag. So with
-  the current messages, a screen added while SAI is open gets the restart notice, never pressure.
-  SAI opens its context on `sflWintabCtrlWindow` only when an option byte (`0x1404726a5`, set
-  in its Options) starts a separate WinTab thread; otherwise on its main window, as here. The
-  DLL now logs the class at `WTOpenW` and, on a screen change, posts `WT_CTXOVERLAP` only when
-  it is `sflWintabCtrlWindow` (not run yet; build `20:38:13`).
-  `sai2.ini [PenTablet] AvoidWacomBug = yes` (SAI's own note: "connected sub monitors ... the
-  drawing point and the stylus tip obtain a gap") only makes SAI take the area from its own
-  `GetSystemMetrics` at that same copy instead of from `lcSys`. It is still copied once, so it
-  does not help with a screen added later.
+  pressure without a restart. Whether SAI does that has not been
+  tested. If it does not, a screen added while SAI is open gets the restart notice, not pressure.
 - If the pen goes onto a screen outside SAI's area, the DLL does not post it. SAI then takes the
   pen as a mouse there: right place, no pressure. The status file gets `newscreen=1`, and the app
   turns the menu-bar pen into a warning sign with "Screens changed. Restart SAI for pressure

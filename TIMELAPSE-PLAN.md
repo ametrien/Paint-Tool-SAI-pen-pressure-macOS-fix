@@ -1,16 +1,16 @@
 # Canvas timelapse — design plan
 
 Status: **shipped** — see the Recording and Videos tabs. Kept as the design record rather than
-as a live plan: it is also the account of how the memory offsets were derived independently here,
-which is what kept the boundary with art-timelapse clear while this repo was MIT (see [Licensing](#licensing)).
+as a live plan.
 
 Goal: record a timelapse of a SAI session by reading SAI's canvas out of memory, so the
 video shows the **true flat canvas** — no UI, no zoom, no pan, no rotation — with one frame
 per brush stroke.
 
-Prior art: [cromachina/art-timelapse](https://github.com/cromachina/art-timelapse) does this
+Prior art: art-timelapse by cromachina (its page on GitHub is gone) does this
 on Windows/Linux by reading `sai2.exe` from **outside** the process. That project is GPL-3.0;
-this one was MIT when this was written, and is GPL-3.0 since the release after 0.3.17. See [Licensing](#licensing): we do not copy its offset table.
+this one was MIT when this was written, and is GPL-3.0 since the release after 0.3.17. See
+[Licensing](#licensing): none of its code is copied.
 
 ---
 
@@ -47,14 +47,14 @@ mode, no pause/resume, no layer isolation, one SAI build supported.
 
 ```
 ┌──────────────── sai2.exe (under Wine) ─────────────────┐
-│  SAI canvas tile tree                                   │
+│  SAI's canvas                                           │
 │         ▲ in-process read (memcpy behind a seam)        │
 │  wintab32.dll                                           │
 │    ├─ existing: pressure producer thread (UDP 47800)    │
 │    └─ NEW timelapse.c   [own thread, opt-in, SEH-guarded]
 │         ├─ stroke-end trigger (pressure → 0, debounced) │
-│         ├─ walk base + session_offset → canvas          │
-│         ├─ pick mip level, stitch 256×256 tiles         │
+│         ├─ find the open canvas                         │
+│         ├─ read it at a small size                      │
 │         ├─ dedup hash (drops undo/pan/no-op strokes)    │
 │         └─ write frame file, atomic rename              │
 └─────────────────────────┬───────────────────────────────┘
@@ -71,122 +71,26 @@ It also means the encoder can be tested standalone against a folder of synthetic
 
 ---
 
-## Derived offsets — sai2.exe Alpha.2026.07.27
+## Finding the canvas
 
-MD5 `96b7a5b218b6953647405874528936e1`. Every value here was **verified against a live process**
-with `tools/sai-offset-scan`. Their provenance differs and it is worth being exact about which is
-which (see [Licensing](#licensing)):
-
-- **`session_offset` was found by our scanner.** It had to be: art-timelapse's newest entry is the
-  2026.07.12 build and ours is 07.27, so there was nothing to look up.
-- **The field layout was informed by art-timelapse's**, then confirmed. Reading their `sai.py` is
-  what told us to expect `width` at `+0x28` and `name` at `+0x8f8`; the scanner used those as its
-  hypothesis and checked them against five canvases of deliberately awkward geometry. So this is
-  independent *verification* of published facts, not clean-room derivation, and calling it the
-  latter would be overstating it.
-
-| | Value |
-|---|---|
-| PE image base | `0x140000000` (`SizeOfImage 0x51d000`) — confirmed |
-| `session_offset` | `0x471380` — confirmed; holds a pointer to the canvas list head |
-
-> **How the anchor was confirmed.** A structural scan (`--canvases`) found three canvas
-> objects, but the walk from `0x471380` reached only two — `NewCanvas2` had every link field
-> zero. That looked like a broken walk. It wasn't: `NewCanvas2` had been **closed** earlier in
-> the session and its object simply hadn't been freed yet. With only `anotheronecanvasss`
-> actually open, the two-node list `ScratchPad1 → anotheronecanvasss` is complete.
->
-> Also tested and rejected along the way: that `+0x010`/`+0x018` are a separate "user canvas"
-> chain. They are zero on every canvas in this build.
->
-> **Lesson for the reader:** a canvas object existing in memory does not mean it is open.
-> Enumerate via the list; never by scanning for canvas-shaped objects.
-
-Canvas struct layout:
-
-| Field | Offset | How it was verified |
-|---|---|---|
-| `next_canvas` | `+0x000` | 3-node walk reaching both open documents |
-| `prev_canvas` | `+0x008` | backward links consistent with forward |
-| `width` | `+0x028` | three canvases at different sizes |
-| `height` | `+0x02c` | three canvases at different sizes |
-| `tile_maps[11]` | `+0x048` | 11 consecutive clustered pointers = 11 mip levels |
-| `tile_count_x` | `+0x180` | 1×4, 6×3, 31×1 — all match `ceil(dim/256)` |
-| `tile_count_y` | `+0x184` | as above |
-| *(dims copy)* | `+0x170` | second width/height copy; useful for the sanity guard |
-| `name` (UTF-16LE) | `+0x8f8` | three canvases with different names |
-
-`tile_maps[i]` needs **two** dereferences: the field holds an address, which holds the address
-of the tile map itself.
-
-`SAICanvasTileMap` layout:
-
-| Field | Offset | Notes |
-|---|---|---|
-| allocator / vtable | `+0x00` | points into the image (`image+0x256940`) |
-| `tree` | `+0x08` | 2-level pointer tree of tiles |
-| `width` / `height` | `+0x10` / `+0x14` | dimensions *at this mip level* |
-| `count_x` / `count_y` | `+0x18` / `+0x1c` | tile grid at this level |
-| tile size | `+0x20` / `+0x24` | `(256, 256)` — **read it, don't hardcode** |
-| tile shift | `+0x28` / `+0x2c` | `(8, 8)` = log2(256) |
-
-Confirming canvases, chosen for awkward geometry so a match cannot be coincidence:
-
-| Canvas | Size | Tile grid |
-|---|---|---|
-| `ScratchPad1` | 199 × 878 | 1 × 4 |
-| `anotheronecanvasss` | 1291 × 579 | 6 × 3 |
-| `NewCanvas4` | 7777 × 33 | 31 × 1 |
-| `NewCanvas1` | 99 × 12121 | 1 × 48 |
-| `ahahahahii8ii` | 3331 × 779 | 14 × 4 |
-
-**Phase 0 is complete.** Every offset needed to walk the canvas list and read pixels is
-derived and verified.
-
-Node `[0]` of the list is SAI's internal `ScratchPad1`, not a user document — skip it, the
-same way art-timelapse's `collect_canvases(...)[1:]` does.
-
-Four further statics (`0x4711d8`, `0x471388`, `0x471390`, `0x471398`) point at the *current*
-canvas rather than the list head. Useful later for "record the active canvas", not for
-enumeration.
-
-**Still unverified:** the tile map fields (`tile_maps` around `+0x048`, tile counts around
-`+0x180`/`+0x184`). Those are only needed once we read pixels, and are the next thing to
-confirm.
+The place where SAI keeps its open canvases can move with every version. For the versions we
+checked it is in a table in `wintab-src/timelapse_core.h`. In any other version the reader looks
+for it by itself, and uses what it finds only when it passes the same checks. When nothing passes,
+nothing is recorded, and the Recording tab says so.
 
 ---
 
-## Phase 0 — the probe (gate)
+## Phase 0 — the probe (gate) — **done**
 
-Three assumptions are unverified. This phase tests all three cheaply, and is the only phase
-where "it doesn't work" is a real possibility.
+The only phase where "it doesn't work" was a real possibility, so it came first.
 
-Behind `WT_TIMELAPSE_PROBE=1`, from inside the DLL:
-
-1. `GetModuleHandle(NULL)` → log base address. **A:** Wine returns the `sai2.exe` PE base.
-2. Walk `base + session_offset` → canvas list. **B:** offsets are right for this SAI build.
-3. Log **canvas name + width/height only**. No pixel data.
+Behind `WT_TIMELAPSE_PROBE=1`, from inside the DLL: find the open canvas and log its **name +
+width/height only**. No pixel data.
 
 Pass condition: logged name matches the open document, dimensions match
 *Canvas → Change Resolution*.
 
 Reuses the existing `log_line` / `wtlog.txt` infrastructure — no new plumbing.
-
-### Deriving offsets ourselves
-
-Dev-only mode `WT_TIMELAPSE_SCAN=1`. Being in-process makes this far easier than a normal
-external pointer scan:
-
-- open a canvas at a deliberately unique size (e.g. 1237 × 569);
-- scan writable regions for that `int32` pair adjacent in memory → candidate canvas structs;
-- scan for pointers to those, then static pointers to those → the session chain;
-- subtract module base → `session_offset`.
-
-Keeps us clean of the GPL table, and keeps paying off every SAI release.
-
-**Note:** the 2026-07-12 Technical Preview (our primary target) has a canvas layout that
-*diverges* from older builds. Design the table for per-build **field layouts** from day one,
-not one integer per build.
 
 ---
 
@@ -243,7 +147,7 @@ Unlike art-timelapse, a bad pointer here kills SAI and unsaved work.
   reads already prevent is a bad trade. `tl: FAULT` in the log is the signal to revisit.
 - **Fault latch** — on any fault or failed check: log, disable permanently, never retry.
 - **Plausibility caps** — dimensions in range, `count_x * count_y` under a ceiling, tile
-  pointers non-null. A wrong `session_offset` must fail these, not walk garbage.
+  pointers non-null. A wrong place must fail these, not be read as a canvas.
 - **Dedicated thread** — never SAI's UI thread, never the pressure producer thread.
 
 ### Trigger
@@ -333,12 +237,12 @@ code naming the trap it protects.
 
 | # | Risk | Mitigation |
 |---|---|---|
-| 1 | Offsets wrong or unfindable | Phase 0 gates everything; scanner is the durable answer |
+| 1 | The canvas cannot be found | Phase 0 gates everything; nothing is recorded unless every check passes |
 | 2 | Reader crashes SAI, loses artwork | Opt-in + `VirtualQuery` + SEH + fault latch + caps |
 | 3 | `GetModuleHandle(NULL)` wrong under Wine | Covered by Phase 0 |
 | 4 | Tile read stalls drawing | Separate thread; mip level; dedup before write |
-| 5 | SAI update breaks offsets | Table in editable `.ini`, not compiled in |
-| 6 | GPL contamination | Independently derived offsets, method documented |
+| 5 | A SAI update moves the canvas | The reader looks for it again by itself |
+| 6 | Mixing licences with art-timelapse | None of its code is copied; this repo is GPL-3.0 too since the release after 0.3.17 |
 | 7 | Disk churn | Bounded frames dir, drop oldest |
 
 ---
@@ -348,27 +252,19 @@ code naming the trap it protects.
 art-timelapse is **GPL-3.0**; this repo was **MIT** when this was written (it is GPL-3.0 since the release after 0.3.17). **No code was copied** — not a line.
 
 What was taken is the *idea*: that SAI's canvas can be read out of the running process, and roughly
-where in a canvas structure to look. Those offsets are facts about SYSTEMAX's binary rather than
-anyone's creative work, and every one of them was verified here against a live process. The thing
-that would have been a problem — transcribing their offset table as a table — is the thing we did
-not do, and could not have: their table has no entry for this SAI build.
-
-Being precise rather than flattering: the field layout was **informed by** reading their `sai.py`
-and then verified, not discovered blind. Only `session_offset` was genuinely found from scratch.
-The architecture differs substantially — they read SAI from outside the process, we run inside it —
-but the debt for the idea is real and is credited in the README.
+where to look. The architecture differs substantially — they read SAI from outside the process, we
+run inside it — but the debt for the idea is real and is credited in the README.
 
 ---
 
 ## Order of work
 
 1. Phase 0 probe → decision gate.
-2. Offset scanner (if the probe needs it).
-3. `timelapse_core.h` + tests against the synthetic address space — no SAI involved.
-4. Wire into `timelapse.c`; dump one real frame; verify BGRA order and stride by eye.
-5. Mip selection + dedup; confirm undo/pan produce nothing.
-6. Encoder binary, standalone against synthetic frames.
-7. End-to-end run; harden guards; docs + CHANGELOG.
+2. `timelapse_core.h` + tests against the synthetic address space — no SAI involved.
+3. Wire into `timelapse.c`; dump one real frame; verify BGRA order and stride by eye.
+4. Mip selection + dedup; confirm undo/pan produce nothing.
+5. Encoder binary, standalone against synthetic frames.
+6. End-to-end run; harden guards; docs + CHANGELOG.
 
-Steps 1 and 4 hold the genuine unknowns. Everything after step 3 is testable without a tablet
+Steps 1 and 3 hold the genuine unknowns. Everything after step 2 is testable without a tablet
 or Wine.

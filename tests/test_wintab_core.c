@@ -417,19 +417,6 @@ int main(void) {
     EXPECT(wtc_cursor_streak(0, 960, 540, 537, 520, 48) == 1, "selfcheck: the #37 offset is caught");
     EXPECT(wtc_cursor_streak(1000000, 0, 0, 999, 999, 48) == 1000000, "selfcheck: streak saturates, no overflow");
 
-    /* --- asking SAI to re-read its tablet area (#37) -----------------------
-     * THE TRAP: these values are what sai2.exe compares against (its jump
-     * table for messages 0x7FF1..0x7FF7 re-reads contexts only at 0x7FF4, and
-     * only in the window proc of class sflWintabCtrlWindow). Nothing in the
-     * build would notice a change; SAI would just stop re-reading. To see
-     * these fail: set WTC_CTXOVERLAP_OFFSET to 3, or misspell the class. */
-    EXPECT(0x7ff0 + WTC_CTXOVERLAP_OFFSET == 0x7ff4, "reread: WT_CTXOVERLAP is base+4, the case SAI re-reads on");
-    EXPECT(wtc_sai_rereads_on_overlap("sflWintabCtrlWindow"), "reread: SAI's WinTab control window re-reads");
-    EXPECT(!wtc_sai_rereads_on_overlap("sflRootWindow"), "reread: SAI's main window never re-reads");
-    EXPECT(!wtc_sai_rereads_on_overlap("sflwintabctrlwindow"), "reread: exact spelling (GetClassName returns it as SAI registered it)");
-    EXPECT(!wtc_sai_rereads_on_overlap(""), "reread: unknown class, no message");
-    EXPECT(!wtc_sai_rereads_on_overlap(NULL), "reread: no class, no message");
-
     /* --- wtc_selfcheck_step: a frozen cursor is not evidence ---------------
      * THE TRAP: Wine's cursor freezes, still inside SAI's window, when the pen
      * hovers onto another screen. The old check counted every such sample and
